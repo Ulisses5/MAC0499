@@ -15,13 +15,13 @@ Um modelo computacional, como definido por~\cite{FM09}, descreve como uma funç�
 matemática é computada dada sua entrada. A teoria da complexidade estuda os
 aspectos ``práticos'' da computabilidade. Isso é, para uma função computável,
 ela busca responder quanto tempo e espaço será necessário para realizar a
-computação. Usar um modelo, permite estudar a performance de algoritmos
+computação. Usar um modelo permite estudar a performance de algoritmos
 independente de variações particulares da implementação e tecnologias.
 
 O modelo tradicional de computação usado no estudo de problemas como o de
 ordenação é o baseado em comparações. Nele, apenas as operações que comparam
 elementos são consideradas para obter a complexidade de um algoritmo. Para
-ordenar $n$ chaves nesse modelo, o custo é $\Theta(n \lg n)$. 
+ordenar $n$ chaves nesse modelo, o número de operações necessário é $\Omega(n \lg n)$. 
 
 \section{Modelo Word RAM}
 
@@ -47,7 +47,7 @@ maiores que o maior dos $n$ números a ser ordenado.
 Buscando evitar esse abuso, \cite{FrWi93} foram os primeiros a definir de forma
 mais concreta o modelo \textbf{word RAM}. Nessa definição, todos os elementos
 são inteiros de $w$ bits, que denominamos \textit{palavras} (\textit{words}), e
-os algoritmos utilizam apenas de operações entre elas. Aqui, as instruções
+os algoritmos utilizam apenas operações entre elas. Aqui, as instruções
 definidas são de adição, subtração, multiplicação, comparação e \textit{AND} e
 todas são executadas em tempo constante. O consumo de espaço é medido em termos
 de \textit{palavras}. 
@@ -96,12 +96,10 @@ suportaria um universo de palavras de $0$ a $2^{64}$.
 
 O problema do predecessor tem como objetivo manter um conjunto $S$ de $n$
 elementos de um universo $U$ sujeito às seguintes operações:
-\[
-\Predecessor(x) = \max \{y \in S \mid y < x \} 
-\]
-\[
-\Sucessor(x) = \min \{y \in S \mid y > x \}
-\]
+\begin{align*}
+\Predecessor(x) &= \max \{y \in S \mid y < x \} 
+\Sucessor(x) &= \min \{y \in S \mid y > x \}
+\end{align*}
 %(Mauricio): x \in U nas consultas também? Imagino que sim.
 
 No problema do predecessor dinâmico, também são suportadas as operações de

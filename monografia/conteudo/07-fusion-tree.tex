@@ -1,46 +1,42 @@
 %!TeX root=../monografia
 %("dica" para o editor de texto: este arquivo é parte de um documento maior)
 % para saber mais: https://tex.stackexchange.com/q/78101
+
+\newcommand{\rank}{\textbf{rank}}
 \chapter{Fusion Trees}
 \label{cap:fusion}
 
 \section{Árvores B}
 
 Uma árvore B, ou \textit{B-Tree}, é uma generalização da árvore binária de busca
-perfeitamente balanceadas, em que um nó pode conter múltiplas chaves e ter mais
-que dois filhos. É uma árvore auto balanceada e foi inventada por Rudolf Bayer e
-Edward Meyers McCreight em 1971. 
+perfeitamente balanceada em que um nó pode conter múltiplas chaves e ter mais
+que dois filhos. É uma árvore autobalanceada inventada por~\cite{BaMcC}. 
 
-Adotando a definição de Knuth, uma árvore B de ordem $b$ satisfaz as seguintes
+Adotando a definição de~\cite{Taocp3}, uma árvore B de ordem $b$ satisfaz as seguintes
 propriedades:
 \begin{itemize}
 \item Cada nó tem no máximo $b$ filhos;
-\item cada nó, com exceção da raiz e das folhas, tem pelo menos $\lceil
-\frac{b}{2} \rceil$ filhos;
+\item cada nó, com exceção da raiz e das folhas, tem pelo menos $b/2$ filhos;
 \item a raiz tem pelo menos 2 filhos, a não ser que seja uma folha;
-\item todas as folhas tem o mesmo nível;
-\item um nó com $k > 0$ filhos tem $k-1$ chaves.
+\item todas as folhas estão no mesmo nível, e não contêm informação;
+\item todo nó interno com $k$ filhos tem $k-1$ chaves.
 \end{itemize}
 
-A altura da árvore então é $\Theta(\log_b n)$. As operações de inserção/remoção
+Devido à segunda propriedade, a altura de uma árvore B de ordem $b$ é $\Theta(\log_b n)$. As operações de inserção/remoção
 e predecessor/sucessor são feitas por meio de buscas na árvore, fazendo um pouco
-de trabalho em cada nó. Vamos definir esse trabalho como $f(b)$ e, portanto, o
-custo é 
-\[
-O(f(b) \log_b n).
-\]
+de trabalho em cada nó. Se $f(b)$ denotar o custo por nó, o custo total de tais operações é
+$O(f(b) \log_b n)$.
 
-A busca funciona por meio da escolha de qual subárvore devemos descer. Ao buscar
-por uma consulta $q$, quando chegamos em um nó, a subárvore que queremos é dada
-pelo número de chaves naquele nó que são menores ou iguais que $q$. Definiremos
-essa quantidade como o \textbf{rank}$(q)$. 
+O custo por nó pode ser entendido explorando a seguinte propriedade de árvores B: se as chaves de um nó interno são $k_1, \ldots, k_j$, então, para $0
+\leq i \leq j$, a subárvore do $i$-ésimo filho desse nó contém apenas chaves entre $k_{i}$ e $k_{i+1}$, onde convencionamos que $k_0 = -\infty$ e $k_{j+1} = +\infty$.
+Assim, numa busca por um valor $q$, devemos começar na raiz e, ao chegar em um nó, ir para o $i$-ésimo filho dele, onde $i$ é o número de chaves naquele nó que são menores ou iguais que $q$. Denotaremos tal quantidade por $\rank(q)$.
 
-Podemos obter \textbf{rank}$(q)$ com uma busca linear, resultando em um custo de
+Em outras palavras, $f(b)$ é o custo de calcular $\rank(q)$.
+Podemos obter $\rank(q)$ com uma busca linear, resultando em um custo de
 $O(b \log_b n)$ para percorrer a árvore. Também podemos aplicar busca binária
-nas chaves do nó, obtendo $O(\lg b \log_b n)=O(\lg n)$, uma complexidade
-equivalente de uma ABBB.
+nas chaves do nó, obtendo complexidade $O(\lg b \cdot \log_b n)=O(\lg n)$, equivalente à de uma árvore binária de busca balanceada.
 
-Se conseguirmos determinar \textbf{rank}$(q)$ em tempo $O(1)$, teremos um custo
+Se conseguirmos determinar $\rank(q)$ em tempo $O(1)$, teremos um custo
 total das operações de apenas $O(\log_b n)$. 
 
 \section{Visão inicial das Fusion Trees}
@@ -48,27 +44,26 @@ total das operações de apenas $O(\log_b n)$.
 \cite{FrWi93} inventaram as Fusion Trees. Elas utilizam de diversas técnicas de
 manipulação de bits e paralelismo em nível de palavra para obter uma
 complexidade de $O(\log_w n)$, onde $w$ é o número de bits em uma
-\textit{palavra}, nas operações de busca. Vamos ver a fundo a versão estática
+palavra, nas operações de busca. Vamos ver a fundo a versão estática
 que conta com espaço linear em $n$ e precisa de um pré-processamento polinomial.
 
 A ideia é construir uma árvore B com ordem $w^{1/5}$, lembrando que $w$ é o
-tamanho da \textit{palavra}. Isso nos dá um nó com $k=O(w^{1/5})$ chaves
+tamanho da palavra. Isso nos dá um nó com $k=O(w^{1/5})$ chaves
 $x_0<x_1<\dots<x_{k-1}$. 
 
 \textit{[...?]}
 
 \section{Paralelismo em nível de palavra}
 
-A técnica que vamos chamar de Paralelismo em nível de palavra
-(\textit{Word-Level parallelism}) se aproveita do fato de estarmos no modelo
-\textit{Word RAM}. Relembrando, nele as operações aritméticas e lógicas em
-$\Theta(w)$ bits são executadas em tempo constante. Com um pouco de
-criatividade, conseguimos aplicar funções que manipulam $\Omega(1)$ elementos
-ainda em $O(1)$.
+A técnica que vamos chamar de \emph{paralelismo em nível de palavra}
+(\textit{word-level parallelism}) se aproveita do fato de estarmos no modelo
+\textit{word RAM}. Relembrando, nele as operações aritméticas e lógicas em uma palavra ($\Theta(w)$ bits) são executadas em tempo constante. Assim, algumas funções que manipulam $O(1)$ elementos ainda podem ser computadas em tempo constante.
+
+Nesta seção, vamos construir algumas primitivas que serão úteis para implementar a operação $\rank(q)$ em tempo constante numa árvore B de ordem $w^{1/5}$.
 
 \subsection{Comparação paralela}
 
-Podemos comparar duas strins de bits $x$ e $y$ de tamanho $s$ com uma subtração.
+Podemos comparar duas strings de bits $x$ e $y$ de tamanho $s$ com uma subtração.
 Para determinar se $x\geq y$, concatenamos um bit 1 ao início de $x$ e um 0 para
 $y$, depois fazemos a subtração dos valores. Por exemplo, para $s=4$, $x=1100$ e
 $y=0011$, fazer a subtração de $1x$ e $0y$ nos dá:
@@ -318,7 +313,7 @@ em uma palavra que nomeamos $R$:
 \end{figure}
 
 Queremos de alguma forma somar o número de bits sentinela iguais a 1. Essa
-quantidade, é o \textbf{rank}$(q)$. Generalizando, nós temos bits de interesse
+quantidade, é o $\rank(q)$. Generalizando, nós temos bits de interesse
 $a,b,c,d$ igualmente espaçados numa palavra com todos os outros bits iguais a 0,
 como na Figura~\ref{f:bits-de-interesse}.
 
@@ -390,7 +385,7 @@ precisa ser $M=00001000010000100001$.
 Essa multiplicação dará a soma que nos interessa na posição dos bits mais
 significativos da palavra original. Fazendo um shift para a direita e uma
 máscara de 1s (a máscara deve ser de tamanho igual ao número de bits que nos
-interessam), obtemos por fim um valor que nos dá o \textbf{rank}(q).
+interessam), obtemos por fim um valor que nos dá o $\rank(q)$.
 
 \textbf{Soma Paralela}$(R)$
 
@@ -427,7 +422,7 @@ com um bit de espaço entre eles. Uma query $q$.
     \item Realizar um \textbf{Parallel Tile} na consulta $q$ para obter um
     array com $n$ cópias de $q$ espaçadas por bits 1.
     \item Realizar uma \textbf{Comparação Paralela} entre o array de $q$ e $X$.
-    \item Realizar uma \textbf{Soma Paralela} para obter o \textbf{rank}$(q)$.
+    \item Realizar uma \textbf{Soma Paralela} para obter o $\rank(q)$.
 \end{itemize}
 
 \subsection{Bit Mais Significativo}
@@ -786,18 +781,18 @@ pudessemos fazer as operações com uma palavra desse tamanho.
 
 Denominaremos o índice do primeiro cluster não vazio como $c$, lembrando que
 contamos os clusters da direita para a esquerda iniciando no índice 0. O rank de
-$C$ em relação a $P$ será denominado $\textbf{rank}(P,C)$ e nos diz
+$C$ em relação a $P$ será denominado $\rank(P,C)$ e nos diz
 objetivamente o número de potências de 2 em $P$ menores ou iguais a $C$. Para
 obter o índice $c$ então, precisamos fazer a conta:
 \[
-c=\textbf{rank}(P,C)-1
+c=\rank(P,C)-1
 \]
 
 É evidente que, no nosso exemplo, o rank de $C$ é 4, então podemos concluir que
 o cluster 3 de $X$ não está vazio.
 
-\textit{[Pensar numa notação para o \textbf{rank} em relação a $P$ em contraste
-com a definição anterior que fiz, em que o \textbf{rank}$(q)$ está atrelado
+\textit{[Pensar numa notação para o \rank em relação a $P$ em contraste
+com a definição anterior que fiz, em que o $\rank(q)$ está atrelado
 exclusivamente às chaves de um nó]}
 
 \subsubsection{Encontrar o primeiro bit 1 no cluster}
@@ -819,7 +814,7 @@ $X$:
 Para encontrar o primeiro bit 1, a mesma lógica se aplica. 
 
 \[
-d=\textbf{rank}(P,X_3)-1
+d=\rank(P,X_3)-1
 \]
 
 Computando o rank de $(X_3)$ em relação a $P$, encontramos o valor 3, e,
