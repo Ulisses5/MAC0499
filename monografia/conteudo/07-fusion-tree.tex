@@ -74,7 +74,7 @@ $y$, depois fazemos a subtração dos valores. Por exemplo, para $s=4$, $x=1100$
 $y=0011$, fazer a subtração de $1x$ e $0y$ nos dá:
 
 \begin{figure}[h]
-\bf \Large \centering
+\bf \centering
 \begin{tabular}{cc}
 & \textcolor{RawSienna}{1}\textcolor{Orange}{1100} \\
 $-$ & \textcolor{blue}{0}\textcolor{cyan}{0011} \\
@@ -92,7 +92,7 @@ bits:
 \enlargethispage{2\baselineskip}
 
 \begin{figure}[h]
-\bf \Large \centering
+\bf \centering
 \begin{tabular}{ccccc}
 & $a_0$ & $a_1$ & $a_2$ & $a_3$ \\
 \cline{2-5}
@@ -119,7 +119,7 @@ valores de $A$ e 0s entre os de $B$. Por fim, fazemos a subtração e o bit que
 precede $a_i-b_i$ é 1 se $a_i\geq b_i$ e 0 caso contrário:
 
 \begin{figure}[h]
-\bf \Large \centering
+\bf \centering
 \begin{tabular}{cccccc}
 & \textcolor{Orange}{$A$} &
 \textcolor{RawSienna}{1}\textcolor{orange}{0100} & \textcolor{RawSienna}{1}\textcolor{orange}{1010} & \textcolor{RawSienna}{1}\textcolor{orange}{0101} & \textcolor{RawSienna}{1}\textcolor{orange}{0010} \\
@@ -142,7 +142,7 @@ que nos interessam. Fazendo \textbf{AND} com uma \textit{palavra} com bits 1s
 apenas nos bits que nos interessam da subtração, obtemos $R$:
 
 \begin{figure}[h]
-\bf \Large \centering
+\bf \centering
 \begin{tabular}{c|cccc|}
 \cline{2-5}
 \textcolor{CarnationPink}{$R$} = &
@@ -197,7 +197,7 @@ específico que distribua $q$ igualmente. Por exemplo, para $q=1100$ e um tamanh
 de palavra de 20 bits, queremos obter:
 
 \begin{figure}[h]
-\bf \Large \centering
+\bf \centering
 \begin{tabular}{|cccc|}
 \hline
 \textcolor{RawSienna}{0}\textcolor{Orange}{1100} &
@@ -211,7 +211,7 @@ A resposta nesse caso é usar $M=00001000010000100001$. A operação $q \times M
 nos dá:
 
 \begin{figure}[h]
-\bf \Large \centering
+\bf \centering
 \begin{tabular}{cccccc}
 & \textcolor{Orange}{$q$} & & & &
 \textcolor{Orange}{\phantom{0}1100} \\
@@ -257,7 +257,7 @@ simples. Um \textbf{OR} com uma palavra que contenha bits 1 apenas nos mesmos
 
 
 \begin{figure}[h]
-\bf \Large \centering
+\bf \centering
 \begin{tabular}{c|cccc|}
 \cline{2-5}
 \textcolor{Orange}{$Q$} = &
@@ -296,7 +296,7 @@ realizar a operação de \textbf{Comparação Paralela}. O resultado fica armaze
 em uma palavra que nomeamos $R$:
 
 \begin{figure}[h]
-\bf \Large \centering
+\bf \centering
 \begin{tabular}{cccccc}
 \large{Comparação} & \textcolor{Orange}{$Q$} &
 \textcolor{RawSienna}{1}\textcolor{orange}{1100} &
@@ -323,7 +323,7 @@ $a,b,c,d$ igualmente espaçados numa palavra com todos os outros bits iguais a 0
 como na Figura~\ref{f:bits-de-interesse}.
 
 \begin{figure}[h]
-\bf \Large \centering
+\bf \centering
 \begin{tabular}{cccc}
 \textcolor{Purple}{a}\textcolor{CarnationPink}{0000} &
 \textcolor{Purple}{b}\textcolor{CarnationPink}{0000} &
@@ -341,7 +341,7 @@ a multiplicação nos dar shifts adequados, conseguimos concentrar a soma dos bi
 de interesse em um só lugar:
 
 \begin{figure}[h]
-\bf \Large \centering
+\bf \centering
 \begin{tabular}{cccccccc}
 & & & & \textcolor{Purple}{a}\textcolor{CarnationPink}{0000} &
 \textcolor{Purple}{b}\textcolor{CarnationPink}{0000} &
@@ -546,7 +546,7 @@ Como exemplo, vamos supor que temos uma palavra $X=0101000010001101$ de tamanho
 $w=16$. Seus clusters então são da forma:
 
 \begin{figure}[h]
- \bf \Large\centering
+ \bf \centering
  \begin{tabular}{c|cccc|}
 \cline{2-5}
 \textcolor{PineGreen}{$X$} = &
@@ -565,7 +565,7 @@ uma máscara que contém bit 1 apenas no primeiro bit de cada cluster, denominam
 ela como $F$:
 
 \begin{figure}[h]
- \bf \Large\centering
+ \bf \centering
  \begin{tabular}{c|cccc|}
 \cline{2-5}
 \textcolor{orange}{$F$} = &
@@ -580,7 +580,7 @@ ela como $F$:
 Fazemos então $X$ \textbf{AND} $F$ obtendo $R_1$:
 
 \begin{figure}[h]
- \bf \Large\centering
+ \bf \centering
  \begin{tabular}{cccccc}
 & \textcolor{PineGreen}{$X$} &
 \textcolor{PineGreen}{0101} &
@@ -605,7 +605,7 @@ Com $R_1$, indicamos pelo primeiro bit de cada cluster se o primeiro bit está
 setado. Agora fazemos $X$ \textbf{XOR} $R_1$ obtendo $R_2$: 
 
 \begin{figure}[h]
- \bf \Large\centering
+ \bf \centering
  \begin{tabular}{cccccc}
 & \textcolor{PineGreen}{$X$} &
 \textcolor{PineGreen}{0101} &
@@ -637,7 +637,7 @@ os clusters não vazios, então simplesmente fazemos um \textbf{XOR} com $F$,
 obtendo afinal $R_3$:
 
 \begin{figure}[h]
-\bf \Large \centering
+\bf \centering
 \begin{tabular}{cccccc}
 \large{Comparação} & \textcolor{orange}{$F$} &
 \textcolor{RawSienna}{1}\textcolor{orange}{000} &
@@ -675,7 +675,7 @@ restantes naquele cluster está. Com um simples \textbf{OR}, conseguimos uma
 bitstring $R$ que informa se cada cluster de $X$ tem um bit 1 ou não:
 
 \begin{figure}[h]
-\bf \Large \centering
+\bf \centering
 \begin{tabular}{cccccc}
 & \textcolor{Purple}{$R_3$} &
 \textcolor{Purple}{1}\textcolor{CarnationPink}{000} &
@@ -704,7 +704,7 @@ objetivo é concatenar esses bits, buscamos que nossa multiplicação faça algo
 forma:
 
 \begin{figure}[h]
-\bf \Large \centering
+\bf \centering
 \begin{tabular}{cccccccc}
 & & & & \textcolor{PineGreen}{1}\textcolor{LimeGreen}{000} &
 \textcolor{PineGreen}{0}\textcolor{LimeGreen}{000} &
@@ -751,7 +751,7 @@ fazemos um shift de $w-\sqrt{w}$ para levar o cluster dos bits interessantes
 para a ponta direita. Ao final, teremos como resultado:
 
 \begin{figure}[h]
- \bf \Large\centering
+ \bf \centering
  \begin{tabular}{c|c|}
 \cline{2-2}
 \textcolor{PineGreen}{$C$} = &
@@ -767,7 +767,7 @@ Precisamos apenas da string de bits que contém ${2^0,2^1,\cdots,2^{\sqrt{w}-1}}
 separados por um bit 0 para a comparação:
 
 \begin{figure}[h]
- \bf \Large\centering
+ \bf \centering
  \begin{tabular}{c|cccc|}
 \cline{2-5}
 \textcolor{Blue}{$P$} = &
@@ -807,7 +807,7 @@ chamaremos ele de $d$. No caso, estaremos focando apenas no primeiro cluster de
 $X$:
 
 \begin{figure}[h]
- \bf \Large\centering
+ \bf \centering
  \begin{tabular}{c|c|}
 \cline{2-2}
 \textcolor{PineGreen}{$X_3$} = &
@@ -1129,7 +1129,8 @@ caminho verde tracejado é onde ficaria a consulta $q=0101$.
 \begin{figure}[h]
 \centering
 \begin{tikzpicture}
-  [level 1/.style = {sibling distance = 66mm},
+  [scale=0.75,
+   level 1/.style = {sibling distance = 66mm},
    level 2/.style = {sibling distance = 34mm},
    level 3/.style = {sibling distance = 18mm},
    level 4/.style = {sibling distance = 10mm}, 
@@ -1277,7 +1278,7 @@ $x_{1}$ na Figura~\ref{f:fusion-lcp-query-keys}.
 \begin{figure}[!hbtp]
 \centering
 {
-\bfseries\Large
+\bfseries
 \begin{tabular}{cc}
 $q$ &
 \textcolor{Brown}{0}\textcolor{Gray}{101} \\
@@ -1309,7 +1310,7 @@ disso:
 \begin{figure}[h]
 \centering
 {
-\bfseries\Large
+\bfseries
 \begin{tabular}{cccccc}
 & $a$ &
 \textcolor{Brown}{010111001}\textcolor{Cyan}{1}\textcolor{Gray}{011001} \\
@@ -1416,7 +1417,7 @@ $x=10010110001110110$ em que $b_0=1,b_2=6,b_3=7,b_4=10$ e $b_5=14$.
 \begin{figure}[h]
 \centering
 {
-\bfseries\Large
+\bfseries
 \begin{tabular}{cccc}
 & \textcolor{PineGreen}{$x$} &
 \textcolor{LimeGreen}{10}\textcolor{PineGreen}{0}\textcolor{LimeGreen}{101}\textcolor{PineGreen}{1}\textcolor{LimeGreen}{00}\textcolor{PineGreen}{01}\textcolor{LimeGreen}{1101}\textcolor{PineGreen}{1}\textcolor{LimeGreen}{0}   \\
@@ -1551,7 +1552,7 @@ Figura~\ref{f:fusion-approx-sketch}.
 
    % \draw[->, thick] (3.6, -1.2) -- (4.2, 0.2);
    % \node at (3.6, -1.5) {$b_r + m_r$};
-    \node at (3.75, 0.2) {\Large $\cdots$};
+    \node at (3.75, 0.2) {$\cdots$};
 
     \draw[->, thick] (5.5, -1.2) -- (5.2, 0.2);
     \node at (5.5, -1.5) {$b_1 + m_1$};
@@ -1599,3 +1600,8 @@ Dessa forma, uma consulta de predecessor/sucessor na Fusion Tree leva tempo
 $O(\log_w n)$.
 
 \textit{[Fazer um exemplo completo com algumas chaves e uma busca]}
+
+%%% Local Variables:
+%%% mode: latex
+%%% TeX-master: "../monografia"
+%%% End:

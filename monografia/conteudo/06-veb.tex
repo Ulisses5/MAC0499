@@ -45,9 +45,7 @@ onde $n$ é o número de elementos guardados na estrutura.
 \subsection{Usando um vetor de bits}
 
 Uma ideia simples para lidar com o problema do predecessor seria construir um
-vetor de bits, isto é, um array com o mesmo tamanho do universo, $u$, e para
-cada elemento, o valor $0$ no vetor indica que ele não está em $S$, e $1$ indica
-que está. Por exemplo, para um universo com $u=16$ e $S=\{2,3,5,7,11\}$ temos um
+vetor de bits para representar $S$, isto é, um vetor com o mesmo tamanho do universo, $u$, com a propriedade de que $i$-ésima posição do vetor é $1$ se $i$ está em $S$ e $0$ caso contrário. Por exemplo, para um universo com $u=16$ e $S=\{2,3,5,7,11\}$ temos o
 vetor de bits $A$ que representamos na Figura~\ref{f:veb-bit-vector}.
 
 \begin{figure}[h]
@@ -55,24 +53,22 @@ vetor de bits $A$ que representamos na Figura~\ref{f:veb-bit-vector}.
 \begin{tikzpicture} 
     \drawBitArray[A]{0,0,1,1,0,1,0,1,0,0,0,1,0,0,0,0}{0,0}
 \end{tikzpicture}
-\caption{Vetor de bits $A$ representando o conjunto $S={2,3,5,7,11}$ dentro de
-um universo com $u=16$. \label{f:veb-bit-vector}}
+\caption{Vetor de bits $A$ representando o conjunto $S=\{2,3,5,7,11\}$ dentro de
+um universo com $u=16$.}\label{f:veb-bit-vector}
 \end{figure}
 
 Isso é muito eficiente para consultar se um elemento $x$ pertence a $S$, pois
-basta checar o valor do array no índice $x$, em tempo constante. Contudo, para
-consultas de predecessor o custo de pior caso é linear, $O(u)$.
+basta checar o valor da posição $x$ do vetor, em tempo constante. Contudo, para
+consultas de predecessor o custo de pior caso é linear, $\Theta(u)$.
 
 \subsection{Construindo uma árvore em cima de um vetor de bits}
 
 Para melhorar isso, uma ideia simples é construir uma árvore binária em cima do
 vetor. Os elementos do vetor são as folhas e, de baixo para cima, definimos
-sucessivamente os pais de cada nó, fazendo o \textbf{OR} entre seus filhos até
-chegar na raiz. Cada nó terá valor 1 ou 0, indicando se pelo menos um dos seus
+sucessivamente o valor de um nó interno como o \textbf{OU} booleano dos valores dos seus filhos, até
+chegar na raiz. Cada nó terá valor $0$ ou $1$, indicando se pelo menos um dos seus
 sucessores vale $1$. No final, obtemos uma estrutura que pode ser visualizada
-com a Figura~\ref{f:veb-bst-bit-vector}
-
-\enlargethispage{3\baselineskip}
+com a Figura~\ref{f:veb-bst-bit-vector}.
 
 \begin{figure}[!htbp]
 \centering
@@ -113,15 +109,13 @@ com a Figura~\ref{f:veb-bst-bit-vector}
     \draw (root) -- (l1_1);   
 \end{tikzpicture}
 \caption{A estrutura representa uma árvore binária construída em cima do vetor
-de bits $A$. Cada nó tem valor 1 ou 0, indicando se pelo menos um de seus
-sucessores tem valor 1.\label{f:veb-bst-bit-vector}}
+de bits $A$ da Figura~\ref{f:veb-bit-vector}.}\label{f:veb-bst-bit-vector}.
 \end{figure}
 
-Agora, para encontrar o predecessor de $x$ fazemos os seguintes passos:
-Começamos na folha dada pelo índice $x$ do array, então subimos os nós em
-direção a raiz. Paramos se chegarmos em um nó vindo do seu filho direito e esse
-nó tiver um $1$ como seu filho esquerdo. Por fim, descemos pela subárvore desse
-filho buscando seu valor máximo, ou seja, sempre indo pelo filho mais a direita
+Para encontrar o predecessor de $x$ fazemos os seguintes passos, começamos na folha dada pelo índice $x$ do array, e subimos em
+direção a raiz. Paramos se chegarmos em um nó vindo do seu filho direito e tal
+nó tiver filho esquerdo de valor $1$. Por fim, descemos pela subárvore esquerda desse
+filho buscando o índice $1$ máximo, ou seja, sempre indo pelo filho mais à direita
 com valor $1$.
 
 Tome, por exemplo, a busca pelo predecessor de $7$ na estrutura de antes. A
@@ -182,21 +176,20 @@ elemento $5$.\label{f:veb-bst-bit-vector-search}}
 \end{figure}
 
 Como a altura da árvore é $\lg u$ e essa operação vai fazer no máximo uma
-varredura até a raíz e depois até uma folha, a complexidade desse algoritmo é
-$O(\lg u)$. Ela acaba sendo muito similar a uma ABBB comum para a maioria das
-operações.
+varredura até a raiz e depois até uma folha, a complexidade desse algoritmo é
+$O(\lg u)$. Esta estrutura tem similaridades com uma árvore binária de busca
+balanceada, mas ocupa $u$ bits de memória.
 
 \subsection{Utilizando clusters}
 
-Agora, vamos expandir isso para integrar ao conceito de clusters. Podemos dizer,
-que cada um dos nós da árvore define um cluster como sua subárvore, e seu valor
+Para melhorar a estrutura em questão, vamos descrever o conceito de clusters\footnote{Neste texto, seguiremos~\cite{NotasDemaine} e usaremos as palavras ``cluster'' e ``sumário''; em~\cite{vEB75}, as palavras correspondentes são ``galaxy'' e ``cluster'', respectivamente.}. No exemplo da seção anterior, cada um dos nós da árvore define um cluster como sua subárvore, e seu valor
 nos diz se há elementos ou não naquele cluster. Os nós logo acima das folhas tem
-um cluster de tamanho $2$, acima deles, o pai define um cluster de tamanho $4$. 
-%(Mauricio): A frase acima não me parece gramaticalmente correta.
+um cluster de tamanho $2$, acima deles, e os nós um nível acima definem clusters de tamanho $4$. 
 
-Note que, o tamanho dos clusters é definido pelo grau da árvore, o número de
-filhos que cada nó tem. Podemos mudar a construção da árvore para que ela tenha
-um grau fixo diferente, como $\sqrt u$. No nosso exemplo, $\sqrt u = \sqrt{16} =
+Note que o tamanho dos clusters é definido pelo grau da árvore, isto é, o número de
+filhos que cada nó interno tem. Podemos mudar a construção da árvore para que ela tenha
+um grau fixo diferente.
+Escolheremos grau $\sqrt u$. No nosso exemplo, $\sqrt u = \sqrt{16} =
 4$. Com isso, obtemos uma árvore como a da Figura~\ref{f:veb-clusters}.
 
 \enlargethispage{1\baselineskip}
@@ -432,9 +425,9 @@ direita.\label{f:veb-hierarch-coords}}
 
 Em termos de operações fazemos:
 \begin{align*}
-c & = x >> w/2 \\
-i & = x \And ((1 << w/2)-1) \\
-x & = (c << w/2) | i
+c &= x \gg w/2, \\
+i &= x \mathbin{\&} ((1 \ll w/2)-1), \\
+x &= (c \ll w/2) \mathbin{|} i.
 \end{align*}
 
 Adotamos a partir daqui a notação $x=\langle c,i \rangle$ para representar a
