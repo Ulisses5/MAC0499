@@ -6,8 +6,8 @@
 
 Neste capítulo, iremos descrever uma estrutura de dados hoje conhecida como
 \emph{árvore de van Emde Boas} (ou \emph{árvores vEB}), que resolve o problema
-do predecessor para entradas no universo $\{0, \ldots, u-1\}$ em tempo $O(\log
-\log u)$, mais rápido que árvores binárias de busca balanceadas se o número de
+do predecessor para entradas no universo $\{0, \ldots, u-1\}$ em tempo $O(\lg
+\lg u)$, mais rápido que árvores binárias de busca balanceadas se o número de
 elementos guardados na estrutura for suficientemente grande. 
 
 \cite{vEB74} descreveu num relatório técnico uma versão inicial de tal
@@ -23,15 +23,24 @@ formulação recursiva da estrutura\footnote{Na carta dirigida a van Emde Boas,
 Knuth escreveu a célebre frase ``Beware of bugs in the above program; I have
 proved it correct, not tried it.'', que se refere à sua implementação recursiva.
 Knuth decidiu por incluir árvores vEB na Seção 8, que ainda não foi publicada.}.
-A versão descrita nesse capítulo será uma variante, descrita
-em~\cite{NotasDemaine}, que se baseia fortemente na descrição de Knuth.
+A versão descrita nesse capítulo será uma variante, baseada principalmente
+em~\cite{NotasDemaine}. Nessa aula, ele a atribuiu à Michael Bender e Martin
+Farach-Colton, que nunca a publicaram. Essa variante se baseia fortemente na
+descrição de Knuth.
 
-As árvores vEB originais utilizavam espaço $\Theta(u)$, e nossa descrição também o fará.
+As árvores vEB originais utilizavam espaço $O(u \lg w)$ palavras e podiam ser
+formuladas inclusive uma máquina de ponteiros. Em~\cite{vEBLinearSpace}, uma
+melhoria na estrutura utilizando o conceito de \emph{galáxias}, relacionado à
+\emph{indireção}, conseguiu reduzir o espaço para $O(u)$. Esse é também o
+consumo de espaço da versão da estrutura aprofundada nesse capítulo. \cite{MN90}
+foram os primeiros a conseguir manter a solução do problema dinâmico consumindo
+espaço $O(n)$, onde $n$ é o número de elementos guardados na estrutura, usando
+além da \emph{indireção} o conceito de \emph{hashing dinâmico perfeito},
+introduzido em~\cite{DMMR88}. Ao final, descreveremos sucintamente como essas
+técnicas também pode ser aplicadas à nossa estrutura, reduzindo seu consumo de
+memória para $\Theta(n)$.
+
 \mauricio{Seria ideal procurar por todas as ocorrências da palavra ``espaço'' e especificar se estamos falando de palavras ou bits.}
-Ao final, descreveremos sucintamente duas técnicas introduzidas
-em~\cite{vEBLinearSpace} que diminuem o consumo de memória para $\Theta(n)$,
-onde $n$ é o número de elementos guardados na estrutura.
-
 %(Mauricio): Uma versão anterior do parágrafo acima dava a entender que as
 %árvores vEB originais "usavam" filas de prioridade, enquanto a versão que
 %descrevemos usava arrays. Acredito que tenha sido uma confusão terminológica:
@@ -45,7 +54,9 @@ onde $n$ é o número de elementos guardados na estrutura.
 \subsection{Usando um vetor de bits}
 
 Uma ideia simples para lidar com o problema do predecessor seria construir um
-vetor de bits para representar $S$, isto é, um vetor com o mesmo tamanho do universo, $u$, com a propriedade de que $i$-ésima posição do vetor é $1$ se $i$ está em $S$ e $0$ caso contrário. Por exemplo, para um universo com $u=16$ e $S=\{2,3,5,7,11\}$ temos o
+vetor de bits, isto é, um vetor com o mesmo tamanho do universo, $u$, e para
+cada elemento, o valor $0$ no vetor indica que ele não está em $S$, e $1$ indica
+que está. Por exemplo, para um universo com $u=16$ e $S=\{2,3,5,7,11\}$ temos um
 vetor de bits $A$ que representamos na Figura~\ref{f:veb-bit-vector}.
 
 \begin{figure}[h]
@@ -58,15 +69,15 @@ um universo com $u=16$.}\label{f:veb-bit-vector}
 \end{figure}
 
 Isso é muito eficiente para consultar se um elemento $x$ pertence a $S$, pois
-basta checar o valor da posição $x$ do vetor, em tempo constante. Contudo, para
-consultas de predecessor o custo de pior caso é linear, $\Theta(u)$.
+basta checar o valor do vetor no índice $x$, em tempo constante. Contudo, para
+consultas de predecessor o custo de pior caso é linear, $O(u)$.
 
 \subsection{Construindo uma árvore em cima de um vetor de bits}
 
 Para melhorar isso, uma ideia simples é construir uma árvore binária em cima do
 vetor. Os elementos do vetor são as folhas e, de baixo para cima, definimos
-sucessivamente o valor de um nó interno como o \textbf{OU} booleano dos valores dos seus filhos, até
-chegar na raiz. Cada nó terá valor $0$ ou $1$, indicando se pelo menos um dos seus
+sucessivamente os pais de cada nó, fazendo o \textit{OR} entre seus filhos até
+chegar na raiz. Cada nó terá valor 1 ou 0, indicando se pelo menos um dos seus
 sucessores vale $1$. No final, obtemos uma estrutura que pode ser visualizada
 com a Figura~\ref{f:veb-bst-bit-vector}.
 
@@ -112,10 +123,11 @@ com a Figura~\ref{f:veb-bst-bit-vector}.
 de bits $A$ da Figura~\ref{f:veb-bit-vector}.}\label{f:veb-bst-bit-vector}.
 \end{figure}
 
-Para encontrar o predecessor de $x$ fazemos os seguintes passos, começamos na folha dada pelo índice $x$ do array, e subimos em
-direção a raiz. Paramos se chegarmos em um nó vindo do seu filho direito e tal
-nó tiver filho esquerdo de valor $1$. Por fim, descemos pela subárvore esquerda desse
-filho buscando o índice $1$ máximo, ou seja, sempre indo pelo filho mais à direita
+Agora, para encontrar o predecessor de $x$ fazemos os seguintes passos:
+Começamos na folha dada pelo índice $x$ do vetor, então subimos os nós em
+direção a raiz. Paramos se chegarmos em um nó vindo do seu filho direito e esse
+nó tiver um $1$ como seu filho esquerdo. Por fim, descemos pela subárvore desse
+filho buscando seu valor máximo, ou seja, sempre indo pelo filho mais a direita
 com valor $1$.
 
 Tome, por exemplo, a busca pelo predecessor de $7$ na estrutura de antes. A
@@ -390,10 +402,10 @@ i = x \% \sqrt u
 em um computador real são feitas muito mais rápido que as de divisão. Por conta
 disso, é com essas operações que a implementação real da vEB será feita. 
 
-Temos que $x$ é uma palavra de $w$ bits e $u= 2^w$, assim $\sqrt u = \sqrt{2^w}
-= 2^{\frac{w}{2}}$. Ou seja, dividir $x$ por $\sqrt u$ na realidade é fazer um
-bit-shift de $\frac{w}{2}$ bits. Podemos visualizar isso com um exemplo simples,
-com $w=4$ e $x=11$. A representação dos bits de $x$ é dada pela
+Temos que $x$ é uma \emph{palavra} de $w$ bits e $u= 2^w$, assim $\sqrt u =
+\sqrt{2^w} = 2^{\frac{w}{2}}$. Ou seja, dividir $x$ por $\sqrt u$ na realidade é
+fazer um bit-shift de $\frac{w}{2}$ bits. Podemos visualizar isso com um exemplo
+simples, com $w=4$ e $x=11$. A representação dos bits de $x$ é dada pela
 Figura~\ref{f:veb-hierarch-coords}.
 
 \begin{figure}[h]
@@ -425,9 +437,9 @@ direita.\label{f:veb-hierarch-coords}}
 
 Em termos de operações fazemos:
 \begin{align*}
-c &= x \gg w/2, \\
-i &= x \mathbin{\&} ((1 \ll w/2)-1), \\
-x &= (c \ll w/2) \mathbin{|} i.
+c & = x \gg w/2 \\
+i & = x \mathbin{\&} ((1 \ll w/2)-1) \\
+x & = (c \ll w/2) \mid i
 \end{align*}
 
 Adotamos a partir daqui a notação $x=\langle c,i \rangle$ para representar a
@@ -508,13 +520,13 @@ vEB terá $\sqrt{u}$ clusters e um sumário, e eles serão também estruturas vE
 contendo clusters e sumários.
 
 No momento, uma árvore vEB denominada $V$ de tamanho $u$ com tamanho de
-\textit{palavra} $w$ contém:
+\emph{palavra} $w$ contém:
 
 \begin{itemize}
-\item $\attrib{V}{clusters}$: Array de $\sqrt u$ Árvores vEBs de tamanho $\sqrt
-u$ com tamanho de \textit{palavra} $\frac{w}{2}$. 
+\item $\attrib{V}{clusters}$: Vetor de $\sqrt u$ Árvores vEBs de tamanho $\sqrt
+u$ com tamanho de \emph{palavra} $\frac{w}{2}$. 
 \item $\attrib{V}{summary}$: Árvore vEB de tamanho $\sqrt{u}$ com tamanho de
-palavra $\frac{w}{2}$
+\emph{palavra} $\frac{w}{2}$
 \end{itemize}
 
 O Programa~\ref{p:veb-first-predecessor} aplica um algoritmo para encontrar o
@@ -708,7 +720,7 @@ Vale notar que no caso da linha 4, o elemento que queremos inserir é menor que 
 é feito um \textit{swap} entre os valores.  
 
 A operação de remoção é muito similar a de inserção e seu pseudocódigo está no
-programa~\ref{p:veb-final-remove}. No caso especial em que o elemento a ser
+Programa~\ref{p:veb-final-remove}. No caso especial em que o elemento a ser
 removido é o mínimo, temos duas situações. Na primeira, ele era o único elemento
 da vEB e nossa estrutura fica vazia, linha 4 do programa. Já na outra, obtemos
 um novo \var{min} na linha 7 e então precisamos remover o $c$ e $i$ desse novo
@@ -771,7 +783,7 @@ Programa~\ref{p:veb-final-predecessor}.
   \end{lstlisting}
 \end{programruledcaption}
 
-Para responder à consulta $\Sucessor(x)$, o programa~\ref{p:veb-final-successor}
+Para responder à consulta $\Sucessor(x)$, o Programa~\ref{p:veb-final-successor}
 é análogo ao que calcula o predecessor de $x$. Ainda com apenas uma chamada
 recursiva, o seu custo também é $O(\lg \lg u)$.
 
@@ -794,19 +806,61 @@ recursiva, o seu custo também é $O(\lg \lg u)$.
   \end{lstlisting}
 \end{programruledcaption}
 
-Por fim, a estrutura final de uma árvore vEB denominada $V$ de tamanho $u$ com
-tamanho de \textit{palavra} $w$ contém:
+\section{Consumo de espaço}
+
+\subsection{Na estrutura construída}
+
+Para essa versão da àrvore vEB, construímos uma estrutura recursivamente que
+consegue resolver o problema dinâmico do predecessor com tempo $O(\lg \lg u)$
+para todas as operações. A estrutura final de uma árvore vEB denominada $V$ com
+tamanho de universo $u$ e com tamanho de \emph{palavra} $w$ contém:
 
 \begin{itemize}
-\item $\attrib{V}{min}:$ Palavra armazenada pela árvore em si.
-\item $\attrib{V}{clusters}$: Array de $\sqrt u$ Árvores vEBs de tamanho $\sqrt
-u$ com tamanho de \textit{palavra} $\frac{w}{2}$. 
+\item $\attrib{V}{min}$: \emph{Palavra} armazenada pela árvore em si.
+\item $\attrib{V}{clusters}$: Vetor de $\sqrt u$ Árvores vEBs de tamanho $\sqrt
+u$ com tamanho de \emph{palavra} $\frac{w}{2}$. 
 \item $\attrib{V}{summary}$: Árvore vEB de tamanho $\sqrt{u}$ com tamanho de
-palavra $\frac{w}{2}$
-\item $\attrib{V}{max}:$ Cópia do elemento máximo da árvore
+\emph{palavra} $\frac{w}{2}$
+\item $\attrib{V}{max}$: Cópia do elemento máximo da árvore
 \end{itemize}
 
-\hfill
+Na base da recursão, uma vEB com tamanho de universo $u \leq$ que uma constante
+pequena $T$, podemos passar a usar praticamente qualquer coisa para armazenar os
+elementos, visto que as operações terão custo $O(T)$ e $T$ é constante. Para a
+implementação desse trabalho, escolhemos o último nível da vEB o momento em que
+$u \leq w$, e ali usamos um vetor de bits.
+
+Analisando o espaço que a estrutura precisa, note que uma vEB com tamanho de
+universo $u$ contém $\sqrt{u} + 1$ subárvores vEB com tamanho de universo
+$\sqrt{u}$, além de outras partes que ocupam espaço constante. A recorrência de
+espaço é dada pela equação:
+\[
+S(u) = (\sqrt{u} + 1)S(\sqrt{u}) + \Theta(1)
+\].
+
+Resolvendo isso, obtemos que $S(u)=\Theta(u)$. Também podemos observar que, ao
+criar a estrutura, uma implementação simples já aloca recursivamente espaço
+suficiente para conter todos os $u$ elementos do universo. Dessa forma, fica
+claro que seu consumo de espaço é da ordem de $\Theta(u)$ \textit{palavras}.
+
+\subsection{Economizando espaço}
+
+Contudo, esse espaço está longe de ser ideal. Mesmo uma ABBB comum no modelo
+\textbf{word RAM} usa apenas $\Theta (n)$ \textit{palavras} de espaço. Uma ideia
+simples foi introduzida por~\cite{MN90}. Ela consiste fundamentalmente em não
+armazenar clusters vazios. Para isso, no lugar do nosso vetor $\var{clusters}$,
+é usado uma tabela de dispersão (\textit{hash table}). Mais especificamente,
+precisamos de um \emph{hashing dinâmico perfeito} para que todas as operações de
+consulta e atualização na tabela tomem tempo $\Theta(1)$ com alta probabilidade.
+Mantendo assim a mesma complexidade de usar um vetor e, portanto, a mesma
+complexidade de $O(\lg \lg u)$ para a vEB. Com isso, podemos provar que o espaço
+amortizado da estrutura é reduzido para $\Theta(n)$.
+
+\textit{[talvez explicar melhor o dynamic perfect hashing e também provar o espaço linear final?]}
+
+\vfill
+
+\pagebreak
 
 Anotações feedback vEB:
 \begin{itemize}
