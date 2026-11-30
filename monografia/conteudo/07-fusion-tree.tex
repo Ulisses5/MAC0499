@@ -6,6 +6,36 @@
 \chapter{Fusion Trees}
 \label{cap:fusion}
 
+\cite{Wi83} foi o primeiro a propor a utilização de \textit{dynamic perfect
+hashing} modificando a estrutura da vEB para obter consumo de $O(n)$
+\emph{palavras} de espaço. Contudo, essa primeira versão da estrutura era
+estática e foi nomeada \textit{Y-fast trie}. Isso evoluiu para a criação das
+Fusion Trees em~\cite{FrWi93}.
+
+As Fusion Trees também são definidas no modelo \textbf{word RAM} e utilizam de
+diversas técnicas de manipulação de bits e paralelismo em nível de
+\emph{palavra} para obter uma complexidade de $O(\log_w n)$ no problema do
+predecessor estático, onde $w$ é o número de bits em uma \emph{palavra}. O
+espaço é de $O(n)$ palavras. Esse capítulo focará na descrição dessa estrutura. 
+
+\cite{An96} introduziu uma estrutura que ele chamou de \textit{Exponential
+Search Tree}, que na prática é uma melhoria da Fusion Tree com suporte a
+inserção e remoção, ou seja, resolve o problema dinâmico do predecessor. A sua
+ideia principal é usar uma Fusion Tree com os fator de ramificação dos nós
+caindo geometricamente de um nível para outro da árvore. Ele obteu nesse artigo
+o tempo amortizado de $O(\log_w n + \lg \lg n)$ para as operações de inserção e
+remoção.
+
+\cite{Ra96} mostrou que uma versão dinâmica da Fusion Tree é possível obtendo
+inserção e remoção com tempo \emph{esperado} $O(\log_w n)$. Isso é baseado em
+realizar \textit{sketching} mais próximo de um \textit{hashing}.
+
+A versão da estrutura e das operações descritas aqui se baseiam principalmente
+nos slides de~\cite{NotasSchwarz} e também nas notas de aula
+de~\cite{NotasDemaineFusion}. As figuras mostrando as operações entre palavras
+foram inspiradas nos slides de Schwarz, enquanto as figuras representando a trie
+binária foram adaptadas das notas do Demaine.
+
 \section{Árvores B}
 
 Uma árvore B, ou \textit{B-Tree}, é uma generalização da árvore binária de busca
@@ -36,37 +66,39 @@ Podemos obter $\rank(q)$ com uma busca linear, resultando em um custo de
 $O(b \log_b n)$ para percorrer a árvore. Também podemos aplicar busca binária
 nas chaves do nó, obtendo complexidade $O(\lg b \cdot \log_b n)=O(\lg n)$, equivalente à de uma árvore binária de busca balanceada.
 
-Se conseguirmos determinar $\rank(q)$ em tempo $O(1)$, teremos um custo
-total das operações de apenas $O(\log_b n)$. 
+Se conseguirmos determinar \textbf{rank}$(q)$ em tempo $O(1)$, teremos um custo
+total das operações de apenas $O(\log_b n)$. É desse princípio que surgem as
+Fusion Trees.
 
-\section{Visão inicial das Fusion Trees}
+Em essência uma Fusion Tree implementa uma árvore B com ordem $b=w^{1/5}$,
+lembrando que $w$ é o tamanho da \emph{palavra}. Isso nos dá um nó com
+$k=O(w^{1/5})$ chaves $x_0<x_1<\dots<x_{k-1}$. Os truques de bits apresentados
+nas próximas seções, nos permitem calcular o rank de uma consulta $q$ em relação
+às chaves de um nó em tempo constante. Dessa forma, as Fusion Trees obtém
+complexidade $O(\log_w n)$ para consultas de predecessor/sucessor. 
 
-\cite{FrWi93} inventaram as Fusion Trees. Elas utilizam de diversas técnicas de
-manipulação de bits e paralelismo em nível de palavra para obter uma
-complexidade de $O(\log_w n)$, onde $w$ é o número de bits em uma
-palavra, nas operações de busca. Vamos ver a fundo a versão estática
-que conta com espaço linear em $n$ e precisa de um pré-processamento polinomial.
-
-A ideia é construir uma árvore B com ordem $w^{1/5}$, lembrando que $w$ é o
-tamanho da palavra. Isso nos dá um nó com $k=O(w^{1/5})$ chaves
-$x_0<x_1<\dots<x_{k-1}$. 
-
-\textit{[...?]}
-
-\section{Paralelismo em nível de palavra}
+\section{Paralelismo em nível de \emph{palavra}}
 
 A técnica que vamos chamar de \emph{paralelismo em nível de palavra}
 (\textit{word-level parallelism}) se aproveita do fato de estarmos no modelo
 \textit{word RAM}. Relembrando, nele as operações aritméticas e lógicas em uma palavra ($\Theta(w)$ bits) são executadas em tempo constante. Assim, algumas funções que manipulam $O(1)$ elementos ainda podem ser computadas em tempo constante.
 
 Nesta seção, vamos construir algumas primitivas que serão úteis para implementar a operação $\rank(q)$ em tempo constante numa árvore B de ordem $w^{1/5}$.
+A técnica que vamos chamar de Paralelismo em nível de \emph{palavra}
+(\textit{Word-Level parallelism}) se aproveita do fato de estarmos no modelo
+\textbf{word RAM}. Relembrando, nele as operações aritméticas e lógicas em
+$\Theta(w)$ bits são executadas em tempo constante. Com um pouco de
+criatividade, conseguimos aplicar funções que manipulam $\Omega(1)$ elementos
+ainda em $O(1)$.
 
 \subsection{Comparação paralela}
 
-Podemos comparar duas strings de bits $x$ e $y$ de tamanho $s$ com uma subtração.
-Para determinar se $x\geq y$, concatenamos um bit 1 ao início de $x$ e um 0 para
-$y$, depois fazemos a subtração dos valores. Por exemplo, para $s=4$, $x=1100$ e
-$y=0011$, fazer a subtração de $1x$ e $0y$ nos dá:
+Podemos comparar duas strings de bits $x$ e $y$ de tamanho $s$ com uma
+subtração. Para determinar se $x\geq y$, concatenamos um bit 1 ao início de $x$
+e um 0 no ínicio de $y$. Ao fazer a subtração desses valores, o bit mais
+significativo do resultado será 1 se $x \geq y$ e 0 caso contrário. Por exemplo,
+para $s=4$, $x=1100$ e $y=0011$, fazer a subtração de $1x$ e $0y$ resulta na
+Figura~\ref{f:fusion-numbers-comparison}.
 
 \begin{figure}[h]
 \bf \centering
@@ -76,13 +108,25 @@ $-$ & \textcolor{blue}{0}\textcolor{cyan}{0011} \\
 \hline
 & \textcolor{Purple}{1}\textcolor{CarnationPink}{1001} 
 \end{tabular}
+\caption{Figura representando a comparação entre os números $x=1100$, em
+laranja, e $y=0011$, em azul claro. Concatenamos um bit 1 ao ínicio da bitstring
+$x$, com cor marrom, e um 0 ao ínicio de $y$, em azul escuro. O resultado da
+subtração de $1x$ e $0y$ está abaixo da linha em rosa, e o bit mais signficativo
+dele indica o resultado da comparação. Como ele vale 1 então $x \geq y$. Esse
+bit está em roxo. \label{f:fusion-numbers-comparison}}
 \end{figure}
 
-Se o valor do bit mais significativo no resultado é 1, então $x\geq y$. 
+O bit que nos dá o resultado da comparação entre $x$ e $y$ é o nosso bit de
+interesse aqui, o denominaremos \emph{bit sentinela}. Nesse exemplo, o valor
+dele é 1, portanto podemos concluir que $x \geq y$.
 
 Conseguimos estender essa ideia para comparar múltiplas strings de bits
-simultaneamente. Se temos dois arrays $A$ e $B$, cada um com 4 números de 4
-bits:
+simultaneamente. Por exemplo, suponha que queremos comparar as chaves $a_i$ e
+$b_i$ para $i\in[0,4]$, todas de mesmo tamanho, 4 bits. Podemos colocar as
+strings de bits $a_0,a_1,a_2$ e $a_3$ em uma mesma string de bits $A$. O mesmo
+será feito para $B$ com $b_0,b_1,b_2$ e $b_3$. Isso é representado na
+Figura~\ref{f:fusion-AB-definition}, que separa os bits entre os $a_i$ e entre
+os $b_i$ com um espaço em branco para melhor visualização.
 
 \enlargethispage{2\baselineskip}
 
@@ -107,17 +151,27 @@ bits:
 \multicolumn{1}{c|}{\textcolor{cyan}{0001}} \\
 \cline{2-5}
 \end{tabular}
+\caption{Figura representando as strings de bits $A$ e $B$, em laranja e azul,
+respectivamente. $A$ e $B$ são formadas por 4 strings de bits de 4 bits cada,
+separadas por um espaço em branco para melhor
+visualização.\label{f:fusion-AB-definition}}
 \end{figure}
 
-Para fazer a comparação de todos os pares $a_i$ e $b_i$, adicionamos 1s entre os
-valores de $A$ e 0s entre os de $B$. Por fim, fazemos a subtração e o bit que
-precede $a_i-b_i$ é 1 se $a_i\geq b_i$ e 0 caso contrário:
+Agora, para fazer a comparação de todos os pares de chaves $a_i$ e $b_i$,
+precisamos adicionar bits que precedem o primeiro bit de cada string de bit que
+queremos comparar. Antes de cada $a_i$ colocamos um bit 1 e antes de cada $b_i$
+um bit 0. Assim, ao fazer a subtração $A-B$, o bit que precede o resultado de
+$a_i-b_i$ é 1 se $a_i\geq b_i$ e 0 caso contrário. A
+Figura~\ref{f:fusion-AB-comparison} mostra o resultado dessa operação.
 
 \begin{figure}[h]
 \bf \centering
 \begin{tabular}{cccccc}
 & \textcolor{Orange}{$A$} &
-\textcolor{RawSienna}{1}\textcolor{orange}{0100} & \textcolor{RawSienna}{1}\textcolor{orange}{1010} & \textcolor{RawSienna}{1}\textcolor{orange}{0101} & \textcolor{RawSienna}{1}\textcolor{orange}{0010} \\
+\textcolor{RawSienna}{1}\textcolor{orange}{0100} &
+\textcolor{RawSienna}{1}\textcolor{orange}{1010} &
+\textcolor{RawSienna}{1}\textcolor{orange}{0101} & 
+\textcolor{RawSienna}{1}\textcolor{orange}{0010} \\
 $-$ & \textcolor{cyan}{$B$} &
 \textcolor{blue}{0}\textcolor{cyan}{0010} &
 \textcolor{blue}{0}\textcolor{cyan}{0100} &
@@ -130,14 +184,50 @@ $-$ & \textcolor{cyan}{$B$} &
 \textcolor{Purple}{0}\textcolor{CarnationPink}{1101} &
 \textcolor{Purple}{1}\textcolor{CarnationPink}{0001} 
 \end{tabular}
+\caption{Figura mostrando o operação de subtração entre $A$ e $B$. Adicionamos
+bits 1, em marrom, entre as chaves originalmente contidas em $A$. Em azul
+escuro, estão os bits 0 que estão entre os $b_i$. O valor resultante da
+subtração está em rosa, com os bits indicando o resultado das comparações em
+roxo. \label{f:fusion-AB-comparison}}
 \end{figure}
 
-Além disso, podemos aplicar uma máscara no resultado, restando apenas os bits
-que nos interessam. Fazendo \textbf{AND} com uma \textit{palavra} com bits 1s
-apenas nos bits que nos interessam da subtração, obtemos $R$:
+De forma geral, vamos denominar como \emph{bloco} de uma \emph{palavra} os bits
+que contém uma \emph{chave} e seu bit sentinela. Nas figuras, os \emph{blocos}
+são separados por um espaço em branco para melhor visualização. Por exemplo,
+$10100$ é o primeiro bloco de $A$, que possui $1$ no seu bit sentinela e é
+seguido pela chave $a_0=0100$.
+
+Agora, queremos aplicar uma máscara no resultado da subtração, de forma que
+apenas os bits sentinelas sejam preservados. Para isso, precisamos ter uma
+\emph{palavra} com o mesmo tamanho de $A$ e $B$ que tenha bits 1 apenas nas
+mesmas posições que estão os bits com o resultado das comparações. Em outras
+palavras, os blocos dessa \emph{palavra} todos começam com um bit 1 e em seguida
+tem apenas bits 0. Para o nosso exemplo, com 4 blocos de 5 bits, essa é a
+\emph{palavra} $F$, que pode ser visualizada na
+Figura~\ref{f:fusion-F-definition}.
 
 \begin{figure}[h]
-\bf \centering
+ \bf \Large\centering
+ \begin{tabular}{c|cccc|}
+\cline{2-5}
+\textcolor{black}{$F$} = &
+\textcolor{black}{1}\textcolor{gray}{0000} &
+\textcolor{black}{1}\textcolor{gray}{0000} &
+\textcolor{black}{1}\textcolor{gray}{0000} &
+\textcolor{black}{1}\textcolor{gray}{0000} \\
+\cline{2-5}
+  \end{tabular}
+\caption{Figura representando a palavra $F$. Seus bits sentinela são todos de
+valor 1, em cor preta, enquanto os outros estão zerados e estão em
+cinza.\ref{f:fusion-F-definition}}
+\end{figure}
+
+Com isso, podemos fazer \textbf{AND} entre $F$ \emph{palavra} e o resultado
+original da subtração, obtendo a string de bits $R$, representada na
+Figura~\ref{f:fusion-AB-comparison-result}.
+
+\begin{figure}[h]
+\bf \Large \centering
 \begin{tabular}{c|cccc|}
 \cline{2-5}
 \textcolor{CarnationPink}{$R$} = &
@@ -147,18 +237,19 @@ apenas nos bits que nos interessam da subtração, obtemos $R$:
 \textcolor{Purple}{1}\textcolor{CarnationPink}{0000} \\
 \cline{2-5}
 \end{tabular}
+\caption{Figura representando a string de bits $R$ que preserva o valor original
+de $A-B$ apenas nos bits com os resultados das comparações $a_i \geq b_i$. Esses
+bits estão em roxo. \label{f:fusion-AB-comparison-result}}
 \end{figure}
 
 Vamos definir então a operação \textbf{Comparação Paralela}$(A,B)$:
 
-\textbf{Input:} Duas \textit{palavras} $A$ e $B$. $A$ contém um array de números
-$a_0,\dots a_n$ com um bit de espaço entre cada número. O mesmo vale para $B$
-com $b_0,\dots,b_n$.
+\textbf{Input:} Duas \emph{palavras} $A$ e $B$. $A$ contém números $a_0,\dots
+a_n$ com um bit ``extra'' separando cada número. O mesmo vale para $B$ com
+$b_0,\dots,b_n$. $a_i$ e $b_i$ tem o mesmo número de bits.
 
-\textbf{Output:} Uma \textit{palavra} $R$ com o resultado de $a_i\geq b_i$ nos
-bits que ocupavam o espaço entre cada número nos arrays de input.
-
-
+\textbf{Output:} Uma \emph{palavra} $R$ com o resultado de $a_i\geq b_i$ nos
+bits sentinela.
 
 \textbf{Procedimento:}
 \begin{itemize}
@@ -176,34 +267,42 @@ Para isso, queremos determinar o rank de $q$ em relação à todas as chaves de 
 nó, isso na prática significa fazer a comparação entre $q$ e cada uma das
 chaves. 
 
-Se conseguirmos colocar as chaves do nó em um array e $q$ repetidas vezes em
-outro, ambos adequados para a \textbf{Comparação Paralela}, então conseguimos
-fazer toda a comparação de uma vez só. Contando o número de 1s nos bits
-``sentinela'' \textit{[nome melhor para dar?]} , conseguimos determinar quantas
-chaves são $\leq q$, ou seja, seu rank.
+Se conseguirmos colocar as chaves do nó em uma mesma string de bits e $q$
+repetidas vezes em outra, ambas adequadas para a \textbf{Comparação Paralela},
+então conseguimos fazer toda a comparação de uma vez só. Contando o número de 1s
+nos bits sentinela, conseguimos determinar quantas chaves são $\leq q$, ou seja,
+seu rank.
 
 \subsection{Parallel Tile}
 
 \textit{[Ladrilhamento paralelo? Blocagem? ]}
 
-Para obter uma palavra com múltiplas cópias de uma mesma string de bits $q$
-interespaçadas por um bit, precisamos fazer uma multiplicação com um número
-específico que distribua $q$ igualmente. Por exemplo, para $q=1100$ e um tamanho
-de palavra de 20 bits, queremos obter:
+Essa operação tem como objetivo obter uma \emph{palavra} com múltiplas cópias de
+uma mesma string de bits $q$ interespaçadas por um bit 1, que servirá de bit
+sentinela. Por exemplo, para $q=1100$ e um tamanho de \emph{palavra} de 20 bits,
+queremos obter $Q$, representado na Figura~\ref{f:fusion-Q-definition}
 
 \begin{figure}[h]
-\bf \centering
-\begin{tabular}{|cccc|}
-\hline
-\textcolor{RawSienna}{0}\textcolor{Orange}{1100} &
-\textcolor{RawSienna}{0}\textcolor{Orange}{1100} &
-\textcolor{RawSienna}{0}\textcolor{Orange}{1100} & \textcolor{RawSienna}{0}\textcolor{Orange}{1100} \\
-\hline
+\bf \Large \centering
+\begin{tabular}{c|cccc|}
+\cline{2-5}
+\textcolor{Orange}{$Q$} = &
+\textcolor{RawSienna}{1}\textcolor{Orange}{1100} &
+\textcolor{RawSienna}{1}\textcolor{Orange}{1100} &
+\textcolor{RawSienna}{1}\textcolor{Orange}{1100} &
+\textcolor{RawSienna}{1}\textcolor{Orange}{1100} \\
+\cline{2-5}
 \end{tabular}
+\caption{Figura representando a \emph{palavra} $Q$, que contém 4 cópias de
+$q=1100$ com um bit 1 as separando. \label{f:fusion-Q-definition}}
 \end{figure}
 
-A resposta nesse caso é usar $M=00001000010000100001$. A operação $q \times M = R$
-nos dá:
+Para fazer isso, vamos fazer a multiplicação de $q$ por um número específico
+$M$. Esse multiplicador precisa ser de tal forma que, ao multiplicar $q$, as
+somas que fazemos nessa conta distribuam $q$ repetidas vezes sem colisões. Além
+de adicionarem um bit de espaço entre as cópias de $q$. A resposta nesse caso é
+usar $M=00001000010000100001$. A operação $q \times M = R$ pode ser vista na
+Figura~\ref{f:fusion-qM-multiplication}.
 
 \begin{figure}[h]
 \bf \centering
@@ -213,7 +312,8 @@ nos dá:
 $\times$ & \textcolor{Red}{M} &
 \textcolor{RawSienna}{0}\textcolor{Red}{0001} &
 \textcolor{RawSienna}{0}\textcolor{Red}{0001} &
-\textcolor{RawSienna}{0}\textcolor{Red}{0001} & \textcolor{RawSienna}{0}\textcolor{Red}{0001} \\
+\textcolor{RawSienna}{0}\textcolor{Red}{0001} &
+\textcolor{RawSienna}{0}\textcolor{Red}{0001} \\
 \hline
 & & & & & 
 \textcolor{RawSienna}{0}\textcolor{Orange}{1100} \\
@@ -233,41 +333,65 @@ $+$ & &
 & \textcolor{RawSienna}{R} &
 \textcolor{RawSienna}{0}\textcolor{Orange}{1100} &
 \textcolor{RawSienna}{0}\textcolor{Orange}{1100} &
-\textcolor{RawSienna}{0}\textcolor{Orange}{1100} & \textcolor{RawSienna}{0}\textcolor{Orange}{1100} \\
+\textcolor{RawSienna}{0}\textcolor{Orange}{1100} &
+\textcolor{RawSienna}{0}\textcolor{Orange}{1100} \\
 \end{tabular}
+\caption{Figura representando a operação de multiplicação entre a chave original
+$q$, com seus bits laranjas, e o multiplicador $M$. São mostradas as somas
+intermediárias que resultam no produto final $R=q\times M$. Os bits sentinelas
+de cada bloco são destacados em marrom e todos estão zerados. O restante dos
+blocos de $M$ tem apenas o seu bit mais signifcativo com valor 1, porém todos os
+bits do bloco estão com cor vermelha. \label{f:fusion-qM-multiplication}}
 \end{figure}
 
-Note que, em $M$, colocamos bits $1$ apenas nos bits mais a direita de onde
-queremos que inicie cada cópia de $q$. Isso fez com que cada linha seja um shift
-a esquerda $q$. O tamanho do shift é determinado pelo índice daquele bit 1.
+Note que, em $M$, colocamos bits $1$ apenas nos bits mais a direita de cada
+bloco, isso é, onde queremos que inicie cada cópia de $q$. Isso força as linhas
+com as somas intermediárias da multiplicação serem simplesmente um shift a
+esquerda de $q$ e o tamanho desse shift é determinado pelo índice daquele bit 1.
 Então, colocando esses bits em intervalos de $\len(q)+1$, ao fazer a soma das
-linhas, obtemos várias cópias em sequência, espaçadas pelos bits sentinela.
+linhas, obtemos blocos de tamanho $\len(q)+1$. Ao final da operação, cada bloco
+contém uma cópia de $q$ e um bit sentinela com valor 0. 
 
-\textit{[não sei se gostei dessa explicação]}
-
-Além disso, podemos fazer com que os bits sentinela tenham valor 1 de forma
-simples. Um \textbf{OR} com uma palavra que contenha bits 1 apenas nos mesmos
-índices que os sentinela sobtém isso. No nosso exemplo, seria $Q = R$
-\textbf{OR} $1000100010001000$. Obtendo afinal:
+Além disso, podemos fazer com que os bits sentinela tenham o valor 1 desejado de
+forma simples. Precisamos fazer um \textbf{OR} com uma \emph{palavra} que
+contenha bits 1 apenas nos mesmos índices que os sentinela. No nosso exemplo,
+$R$ tem 20 bits e seus sentinelas estão em blocos de 5 bits, portanto podemos
+usar o $F$ que definimos anteriormente. A Figura~\ref{f:fusion-F-or-R} mostra
+essa operação.
 
 
 \begin{figure}[h]
-\bf \centering
-\begin{tabular}{c|cccc|}
-\cline{2-5}
-\textcolor{Orange}{$Q$} = &
+\bf \Large \centering
+\begin{tabular}{cccccc}
+& \textcolor{RawSienna}{R} &
+\textcolor{RawSienna}{0}\textcolor{Orange}{1100} &
+\textcolor{RawSienna}{0}\textcolor{Orange}{1100} &
+\textcolor{RawSienna}{0}\textcolor{Orange}{1100} &
+\textcolor{RawSienna}{0}\textcolor{Orange}{1100} \\
+\textbf{OR} &
+\textcolor{black}{$F$} &
+\textcolor{black}{1}\textcolor{gray}{0000} &
+\textcolor{black}{1}\textcolor{gray}{0000} &
+\textcolor{black}{1}\textcolor{gray}{0000} &
+\textcolor{black}{1}\textcolor{gray}{0000} \\
+\hline
+& \textcolor{Orange}{$Q$} &
 \textcolor{RawSienna}{1}\textcolor{Orange}{1100} &
 \textcolor{RawSienna}{1}\textcolor{Orange}{1100} &
-\textcolor{RawSienna}{1}\textcolor{Orange}{1100} & \textcolor{RawSienna}{1}\textcolor{Orange}{1100} \\
-\cline{2-5}
+\textcolor{RawSienna}{1}\textcolor{Orange}{1100} &
+\textcolor{RawSienna}{1}\textcolor{Orange}{1100} \\
 \end{tabular}
+\caption{Figura mostrando a operação $R \textbf{ OR } F=Q$. Os bits sentinelas de
+$R$ e $Q$ estão em marrom, enquanto os de $F$ são pretos. Os bits originais da
+chave $q$ são destacados em laranja. Ao final, $Q$ possui 4 blocos cada um com
+um bit sentinela 1 e uma cópia de $q$. \label{f:fusion-F-or-R}}
 \end{figure}
 
 Definimos a operação \textbf{Parallel Tile}$(q)$:
 
-\textbf{Input:} Número $q$ menor que uma palavra
+\textbf{Input:} Número $q$ menor que uma \emph{palavra}
 
-\textbf{Output:} Uma palavra contendo múltiplas cópias de $q$ interespaçadas por
+\textbf{Output:} Uma \emph{palavra} contendo múltiplas cópias de $q$ interespaçadas por
 um bit 1.
 
 \textbf{Procedimento:} 
@@ -275,7 +399,7 @@ um bit 1.
     \item Formar um número $M$ com um bit $1$ no bit mais à direita de cada
     cópia desejada de $q$. 
     \item Fazer a multiplicação $q \times M = R$
-    \item Retornar $Q$, o resultado de $R$ \textbf{OR} uma palavra que contenha
+    \item Retornar $Q$, o resultado de $R$ \textbf{OR} uma \emph{palavra} que contenha
     bits 1 no índice dos bits sentinelas de $R$. 
 \end{itemize} 
 
@@ -283,12 +407,13 @@ um bit 1.
 
 \subsection{Soma Paralela}
 
-\hfill
-
-Dado o resultado $Q$ do \textbf{Parallel Tile} de uma consulta $q$ e as chaves
-do nó reunidas em um array adequado $X$, intercalados por bits 0, podemos
-realizar a operação de \textbf{Comparação Paralela}. O resultado fica armazenado
-em uma palavra que nomeamos $R$:
+Suponha que obtemos o resultado $Q$ do \textbf{Parallel Tile} de uma consulta
+$q$. Além disso, vamos considerar por hora que as chaves de um nó tem o mesmo
+número de bits que a consulta $q$, e que conseguimos reuní-las em uma
+\emph{palavra} $X$, intercaladas por bits 0. Podemos realizar a operação de
+\textbf{Comparação Paralela} entre $Q$ e $X$, armazenando o resultado em uma
+\emph{palavra} que nomeamos $R$. A Figura~\ref{f:fusion-parallel-comparison}
+mostra um exemplo disso para $q=1100$ e as chaves $0001,0101,1011$ e $1101$.
 
 \begin{figure}[h]
 \bf \centering
@@ -310,12 +435,19 @@ em uma palavra que nomeamos $R$:
 \textcolor{Purple}{1}\textcolor{CarnationPink}{0000} &
 \textcolor{Purple}{0}\textcolor{CarnationPink}{0000} 
 \end{tabular}
+\caption{Figura mostrando o resultado da \textbf{Comparação Paralela} entre $Q$
+e $X$. $Q$ foi obtido no \textbf{Parallel Tile} de $q=1100$, e tem seus bits
+sentinelas marrons e os bits de $q$ laranjas. $X$ contém as chaves
+$0001,0101,1011$ e $1101$ de um nó, em azul claro, e bits sentinelas de cor azul
+escura. O resultado, $R$, tem bits roxos indicando o resultado da comparação,
+enquanto o restante do bloco é rosa. \label{f:fusion-parallel-comparison}}
 \end{figure}
 
 Queremos de alguma forma somar o número de bits sentinela iguais a 1. Essa
-quantidade, é o $\rank(q)$. Generalizando, nós temos bits de interesse
-$a,b,c,d$ igualmente espaçados numa palavra com todos os outros bits iguais a 0,
-como na Figura~\ref{f:bits-de-interesse}.
+quantidade, é o \textbf{rank}$(q)$ em relação às chaves de $X$. Generalizando,
+ao fazer uma \textbf{Comparação Paralela} entre 4 chaves de 4 bits, obtemos bits
+de interesse $a,b,c$ e $d$ igualmente espaçados numa \emph{palavra} com todos os
+outros bits iguais a 0, como na Figura~\ref{f:fusion-generic-interesting-bits}.
 
 \begin{figure}[h]
 \bf \centering
@@ -325,15 +457,21 @@ como na Figura~\ref{f:bits-de-interesse}.
 \textcolor{Purple}{c}\textcolor{CarnationPink}{0000} &
 \textcolor{Purple}{d}\textcolor{CarnationPink}{0000}
 \end{tabular}
-\label{f:bits-de-interesse}
+\caption{Figura representando uma \emph{palavra} cujos bits de interesse são $a,
+b, c$ e $d$ e estão igualmente separados em intervalos de 4 bits zero, definindo
+4 blocos. Os bits de interesse estão roxos, enquanto os bits zero estão em rosa.
+\label{f:fusion-generic-interesting-bits}}
 \end{figure}
 
-Uma ideia simples, seria percorrer por toda a palavra e ir somando os bits.
-Contudo, isso tomaria tempo proporcional ao tamanho da palavra. Nós queremos
-fazer em tempo $O(1)$. Para isso, vamos utilizar um multiplicador adequado que
-vai computar $a+b+c+d$ para nós. Se, de forma similar ao \textbf{Parallel Tile},
-a multiplicação nos dar shifts adequados, conseguimos concentrar a soma dos bits
-de interesse em um só lugar:
+Uma ideia simples, seria percorrer por toda a \emph{palavra} e ir somando os
+bits. Contudo, isso tomaria tempo proporcional ao tamanho da \emph{palavra}. Nós
+queremos fazer em tempo $O(1)$. Para isso, vamos utilizar um multiplicador
+adequado que vai computar $a+b+c+d$ para nós. Se, de forma similar ao
+\textbf{Parallel Tile}, a multiplicação nos dar shifts adequados, conseguimos
+concentrar a soma dos bits de interesse em um só lugar. A Figura~\ref{} mostra
+como ficariam as somas intermediárias que gostaríamos de obter com essa
+multiplicação. Os pontos de interrogação são bits que não importam, enquanto os
+bits $s,u$ e $m$ são os bits que contém o resultado da soma $a+b+c+d$.
 
 \begin{figure}[h]
 \bf \centering
@@ -353,7 +491,8 @@ de interesse em um só lugar:
 \textcolor{Purple}{d}\textcolor{CarnationPink}{0000} &
 \textcolor{gray}{00000} &
 \textcolor{gray}{00000} \\
-$+$ & \textcolor{Purple}{a}\textcolor{CarnationPink}{0000} & \textcolor{Purple}{b}\textcolor{CarnationPink}{0000} &
+$+$ & \textcolor{Purple}{a}\textcolor{CarnationPink}{0000} & 
+\textcolor{Purple}{b}\textcolor{CarnationPink}{0000} &
 \textcolor{Purple}{c}\textcolor{CarnationPink}{0000} & 
 \textcolor{Purple}{d}\textcolor{CarnationPink}{0000} & 
 \textcolor{gray}{00000} & 
@@ -362,34 +501,39 @@ $+$ & \textcolor{Purple}{a}\textcolor{CarnationPink}{0000} & \textcolor{Purple}{
 \hline
 & \textcolor{lightgray}{?????} &
 \textcolor{lightgray}{?????} & 
-\textcolor{lightgray}{????}\textcolor{Green}{s} & 
-\textcolor{Green}{s}\textcolor{lightgray}{????} & 
+\textcolor{lightgray}{???}\textcolor{Green}{su} & 
+\textcolor{Green}{m}\textcolor{lightgray}{????} & 
 \textcolor{lightgray}{?????} &
 \textcolor{lightgray}{?????} & 
 \textcolor{lightgray}{?????}
 \end{tabular}
+\caption{Figura representando as somas intermediária de uma multiplicação em um
+resultado genérico de uma \textbf{Comparação Paralela}. Essa multiplicação é de
+tal forma que os bits sentinelas $a,b,c$ e $d$, em roxo, são ``empilhados'' na
+soma, resultando nos bits $s,u$ e $m$ destacados na cor verde. Os pontos de
+interrogação representam bits que não nos interessam e podem assumir qualquer
+valor. \label{f:fusion-parallel-sum}}
 \end{figure}
 
-Aqui, os dois bits indicados por \textbf{\textcolor{Green}{ss}} contém o valor
-da soma \textbf{\textcolor{Purple}{a}} $+$ \textbf{\textcolor{Purple}{b}} $+$
-\textbf{\textcolor{Purple}{c}} $+$ \textbf{\textcolor{Purple}{d}}.
+Note que o multiplicador deve novamente espaçar os shifts no tamanho do bloco,
+$\len(q)+1$, como foi feito no \textbf{Parallel Tile}. A diferença é que lá esse
+shift era aplicado a uma string de bits de tamanho $q$ e por isso ela era
+copiada repetidas vezes sem somar nada. Aqui, temos blocos com srings de bits de
+tamanho $\len(q)+1$, pois o bit sentinela já está incluso. Assim, o shift força
+a soma dos sentinela. No nosso exemplo, com uma \emph{palavra} de tamanho
+$w=20$, o multiplicador precisa ser $M=00001000010000100001$.
 
-Note que o multiplicador deve novamente espaçar os shifts no tamanho de $q+1$,
-como foi feito no \textbf{Parallel Tile}. A diferença é que lá esse shift era
-aplicado a uma string de bits de tamanho $q$ e por isso ela era copiada
-repetidas vezes sem somar nada. Aqui, temos strings de bits de tamanho
-$\len(q)+1$, pois o bit sentinela já está incluso, assim o shift força a soma
-dos sentinela. No nosso exemplo, com uma palavra de tamanho 20, o multiplicador
-precisa ser $M=00001000010000100001$.
-
-Essa multiplicação dará a soma que nos interessa na posição dos bits mais
-significativos da palavra original. Fazendo um shift para a direita e uma
-máscara de 1s (a máscara deve ser de tamanho igual ao número de bits que nos
-interessam), obtemos por fim um valor que nos dá o $\rank(q)$.
+Essa multiplicação dará a soma que nos interessa iniciando na posição do bit
+mais significativo da \emph{palavra} original. Fazendo um shift para a direita
+em $w-1$, levamos esses bits para os bits menos significativos. Por fim, uma
+máscara de bits 1 de tamanho igual ao log do número de bits que nos interessa, é
+suficiente para que apenas a os bits que contém o valor da soma dos bits de
+interesse sejam preservados. Com isso, obtemos ao final o \textbf{rank}(q) em
+relação às chaves de um nó.
 
 \textbf{Soma Paralela}$(R)$
 
-\textbf{Input:} Uma \textit{palavra} $R$ com bits de interesse equiespaçados,
+\textbf{Input:} Uma \emph{palavra} $R$ com bits de interesse equiespaçados,
 separados por bits 0.
 
 \textbf{Output:} A soma dos bits de interesse.
@@ -406,23 +550,24 @@ empilhar todos os bits de interesse em uma mesma soma.
 Com essas operações, conseguimos computar o rank de uma consulta $q$ entre as
 chaves de um nó em tempo constante. Estamos supondo que $\len(q) = \len(x_i)$
 onde $x_i$ é uma chave do nó. Além disso, para que tudo funcione, o tamanho
-dessas strings de bits precisa ser muito menor que o tamanho da palavra $w$, de
-forma que todas as chaves $x_i$ de um nó cabem intercaladas por um bit em um
-array de tamanho $w$, para podermos realizar a \textbf{Comparação Paralela}.
+dessas strings de bits precisa ser muito menor que o tamanho da \emph{palavra}
+$w$, de forma que todas as chaves $x_i$ de um nó cabem intercaladas por um bit
+em uma \emph{palavra} de tamanho $w$, para podermos realizar a
+\textbf{Comparação Paralela}.
 
 \textbf{Rank Paralelo}$(q)$
 
-\textbf{Input:} Um array de inteiros $X = x_1,\dots x_n$ numa \textit{palavra}
-com um bit de espaço entre eles. Uma query $q$.
+\textbf{Input:} Uma \emph{palavra} $X$ contendo as chaves de um nó $x_1,\dots
+x_n$ com um bit de espaço entre elas. Uma consulta $q$.
 
-\textbf{Output:} O número de elementos no array que é menor ou igual a $q$.
+\textbf{Output:} O número de elementos no nó que é menor ou igual a $q$.
 
 \textbf{Procedimento:}
 \begin{itemize}
-    \item Realizar um \textbf{Parallel Tile} na consulta $q$ para obter um
-    array com $n$ cópias de $q$ espaçadas por bits 1.
-    \item Realizar uma \textbf{Comparação Paralela} entre o array de $q$ e $X$.
-    \item Realizar uma \textbf{Soma Paralela} para obter o $\rank(q)$.
+    \item Realizar um \textbf{Parallel Tile} na consulta $q$ para obter uma
+    palavra $Q$ com $n$ cópias de $q$ espaçadas por bits 1.
+    \item Realizar uma \textbf{Comparação Paralela} entre $Q$ e $X$.
+    \item Realizar uma \textbf{Soma Paralela} para obter o \textbf{rank}$(q)$.
 \end{itemize}
 
 \subsection{Bit Mais Significativo}
@@ -434,16 +579,16 @@ x86, a instrução se chama BSR (\textit{Bit Scan Reverse}).
 
 Contudo, no nosso modelo de máquina, podemos usar apenas os operadores simples
 do C. Dessa forma, vamos partir das técnicas vistas até agora para construir um
-algoritmo que computa o MSB em uma \textit{palavra} de tamanho $w$ em $O(1)$.
+algoritmo que computa o MSB em uma \emph{palavra} de tamanho $w$ em $O(1)$.
 
 Primeiro, podemos notar que se MSB$(w) = k$, então $2^k\geq n$. Assim,
 determinar o rank de $w$ entre todas as potências de 2 até $2^w$ nos dá o
 MSB$(w)$. O problema é que um array com todas essas potências de $2$ não cabe em
-uma palavra, isso na verdade ocuparia $\Theta(w^2)$ bits.
+uma \emph{palavra}, isso na verdade ocuparia $\Theta(w^2)$ bits.
 
-Para resolver isso, a ideia central é que precisamos dividir nossa palavra $w$
+Para resolver isso, a ideia central é que precisamos dividir nossa \emph{palavra} $w$
 em blocos menores, que consigamos comparar com potências de $2$ que ainda cabem
-em uma palavra. Dividindo $w$ em clusters, se conseguirmos encontrar o primeiro
+em uma \emph{palavra}. Dividindo $w$ em clusters, se conseguirmos encontrar o primeiro
 cluster não vazio, precisamos achar o primeiro bit 1 apenas dentro desse
 cluster.
 
@@ -537,8 +682,11 @@ constante para a operação se mantém.
 
 \subsubsection{Identificando clusters não-vazios}
 
-Como exemplo, vamos supor que temos uma palavra $X=0101000010001101$ de tamanho
-$w=16$. Seus clusters então são da forma:
+Como exemplo, vamos supor que temos uma \emph{palavra} $X=0101000010001101$ de
+tamanho $w=16$. Seus clusters terão tamanho $\sqrt{16}=4$ e serão representados
+da mesma forma que os \emph{blocos} definidos anteriormente, mas não devem ser
+confundidos, pois por definição um \emph{bloco} define uma chave e um bit
+sentinela. A Figura~\ref{f:fusion-X-definition} representa $X$ e seus clusters.
 
 \begin{figure}[h]
  \bf \centering
@@ -551,28 +699,40 @@ $w=16$. Seus clusters então são da forma:
 \textcolor{PineGreen}{1101} \\
 \cline{2-5}
   \end{tabular}
+\caption{Figura representando $X=0101000010001101$ dividida em clusters 4 bits.
+A \emph{palavra} está colorida em verde pinheiro.
+\label{f:fusion-X-definition}}
 \end{figure}
 
 A ideia que vamos aplicar para identificar se um clusters está vazio ou não é
 inicialmente verificar se o seu primeiro bit é 1. Depois, checar se algum dos
-bits restantes, no caso os 3 últimos, contém um 1. Para começar então, aplicamos
-uma máscara que contém bit 1 apenas no primeiro bit de cada cluster, denominamos
-ela como $F$:
+bits restantes, no caso os 3 últimos, contém um 1.
+
+Para começar, aplicamos uma máscara que contém bits 1 apenas no primeiro bit de
+cada bloco, isso é exatamente como definimos a \emph{palavra} $F$ usada nos
+exemplos das operações anteriores, mas lá o tamanho da \emph{palavra} era
+$w=20$, enquanto aqui $w=16$. Para facilitar, vamos redefinir $F$. Agora com
+bits sentinela na cor marrom e o restantes dos bits na cor laranja. Para $w=16$
+seus blocos tem tamanho 4. A Figura~\ref{f:fusion-F-redefinition} contém essa
+redefinição.
 
 \begin{figure}[h]
  \bf \centering
  \begin{tabular}{c|cccc|}
 \cline{2-5}
 \textcolor{orange}{$F$} = &
-\textcolor{orange}{1000} &
-\textcolor{orange}{1000} &
-\textcolor{orange}{1000} &
-\textcolor{orange}{1000} \\
+\textcolor{RawSienna}{1}\textcolor{orange}{000} &
+\textcolor{RawSienna}{1}\textcolor{orange}{000} &
+\textcolor{RawSienna}{1}\textcolor{orange}{000} &
+\textcolor{RawSienna}{1}\textcolor{orange}{000}  \\
 \cline{2-5}
   \end{tabular}
+\caption{Figura representando a redefinição da \emph{palavra} $F$ para $w=16$.
+Seus bits sentinela são todos de valor 1, na cor marrom, enquanto os outros
+estão zerados e estão em laranja.\ref{f:fusion-F-redefinition}}
 \end{figure}
 
-Fazemos então $X$ \textbf{AND} $F$ obtendo $R_1$:
+A Figura~\ref{f:fusion-X-AND-F} mostra como obtemos $R_1$ de $X$ \textbf{AND} $F$.
 
 \begin{figure}[h]
  \bf \centering
@@ -583,21 +743,29 @@ Fazemos então $X$ \textbf{AND} $F$ obtendo $R_1$:
 \textcolor{PineGreen}{1000} &
 \textcolor{PineGreen}{1101} \\
 AND & \textcolor{orange}{$F$} &
-\textcolor{orange}{1000} &
-\textcolor{orange}{1000} &
-\textcolor{orange}{1000} &
-\textcolor{orange}{1000} \\
-      \hline
+\textcolor{RawSienna}{1}\textcolor{orange}{000} &
+\textcolor{RawSienna}{1}\textcolor{orange}{000} &
+\textcolor{RawSienna}{1}\textcolor{orange}{000} &
+\textcolor{RawSienna}{1}\textcolor{orange}{000}  \\
+\hline
 & \textcolor{Violet}{$R_1$} &
 \textcolor{Violet}{0}\textcolor{DarkOrchid}{000} &
 \textcolor{Violet}{0}\textcolor{DarkOrchid}{000} &
 \textcolor{Violet}{1}\textcolor{DarkOrchid}{000} &
 \textcolor{Violet}{1}\textcolor{DarkOrchid}{000}
  \end{tabular}
+\caption{Figura represnetando a operação \textbf{AND} entre $X$ e $F$. $F$
+tem apenas os bits sentinelas de cada bloco, em marrom, setados. Assim, o
+resultado $R_1$ copia o primeiro bit de cada cluster de $X$ para seus bits
+sentinelas em roxo. Os demais bits de $R_1$ ficam zerados e são rosas. \label{f:fusion-X-AND-F}} 
 \end{figure}
 
-Com $R_1$, indicamos pelo primeiro bit de cada cluster se o primeiro bit está
-setado. Agora fazemos $X$ \textbf{XOR} $R_1$ obtendo $R_2$: 
+Com $R_1$, conseguimos indicar pelo primeiro bit de cada bloco se o primeiro bit
+de cada cluster de $X$ está setado. 
+
+Agora vamos seguir para obtenção da informação se algum dos bits restantes dos
+clusters de $X$ estão setados. Para isso, iniciamos fazendo $X$ \textbf{XOR}
+$R_1$ obtendo $R_2$. Essa operação está na Figura~\ref{};
 
 \begin{figure}[h]
  \bf \centering
@@ -619,17 +787,24 @@ XOR & \textcolor{Violet}{$R_1$} &
 \textcolor{blue}{0}\textcolor{PineGreen}{000} &
 \textcolor{blue}{0}\textcolor{PineGreen}{101} 
  \end{tabular}
+\caption{Figura representando a operação $R_2 = X \textbf{ XOR } R_1$. $R_1$ tem
+seus bits sentinelas roxos, e tem o mesmo valor dos primeiros bits dos clusters
+de $X$. O restante dos bits de $R_1$, na cor violeta, estão zerados, então
+obtemos $R_2$ com blocos contendo apenas os 3 últimos bits de cada cluster de
+$X$, na mesmo tom de verde, e bits sentinelas zerados em azul escuro.
+\label{f:fusion-X-XOR-R1}}
 \end{figure}
 
-Note que $R_2$ contém os últimos 3 bits de cada cluster original de $X$, mas
-separados por um bit 0. Podemos fazer a \textbf{Comparação Paralela} com $F$,
-que nessa perspectiva é composto por várias bitstrings com valor zero
-intercaladas com 1 para a comparação. O que vamos obter como resultado dessa
-comparação, é saber se cada um dos clusters de $R_2$ tem valor maior que 0, ou
-seja, se tem pelo menos um bit 1. Isso será indicado pelos bits sentinela,
-aqueles com valor 0 são dos clusters não vazios. Queremos indicar com um bit 1
-os clusters não vazios, então simplesmente fazemos um \textbf{XOR} com $F$,
-obtendo afinal $R_3$:
+Note que $R_2$ contém em seus blocos os últimos 3 bits de cada cluster original
+de $X$, com um 0 de bit sentinela. Podemos fazer a \textbf{Comparação Paralela}
+com $F$, que nessa perspectiva é formada por blocos de chave $0$ e já tem um bit
+sentinela com valor 1 separando as chaves, pronta para a comparação. O que vamos
+obter como resultado dessa comparação, é saber se cada um dos blocos de $R_2$
+tem valor maior que 0, ou seja, se tem pelo menos um bit 1. Isso será indicado
+pelos bits sentinela, aqueles com valor 0 são dos clusters não vazios. Contudo,
+queremos indicar com um bit 1 os clusters não vazios, então simplesmente fazemos
+um \textbf{XOR} com $F$, obtendo afinal $R_3$. A
+Figura~\ref{f:fusion-R3-process} mostra esse processo.
 
 \begin{figure}[h]
 \bf \centering
@@ -662,41 +837,54 @@ obtendo afinal $R_3$:
 \textcolor{Purple}{0}\textcolor{CarnationPink}{000} &
 \textcolor{Purple}{1}\textcolor{CarnationPink}{000} \\
 \end{tabular}
+\caption{A figura mostra nas primeiras linhas a \textbf{Comparação Paralela}
+entre $F$ e $R_2$. Com o resultado obtido, fazemos um \textbf{XOR} com $F$,
+obtendo afinal $R_3$. $R_3$ indica com seus bits sentinelas de valor 1 se os
+blocos de $R_2$ são maiores que $0$, ou seja, seus os últimos 3 bits dos
+clusters de $X$ não estão vazios. \label{f:fusion-R3-process}}
 \end{figure}
 
-Agora, o primeiro bit de cada cluster em $R_1$ nos diz se o primeiro bit daquele
-cluster em $X$ está setado. Já os de $R_3$ nos dizem se pelo menos um dos bits
-restantes naquele cluster está. Com um simples \textbf{OR}, conseguimos uma
-bitstring $R$ que informa se cada cluster de $X$ tem um bit 1 ou não:
+Já conseguimos antes $R_1$, que tem primeiro bit de cada bloco seu nos dizendo
+se o primeiro bit daquele cluster em $X$ está setado. Já os blocos de $R_3$ nos
+dizem se pelo menos um dos bits restantes naquele cluster está. Com um simples
+\textbf{OR}, conseguimos uma string de bits $R$ que informa se cada cluster de
+$X$ tem um bit 1 ou não. A Figura~\ref{f:fusion-R1-OR-R3}
 
 \begin{figure}[h]
 \bf \centering
 \begin{tabular}{cccccc}
-& \textcolor{Purple}{$R_3$} &
-\textcolor{Purple}{1}\textcolor{CarnationPink}{000} &
-\textcolor{Purple}{0}\textcolor{CarnationPink}{000} &
-\textcolor{Purple}{0}\textcolor{CarnationPink}{000} &
-\textcolor{Purple}{1}\textcolor{CarnationPink}{000} \\
-\large{OR} & \textcolor{Violet}{$R_1$} &
+& \textcolor{Violet}{$R_1$} &
 \textcolor{Violet}{0}\textcolor{DarkOrchid}{000} &
 \textcolor{Violet}{0}\textcolor{DarkOrchid}{000} &
 \textcolor{Violet}{1}\textcolor{DarkOrchid}{000} &
 \textcolor{Violet}{1}\textcolor{DarkOrchid}{000} \\
+\large{OR} & \textcolor{Purple}{$R_3$} &
+\textcolor{Purple}{1}\textcolor{CarnationPink}{000} &
+\textcolor{Purple}{0}\textcolor{CarnationPink}{000} &
+\textcolor{Purple}{0}\textcolor{CarnationPink}{000} &
+\textcolor{Purple}{1}\textcolor{CarnationPink}{000} \\
 \hline
-& \textcolor{PineGreen}{$C$} & 
+& \textcolor{PineGreen}{$R$} & 
 \textcolor{PineGreen}{1}\textcolor{LimeGreen}{000} &
 \textcolor{PineGreen}{0}\textcolor{LimeGreen}{000} &
 \textcolor{PineGreen}{1}\textcolor{LimeGreen}{000} &
 \textcolor{PineGreen}{1}\textcolor{LimeGreen}{000} 
 \end{tabular}
+\caption{Figura mostrando $R = R_1 \textbf{ OR } R_3$. $R_1$ informa com seus
+bits sentinelas de cor violeta se o primeiro bit de cada cluster de $X$ vale 1.
+Já $R_3$ tem nos bits sentinelas roxos a informação se os bits restantes dos
+clusters de $X$ tem pelo menos um bit 1. O resultado $R$ tem os bits sentinelas
+verde escuro indicando afinal se cada cluster de $X$ está vazio ou não.
+\ref{f:fusion-R1-OR-R3}}
 \end{figure}
 
-Queremos, contudo, obter uma string de bits com apenas os bits de interesse.
-Para isso, vamos relembrar de como construímos a técnica da \textbf{Soma
-Paralela}, fazendo uma multiplicação que gera shifts especificamente para
-empilhar os bits de interesse e somá-los ao final. A diferença é que agora nosso
-objetivo é concatenar esses bits, buscamos que nossa multiplicação faça algo da
-forma:
+Queremos, contudo, obter uma string de bits com apenas os bits que realmente nos
+interessam em $R$, os bits sentinela. Para isso, vamos relembrar de como
+construímos a técnica da \textbf{Soma Paralela}, fazendo uma multiplicação que
+gera shifts especificamente para empilhar os bits de interesse e somá-los ao
+final. A diferença é que agora nosso objetivo é concatenar esses bits, buscamos
+que nossa multiplicação faça somas intermediárias representadas na
+Figura~\ref{f:fusion-sketch-sum}.
 
 \begin{figure}[h]
 \bf \centering
@@ -732,6 +920,12 @@ $+$ & \textcolor{PineGreen}{\phantom{000}1} &
 \textcolor{lightgray}{????} & 
 \textcolor{lightgray}{????}
 \end{tabular}
+\caption{Figura representando as somas intermediária de uma multiplicação em
+$R$, que informam nos bits sentinelas de cada bloco se os clusters de $X$ estão
+vazios. Essa multiplicação é de tal forma que os bits sentinela, em verde
+escuro, são ``concatenados'' na soma, sem colidir, ficando juntos no último
+bloco da \emph{palavra}. Os pontos de interrogação representam bits que não nos
+interessam e podem assumir qualquer valor. \label{f:fusion-sketch-sum}}
 \end{figure}
 
 A técnica para fazer isso se chama \textit{Sketching} e será vista mais a fundo
@@ -741,9 +935,11 @@ bits, então simplesmente precisamos de uma string de bits que tenha um bit 1 na
 primeira posição e repetir um bit 1 a cada 3 bits, $M=001001001001$.
 
 Os bits que nos interessam estarão posicionados no cluster mais à esquerda da
-palavra original. Aplicamos uma máscara para zerar todos os outros bits e
+\emph{palavra} original. Aplicamos uma máscara para zerar todos os outros bits e
 fazemos um shift de $w-\sqrt{w}$ para levar o cluster dos bits interessantes
-para a ponta direita. Ao final, teremos como resultado:
+para a ponta direita. Ao final, teremos como resultado a string de bits $C$ que
+podemos ver na Figura~\ref{f:fusion-C-definition}. Ela terá tamanho $\sqrt{w}$,
+no nosso exemplo, 4.
 
 \begin{figure}[h]
  \bf \centering
@@ -753,13 +949,17 @@ para a ponta direita. Ao final, teremos como resultado:
 \textcolor{PineGreen}{1011} \\
 \cline{2-2}
   \end{tabular}
+\caption{Figura definindo $C$, uma string de bits em que cada bit de índice
+$b_i$ seu indica se o cluster $i$ de $X$ está vazio ou não.
+\label{f:fusion-C-definition}}
 \end{figure}
 
 \subsubsection{Encontrar o primeiro cluster não-vazio}
 
 Para isso, precisamos obter o rank de $C$ em relação às potências de 2.
 Precisamos apenas da string de bits que contém ${2^0,2^1,\cdots,2^{\sqrt{w}-1}}$
-separados por um bit 0 para a comparação:
+separados por um bit 0 para a comparação. A Figura~\ref{f:fusion-P-definition}
+define a string de bits $P$ que atende essa definição.
 
 \begin{figure}[h]
  \bf \centering
@@ -772,12 +972,17 @@ separados por um bit 0 para a comparação:
 \textcolor{Blue}{0}\textcolor{Turquoise}{1000} \\
 \cline{2-5}
   \end{tabular}
+\caption{Figura definindo a string de bits $P$. Como $\sqrt{w}-1=3$, $P$ tem as
+potências $2^0,2^1,2^3$ e $2^4$, na cor azul clara. As potências de 2 estão
+separadas em blocos, com um bit sentinela azul escuro.
+\label{f:fusion-P-definition}}
 \end{figure}
 
-Note que essa string de bits tem tamanho $W=20$. Como já foi mencionado, os
-problemas de espaço para usar a técnica do \textbf{Rank Paralelo} são apenas uma
-tecnicalidade para ser contornada, então vamos seguir mostrando a teoria como se
-pudessemos fazer as operações com uma palavra desse tamanho.
+Note que essa string de bits tem tamanho $w=20$, e que seus blocos tem 5 bits.
+Como já foi mencionado, os problemas de espaço para usar a técnica do
+\textbf{Rank Paralelo} são apenas uma tecnicalidade para ser contornada, então
+vamos seguir mostrando a teoria como se pudessemos fazer as operações com uma
+\emph{palavra} desse tamanho.
 
 Denominaremos o índice do primeiro cluster não vazio como $c$, lembrando que
 contamos os clusters da direita para a esquerda iniciando no índice 0. O rank de
@@ -798,8 +1003,8 @@ exclusivamente às chaves de um nó]}
 \subsubsection{Encontrar o primeiro bit 1 no cluster}
 
 Vamos afinal buscar o índice do primeiro bit 1 dentro daquele cluster,
-chamaremos ele de $d$. No caso, estaremos focando apenas no primeiro cluster de
-$X$:
+chamaremos ele de $d$. No caso, estaremos focando apenas no quarto cluster de
+$X$, representado como $X_3$ na Figura~\ref{f:fusion-X-3-cluster}.
 
 \begin{figure}[h]
  \bf \centering
@@ -809,6 +1014,8 @@ $X$:
 \textcolor{PineGreen}{0101} \\
 \cline{2-2}
   \end{tabular}
+\caption{Figura representando o quarto cluster de $X$, de índice 3, o $X_3$.
+\ref{f:fusion-X-3-cluster}}
 \end{figure}
 
 Para encontrar o primeiro bit 1, a mesma lógica se aplica. 
@@ -882,7 +1089,7 @@ que fizemos dessa forma:
         \pgfmathtruncatemacro{\idx}{\sqrtw - 1 - \i}
         \node[array index, above=of sum\i] {\idx};
     }
-    \node[left=0.2cm of sum0, font=\itshape] {summary};
+    \node[left=0.2cm of sum0, font=\itshape] {$C$};
     \node[right=0.2cm of sum3, font=\small] {$\sqrt{w}\text{ bits}$};
 
     % 5. Conexões entre o Summary e os Braces
@@ -894,11 +1101,9 @@ que fizemos dessa forma:
 \end{tikzpicture}
 \end{figure}
 
-\textit{[Figura copiada da parte da vEB, pensar se vale tentar construir uma estrutura diferente depois]}
-
 \textbf{MSB}$(X)$
 
-\textbf{Input:} Uma palavra $X$ de tamanho $w$.
+\textbf{Input:} Uma \emph{palavra} $X$ de tamanho $w$.
 
 \textbf{Output:} O índice do bit 1 mais a esquerda em $X$.
 
@@ -920,20 +1125,20 @@ que fizemos dessa forma:
 
 Vimos diversas técnicas muito poderosas para manipulação de bits que conseguem
 resultados impressionantes para pequenas strings de bits, de tamanho muito menor
-que o tamanho da \textit{palavra} $w$. Precisamos tomar isso como fato para nos
+que o tamanho da \emph{palavra} $w$. Precisamos tomar isso como fato para nos
 manter dentro do limite de tamanho em arrays com diversas chaves, como o
 construído para a \textbf{Comparação Paralela}, que ocupa espaço $O(w)$. 
 
 Voltando para a Fusion Tree, nós queremos resolver o problema do predecessor em
-um universo em que todos os elementos são \textit{palavras} de tamanho $w$.
+um universo em que todos os elementos são \emph{palavras} de tamanho $w$.
 Escolhemos que o nó da nossa Fusion Tree precisa ser capaz de armazenar
-$k=O(w^{1/5})$ chaves $x_0<x_1<\dots<x_{k-1}$. Como todas são \textit{palavras}
+$k=O(w^{1/5})$ chaves $x_0<x_1<\dots<x_{k-1}$. Como todas são \emph{palavras}
 de tamanho $w$, não seria possível realizar o \textbf{Rank Paralelo} em $O(1)$,
 pois precisamos que todas as $k$ chaves caibam em um array de tamanho $w$, ainda
 separadas por um bit para a \textbf{Comparação Paralela}.
 
 A solução para isso é uma técnica chamada \textbf{Sketching}, que busca
-comprimir uma palavra para que ela seja representada por poucos bits.
+comprimir uma \emph{palavra} para que ela seja representada por poucos bits.
 
 \subsection{Visão da trie}
 
@@ -1293,7 +1498,7 @@ destacado em marrom.\label{f:fusion-lcp-query-keys}}
 
 \textit{[talvez fazer essa seção logo após o MSB mesmo?]}
 
-Dadas duas \textit{palavras} $a$ e $b$ de tamanho $w$, conseguimos calcular o
+Dadas duas \emph{palavras} $a$ e $b$ de tamanho $w$, conseguimos calcular o
 \textbf{LCP}$(a,b)$ em tempo constante utilizando a técnica do \textbf{MSB}
 vista anteriormente.
 
@@ -1497,7 +1702,7 @@ m_i = m_i' - b_i + ir^3
 \]
 
 Porém, tem um detalhe importante: não podemos trabalhar com números negativos.
-Para fugir disso, somamos o tamanho de palavra, $w$ antes:
+Para fugir disso, somamos o tamanho de \emph{palavra}, $w$ antes:
 \[
 m_i = m_i'+ w  - b_i + ir^3 
 \]
@@ -1569,12 +1774,12 @@ valor que não nos interessa. Por isso, aplicamos uma máscara com
 
 preservando apenas os bits importantes. Por fim, um shift para a direita em
 $b_0+m_0$ bits faz com que todos eles fiquem no intervalo de 0 a $O(r^4)$,
-cabendo enfim em uma palavra de tamanho $w$.
+cabendo enfim em uma \emph{palavra} de tamanho $w$.
 
 Vale notar que, se quisermos na prática nos mantermos sempre dentro do tamanho
-de palavra $w$, precisamos realizar esse shift antes mesmo da multiplicação.
+de \emph{palavra} $w$, precisamos realizar esse shift antes mesmo da multiplicação.
 Fazendo um shift de $b_0$ em $x'$ e de $m_0$ em $m$ nós garantimos que o
-resultado da multiplicação já ficará dentro dos limites de uma palavra.   
+resultado da multiplicação já ficará dentro dos limites de uma \emph{palavra}.   
 
 \section{Concluindo a Fusion Tree}
 
