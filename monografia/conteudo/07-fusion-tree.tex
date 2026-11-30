@@ -14,11 +14,11 @@
 \chapter{Fusion Trees}
 \label{cap:fusion}
 
-\cite{Wi83} foi o primeiro a propor a utilização de \textit{dynamic perfect
-hashing} modificando a estrutura da vEB para obter consumo de $O(n)$
-palavras de espaço. Contudo, essa primeira versão da estrutura era
-estática e foi nomeada \textit{Y-fast trie}. Isso evoluiu para a criação das
-Fusion Trees em~\cite{FrWi93}.
+\cite{Wi83} foi o primeiro a propor uma modificação da árvore vEB utilizando \textit{hashing perfeito}
+para obter consumo de $O(n)$
+palavras de espaço, a chamada \textit{Y-fast trie}.
+Apesar da Y-fast trie ter uma versão dinâmica através do uso de hashing perfeito dinâmico, ela requer aleatorização ou um grande consumo de espaço (ver~\cite[Seção 1]{FrWi93}).
+Motivados por isso, \cite{FrWi93} criaram a Fusion Tree, que também podem ser usadas para ordenar $n$ números em tempo assintoticamente menor que $n \log n$.
 
 As Fusion Trees também são definidas no modelo \emph{word RAM} e utilizam de
 diversas técnicas de manipulação de bits e paralelismo em nível de
@@ -26,23 +26,11 @@ palavra para obter uma complexidade de $O(\log_w n)$ no problema do
 predecessor estático, onde $w$ é o número de bits em uma palavra. O
 espaço é de $O(n)$ palavras. Esse capítulo focará na descrição dessa estrutura. 
 
-\cite{An96} introduziu uma estrutura que ele chamou de \textit{Exponential
-Search Tree}, que na prática é uma melhoria da Fusion Tree com suporte a
-inserção e remoção, ou seja, resolve o problema dinâmico do predecessor. A sua
-ideia principal é usar uma Fusion Tree com os fator de ramificação dos nós
-caindo geometricamente de um nível para outro da árvore. Ele obteu nesse artigo
-o tempo amortizado de $O(\log_w n + \lg \lg n)$ para as operações de inserção e
-remoção.
-
-\cite{Ra96} mostrou que uma versão dinâmica da Fusion Tree é possível obtendo
-inserção e remoção com tempo \emph{esperado} $O(\log_w n)$. Isso é baseado em
-realizar \textit{sketching} mais próximo de um \textit{hashing}.
-
 A versão da estrutura e das operações descritas aqui se baseiam principalmente
 nos slides de~\cite{NotasSchwarz} e também nas notas de aula
 de~\cite{NotasDemaineFusion}. As figuras mostrando as operações entre palavras
 foram inspiradas nos slides de Schwarz, enquanto as figuras representando a trie
-binária foram adaptadas das notas do Demaine.
+binária foram adaptadas das notas de Demaine.
 
 \section{Árvores B}
 
@@ -565,7 +553,7 @@ x_n$ com um bit de espaço entre elas. Uma consulta $q$.
 
 \textbf{Procedimento:}
 \begin{itemize}
-    \item Realizar um \paralleltile na consulta $q$ para obter uma
+    \item Realizar uma \paralleltile na consulta $q$ para obter uma
     palavra $Q$ com $n$ cópias de $q$ espaçadas por bits 1.
     \item Realizar uma \parallelcompare entre $Q$ e $X$.
     \item Realizar uma \parallelsum para obter o $\rank(q)$.
@@ -1802,6 +1790,22 @@ Dessa forma, uma consulta de predecessor/sucessor na Fusion Tree leva tempo
 $O(\log_w n)$.
 
 \textit{[Fazer um exemplo completo com algumas chaves e uma busca]}
+
+\section{Resultados posteriores}
+
+\cite{An96} introduziu uma estrutura que ele chamou de \textit{Exponential
+Search Tree}, que na prática é uma melhoria da Fusion Tree com suporte a
+inserção e remoção, ou seja, resolve o problema dinâmico do predecessor. A sua
+ideia principal é usar uma Fusion Tree com o fator de ramificação dos nós
+caindo geometricamente de um nível para outro da árvore. Ele obteve nesse artigo
+o tempo amortizado de $O(\log_w n + \lg \lg n)$ para as operações de inserção e
+remoção.
+
+\cite{Ra96} mostrou que uma versão dinâmica da Fusion Tree é possível obtendo
+inserção e remoção com tempo \emph{esperado} $O(\log_w n)$. Isso é baseado em
+realizar \textit{sketching} mais próximo de um \textit{hashing}.
+
+%Seria bom falar de Patrascu-Thorup aqui (https://arxiv.org/pdf/1408.3045v2)
 
 %%% Local Variables:
 %%% mode: latex
