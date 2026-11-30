@@ -16,11 +16,11 @@
 
 \cite{Wi83} foi o primeiro a propor a utilização de \textit{dynamic perfect
 hashing} modificando a estrutura da vEB para obter consumo de $O(n)$
-\emph{palavras} de espaço. Contudo, essa primeira versão da estrutura era
+palavras de espaço. Contudo, essa primeira versão da estrutura era
 estática e foi nomeada \textit{Y-fast trie}. Isso evoluiu para a criação das
 Fusion Trees em~\cite{FrWi93}.
 
-As Fusion Trees também são definidas no modelo \textbf{word RAM} e utilizam de
+As Fusion Trees também são definidas no modelo \emph{word RAM} e utilizam de
 diversas técnicas de manipulação de bits e paralelismo em nível de
 palavra para obter uma complexidade de $O(\log_w n)$ no problema do
 predecessor estático, onde $w$ é o número de bits em uma palavra. O
@@ -245,7 +245,7 @@ bits estão em roxo. \label{f:fusion-AB-comparison-result}}
 
 Vamos definir então a operação $\parallelcompare(A,B)$:
 
-\textbf{Entrada:} Duas \emph{palavras} $A$ e $B$. $A$ contém números $a_0,\dots
+\textbf{Entrada:} Duas palavras $A$ e $B$. $A$ contém números $a_0,\dots
 a_n$ com um bit ``extra'' separando cada número. O mesmo vale para $B$ com
 $b_0,\dots,b_n$. $a_i$ e $b_i$ têm o mesmo número de bits.
 
@@ -412,7 +412,7 @@ Suponha que obtemos o resultado $Q$ do \paralleltile de uma consulta
 $q$. Além disso, vamos considerar por hora que as chaves de um nó tem o mesmo
 número de bits que a consulta $q$, e que conseguimos reuní-las em uma
 palavra $X$, intercaladas por bits 0. Podemos realizar a operação de
-\textbf{Comparação Paralela} entre $Q$ e $X$, armazenando o resultado em uma
+\parallelcompare entre $Q$ e $X$, armazenando o resultado em uma
 palavra que nomeamos $R$. A Figura~\ref{f:fusion-parallel-comparison}
 mostra um exemplo disso para $q=1100$ e as chaves $0001,0101,1011$ e $1101$.
 
@@ -436,7 +436,7 @@ mostra um exemplo disso para $q=1100$ e as chaves $0001,0101,1011$ e $1101$.
 \textcolor{Purple}{1}\textcolor{CarnationPink}{0000} &
 \textcolor{Purple}{0}\textcolor{CarnationPink}{0000} 
 \end{tabular}
-\caption{Figura mostrando o resultado da \textbf{Comparação Paralela} entre $Q$
+\caption{Figura mostrando o resultado da \parallelcompare entre $Q$
 e $X$. $Q$ foi obtido no \paralleltile de $q=1100$, e tem seus bits
 sentinelas marrons e os bits de $q$ laranjas. $X$ contém as chaves
 $0001,0101,1011$ e $1101$ de um nó, em azul claro, e bits sentinelas de cor azul
@@ -446,7 +446,7 @@ enquanto o restante do bloco é rosa. \label{f:fusion-parallel-comparison}}
 
 Queremos de alguma forma somar o número de bits sentinela iguais a 1. Essa
 quantidade, é o $\rank(q)$ em relação às chaves de $X$. Generalizando,
-ao fazer uma \textbf{Comparação Paralela} entre 4 chaves de 4 bits, obtemos bits
+ao fazer uma \parallelcompare entre 4 chaves de 4 bits, obtemos bits
 de interesse $a,b,c$ e $d$ igualmente espaçados numa palavra com todos os
 outros bits iguais a 0, como na Figura~\ref{f:fusion-generic-interesting-bits}.
 
@@ -509,7 +509,7 @@ $+$ & \textcolor{Purple}{a}\textcolor{CarnationPink}{0000} &
 \textcolor{lightgray}{?????}
 \end{tabular}
 \caption{Figura representando as somas intermediária de uma multiplicação em um
-resultado genérico de uma \textbf{Comparação Paralela}. Essa multiplicação é de
+resultado genérico de uma \parallelcompare. Essa multiplicação é de
 tal forma que os bits sentinelas $a,b,c$ e $d$, em roxo, são ``empilhados'' na
 soma, resultando nos bits $s,u$ e $m$ destacados na cor verde. Os pontos de
 interrogação representam bits que não nos interessam e podem assumir qualquer
@@ -532,7 +532,7 @@ suficiente para que apenas a os bits que contém o valor da soma dos bits de
 interesse sejam preservados. Com isso, obtemos ao final $\rank(q)$ em
 relação às chaves de um nó.
 
-\textbf{Soma Paralela}$(R)$
+$\parallelsum(R)$
 
 \textbf{Entrada:} Uma palavra $R$ com bits de interesse equiespaçados,
 separados por bits 0.
@@ -567,8 +567,8 @@ x_n$ com um bit de espaço entre elas. Uma consulta $q$.
 \begin{itemize}
     \item Realizar um \paralleltile na consulta $q$ para obter uma
     palavra $Q$ com $n$ cópias de $q$ espaçadas por bits 1.
-    \item Realizar uma \textbf{Comparação Paralela} entre $Q$ e $X$.
-    \item Realizar uma \textbf{Soma Paralela} para obter o $\rank(q)$.
+    \item Realizar uma \parallelcompare entre $Q$ e $X$.
+    \item Realizar uma \parallelsum para obter o $\rank(q)$.
 \end{itemize}
 
 \subsection{Bit Mais Significativo}
@@ -838,7 +838,7 @@ Figura~\ref{f:fusion-R3-process} mostra esse processo.
 \textcolor{Purple}{0}\textcolor{CarnationPink}{000} &
 \textcolor{Purple}{1}\textcolor{CarnationPink}{000} \\
 \end{tabular}
-\caption{A figura mostra nas primeiras linhas a \textbf{Comparação Paralela}
+\caption{A figura mostra nas primeiras linhas a \parallelcompare
 entre $F$ e $R_2$. Com o resultado obtido, fazemos um \textbf{XOR} com $F$,
 obtendo afinal $R_3$. $R_3$ indica com seus bits sentinelas de valor 1 se os
 blocos de $R_2$ são maiores que $0$, ou seja, seus os últimos 3 bits dos
@@ -1131,14 +1131,14 @@ manter dentro do limite de tamanho em vetores com diversas chaves, como o
 construído para a \parallelcompare, que ocupa espaço $O(w)$. 
 
 Voltando para a Fusion Tree, nós queremos resolver o problema do predecessor em
-um universo em que todos os elementos são \emph{palavras} de tamanho $w$.
+um universo em que todos os elementos são palavras de tamanho $w$.
 Escolhemos que o nó da nossa Fusion Tree precisa ser capaz de armazenar
-$k=O(w^{1/5})$ chaves $x_0<x_1<\dots<x_{k-1}$. Como todas são \emph{palavras}
+$k=O(w^{1/5})$ chaves $x_0<x_1<\dots<x_{k-1}$. Como todas são palavras
 de tamanho $w$, não seria possível realizar o \parallelrank em $O(1)$,
 pois precisamos que todas as $k$ chaves caibam em um vetor de tamanho $w$, ainda
 separadas por um bit para a \parallelcompare.
 
-A solução para isso é uma técnica chamada \textbf{Sketching}, que busca
+A solução para isso é uma técnica chamada \emph{sketching}, que busca
 comprimir uma palavra para que ela seja representada por poucos bits.
 
 \subsection{Visão da trie}
@@ -1320,8 +1320,8 @@ Essa operação pode ser feita em tempo constante, mais tarde vamos ver como.
 \subsection{Desketchifying}
 
 Problema: dada uma consulta $q$ queremos saber onde ela se encaixa entre as
-chaves $x_i$. Apenas com o \textit{sketch} não conseguimos determinar seu
-sucessor/predecessor, pois os \textbf{sketches} foram construídos para
+chaves $x_i$. Apenas com o \emph{sketch} não conseguimos determinar seu
+sucessor/predecessor, pois os \emph{sketches} foram construídos para
 diferenciar apenas os $x_i$. A Figura~\ref{f:fusion-query-search} a seguir
 mostra uma trie completa para 4 bits. Os caminhos em azul com linhas mais
 grossas indicam as chaves $x_0=0000,x_1=0010,,x_2=1100$ e $x_3=1111$. Já o
@@ -1498,7 +1498,7 @@ destacado em marrom.\label{f:fusion-lcp-query-keys}}
 
 \textit{[talvez fazer essa seção logo após o MSB mesmo?]}
 
-Dadas duas \emph{palavras} $a$ e $b$ de tamanho $w$, conseguimos calcular o
+Dadas duas palavras $a$ e $b$ de tamanho $w$, conseguimos calcular o
 $\lcp(a,b)$ em tempo constante utilizando a técnica do \msb
 vista anteriormente.
 
@@ -1572,7 +1572,7 @@ Tree:
 
 \begin{itemize}
     \item Computamos $\sketch(q)$
-    \item Encontramos seu \parallelrank entre os \textbf{sketches} das
+    \item Encontramos seu \parallelrank entre os \emph{sketches} das
     chaves, obtendo o índice $i$.
     \item Encontramos $y= \max\{\lcp(q, x_i),\lcp(q, x_{i+1})\}$
     \item Computamos $e$
@@ -1650,7 +1650,8 @@ x' \times m & = \left( \sum_{i=0}^{r-1} x_{b_i}2^{b_i} \right) \times \left( \su
 É evidente que apenas os bits $x_{b_i}$ vão sobreviver, mas eles estarão
 deslocados $m_j$ posições do seu índice original, $b_i$.
 
-\textbf{Proposição:} Para quaisquer $b_0,b_1,\dots,b_{r-1}$ podemos escolher
+\begin{proposicao}
+Para quaisquer $b_0,b_1,\dots,b_{r-1}$ podemos escolher
 $m_0,m_1,\dots,m_{r-1}$ de forma que:
 \begin{enumerate}[]
     \item $b_i+m_j$ são distintos $\forall i,j$. Isso significa que não haverá
@@ -1660,8 +1661,9 @@ $m_0,m_1,\dots,m_{r-1}$ de forma que:
     \item $(b_{r-1}+m_{r-1})-(b_0+m_0)=O(r^4)=O(w^{4/5})$. Para que o tamanho do
     sketch aproximado seja pequeno. 
 \end{enumerate}
+\end{proposicao}
 
-\textbf{Prova:}
+\begin{proof}
 
 Para o item (1), vamos fazer algo ainda mais forte. Vamos escolher
 $m_0',m_1',\dots m_{r-1}'<r^3$ tais que $b_i+m_j'$ são distintos $\mod r^3$ para
@@ -1771,10 +1773,10 @@ valor que não nos interessa. Por isso, aplicamos uma máscara com
 \[
 \sum_{i=0}^{r-1} 2^{b_i+m_i},
 \]
-
 preservando apenas os bits importantes. Por fim, um shift para a direita em
 $b_0+m_0$ bits faz com que todos eles fiquem no intervalo de 0 a $O(r^4)$,
 cabendo enfim em uma palavra de tamanho $w$.
+\end{proof}
 
 Vale notar que, se quisermos na prática nos mantermos sempre dentro do tamanho
 de palavra $w$, precisamos realizar esse shift antes mesmo da multiplicação.
@@ -1783,7 +1785,7 @@ resultado da multiplicação já ficará dentro dos limites de uma palavra.
 
 \section{Concluindo a Fusion Tree}
 
-Com o \textit{Sketching} Aproximado, conseguimos obter uma string de bits de
+Com o \emph{sketching} aproximado, conseguimos obter uma string de bits de
 tamanho $O(w^{4/5})$ contendo os bits importantes de uma chave $x$ em um padrão
 previsível. Um nó possui $k=O(w^{1/5})$ chaves e, portanto, conseguimos reunir
 seus sketches aproximados em um vetor de tamanho $O(w)$. Isso permite realizar o
