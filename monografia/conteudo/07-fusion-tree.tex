@@ -469,7 +469,7 @@ bits. Contudo, isso tomaria tempo proporcional ao tamanho da palavra. Nós
 queremos fazer em tempo $O(1)$. Para isso, vamos utilizar um multiplicador
 adequado que vai computar $a+b+c+d$ para nós. Se, de forma similar ao
 \paralleltile, a multiplicação nos dar shifts adequados, conseguimos
-concentrar a soma dos bits de interesse em um só lugar. A Figura~\ref{} mostra
+concentrar a soma dos bits de interesse em um só lugar. A Figura~\ref{f:fusion-parallel-sum} mostra
 como ficariam as somas intermediárias que gostaríamos de obter com essa
 multiplicação. Os pontos de interrogação são bits que não importam, enquanto os
 bits $s,u$ e $m$ são os bits que contém o resultado da soma $a+b+c+d$.
@@ -766,7 +766,7 @@ de cada cluster de $X$ está setado.
 
 Agora vamos seguir para obtenção da informação se algum dos bits restantes dos
 clusters de $X$ estão setados. Para isso, iniciamos fazendo $X$ \textbf{XOR}
-$R_1$ obtendo $R_2$. Essa operação está na Figura~\ref{};
+$R_1$ obtendo $R_2$. Essa operação está na Figura~\ref{f:fusion-X-XOR-R1};
 
 \begin{figure}[h]
  \bf \centering
