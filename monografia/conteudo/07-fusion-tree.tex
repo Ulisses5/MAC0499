@@ -2,7 +2,12 @@
 %("dica" para o editor de texto: este arquivo é parte de um documento maior)
 % para saber mais: https://tex.stackexchange.com/q/78101
 
-\newcommand{\rank}{\textbf{rank}}
+\newcommand{\rank}{\textbf{posto}}
+\newcommand{\parallelcompare}{\textsc{ComparaçãoParalela}}
+\newcommand{\parallelrank}{\textsc{PostoParalelo}}
+\newcommand{\parallelsum}{\textsc{SomaParalela}}
+\newcommand{\paralleltile}{\textsc{RepetiçãoParalela}}
+
 \chapter{Fusion Trees}
 \label{cap:fusion}
 
@@ -81,7 +86,7 @@ complexidade $O(\log_w n)$ para consultas de predecessor/sucessor.
 
 A técnica que vamos chamar de \emph{paralelismo em nível de palavra}
 (\textit{word-level parallelism}) se aproveita do fato de estarmos no modelo
-\textit{word RAM}. Relembrando, nele as operações aritméticas e lógicas em uma palavra ($\Theta(w)$ bits) são executadas em tempo constante. Assim, algumas funções que manipulam $O(1)$ elementos ainda podem ser computadas em tempo constante.
+\textit{word RAM}. Como vimos na Seção~\ref{s:word-ram}, as operações aritméticas e lógicas em uma palavra ($w$ bits) são executadas em tempo constante. Assim, algumas funções que manipulam $O(1)$ elementos ainda podem ser computadas em tempo constante.
 
 Nesta seção, vamos construir algumas primitivas que serão úteis para implementar a operação $\rank(q)$ em tempo constante numa árvore B de ordem $w^{1/5}$.
 A técnica que vamos chamar de Paralelismo em nível de \emph{palavra}
@@ -178,7 +183,7 @@ $-$ & \textcolor{cyan}{$B$} &
 \textcolor{blue}{0}\textcolor{cyan}{1000} &
 \textcolor{blue}{0}\textcolor{cyan}{0001} \\
 \hline
-& \textcolor{CarnationPink}{$R$} &
+& \textcolor{CarnationPink}{} &
 \textcolor{Purple}{1}\textcolor{CarnationPink}{0010} &
 \textcolor{Purple}{1}\textcolor{CarnationPink}{0110} &
 \textcolor{Purple}{0}\textcolor{CarnationPink}{1101} &
@@ -242,13 +247,13 @@ de $A-B$ apenas nos bits com os resultados das comparações $a_i \geq b_i$. Ess
 bits estão em roxo. \label{f:fusion-AB-comparison-result}}
 \end{figure}
 
-Vamos definir então a operação \textbf{Comparação Paralela}$(A,B)$:
+Vamos definir então a operação $\parallelcompare(A,B)$:
 
-\textbf{Input:} Duas \emph{palavras} $A$ e $B$. $A$ contém números $a_0,\dots
+\textbf{Entrada:} Duas \emph{palavras} $A$ e $B$. $A$ contém números $a_0,\dots
 a_n$ com um bit ``extra'' separando cada número. O mesmo vale para $B$ com
 $b_0,\dots,b_n$. $a_i$ e $b_i$ tem o mesmo número de bits.
 
-\textbf{Output:} Uma \emph{palavra} $R$ com o resultado de $a_i\geq b_i$ nos
+\textbf{Saída:} Uma \emph{palavra} $R$ com o resultado de $a_i\geq b_i$ nos
 bits sentinela.
 
 \textbf{Procedimento:}
@@ -259,7 +264,7 @@ bits sentinela.
     interessam com o resultado das comparações.
 \end{itemize}
 
-\subsection{Rank em $O(1)$}
+\subsection{Posto em $O(1)$}
 
 Lembre-se, que nosso objetivo é: dada uma consulta $q$, saber em tempo constante
 qual a subárvore que devemos descer dentre as possíveis de um nó da Fusion Tree.
@@ -268,7 +273,7 @@ nó, isso na prática significa fazer a comparação entre $q$ e cada uma das
 chaves. 
 
 Se conseguirmos colocar as chaves do nó em uma mesma string de bits e $q$
-repetidas vezes em outra, ambas adequadas para a \textbf{Comparação Paralela},
+repetidas vezes em outra, ambas adequadas para a \parallelcompare,
 então conseguimos fazer toda a comparação de uma vez só. Contando o número de 1s
 nos bits sentinela, conseguimos determinar quantas chaves são $\leq q$, ou seja,
 seu rank.
@@ -387,11 +392,11 @@ chave $q$ são destacados em laranja. Ao final, $Q$ possui 4 blocos cada um com
 um bit sentinela 1 e uma cópia de $q$. \label{f:fusion-F-or-R}}
 \end{figure}
 
-Definimos a operação \textbf{Parallel Tile}$(q)$:
+Definimos a operação $\paralleltile(q)$:
 
-\textbf{Input:} Número $q$ menor que uma \emph{palavra}
+\textbf{Entrada:} Número $q$ menor que uma \emph{palavra}
 
-\textbf{Output:} Uma \emph{palavra} contendo múltiplas cópias de $q$ interespaçadas por
+\textbf{Saída:} Uma \emph{palavra} contendo múltiplas cópias de $q$ interespaçadas por
 um bit 1.
 
 \textbf{Procedimento:} 
@@ -407,7 +412,7 @@ um bit 1.
 
 \subsection{Soma Paralela}
 
-Suponha que obtemos o resultado $Q$ do \textbf{Parallel Tile} de uma consulta
+Suponha que obtemos o resultado $Q$ do \paralleltile de uma consulta
 $q$. Além disso, vamos considerar por hora que as chaves de um nó tem o mesmo
 número de bits que a consulta $q$, e que conseguimos reuní-las em uma
 \emph{palavra} $X$, intercaladas por bits 0. Podemos realizar a operação de
@@ -436,7 +441,7 @@ mostra um exemplo disso para $q=1100$ e as chaves $0001,0101,1011$ e $1101$.
 \textcolor{Purple}{0}\textcolor{CarnationPink}{0000} 
 \end{tabular}
 \caption{Figura mostrando o resultado da \textbf{Comparação Paralela} entre $Q$
-e $X$. $Q$ foi obtido no \textbf{Parallel Tile} de $q=1100$, e tem seus bits
+e $X$. $Q$ foi obtido no \paralleltile de $q=1100$, e tem seus bits
 sentinelas marrons e os bits de $q$ laranjas. $X$ contém as chaves
 $0001,0101,1011$ e $1101$ de um nó, em azul claro, e bits sentinelas de cor azul
 escura. O resultado, $R$, tem bits roxos indicando o resultado da comparação,
@@ -467,7 +472,7 @@ Uma ideia simples, seria percorrer por toda a \emph{palavra} e ir somando os
 bits. Contudo, isso tomaria tempo proporcional ao tamanho da \emph{palavra}. Nós
 queremos fazer em tempo $O(1)$. Para isso, vamos utilizar um multiplicador
 adequado que vai computar $a+b+c+d$ para nós. Se, de forma similar ao
-\textbf{Parallel Tile}, a multiplicação nos dar shifts adequados, conseguimos
+\paralleltile, a multiplicação nos dar shifts adequados, conseguimos
 concentrar a soma dos bits de interesse em um só lugar. A Figura~\ref{} mostra
 como ficariam as somas intermediárias que gostaríamos de obter com essa
 multiplicação. Os pontos de interrogação são bits que não importam, enquanto os
@@ -516,7 +521,7 @@ valor. \label{f:fusion-parallel-sum}}
 \end{figure}
 
 Note que o multiplicador deve novamente espaçar os shifts no tamanho do bloco,
-$\len(q)+1$, como foi feito no \textbf{Parallel Tile}. A diferença é que lá esse
+$\len(q)+1$, como foi feito no \paralleltile. A diferença é que lá esse
 shift era aplicado a uma string de bits de tamanho $q$ e por isso ela era
 copiada repetidas vezes sem somar nada. Aqui, temos blocos com srings de bits de
 tamanho $\len(q)+1$, pois o bit sentinela já está incluso. Assim, o shift força
@@ -533,10 +538,10 @@ relação às chaves de um nó.
 
 \textbf{Soma Paralela}$(R)$
 
-\textbf{Input:} Uma \emph{palavra} $R$ com bits de interesse equiespaçados,
+\textbf{Entrada:} Uma \emph{palavra} $R$ com bits de interesse equiespaçados,
 separados por bits 0.
 
-\textbf{Output:} A soma dos bits de interesse.
+\textbf{Saída:} A soma dos bits de interesse.
 
 \textbf{Procedimento:} 
 \begin{itemize}
@@ -545,7 +550,7 @@ empilhar todos os bits de interesse em uma mesma soma.
 \item Usar um shift e uma máscara para obter o resultado final.
 \end{itemize}
 
-\subsection{Rank Paralelo}
+\subsection{Posto Paralelo}
 
 Com essas operações, conseguimos computar o rank de uma consulta $q$ entre as
 chaves de um nó em tempo constante. Estamos supondo que $\len(q) = \len(x_i)$
@@ -553,18 +558,18 @@ onde $x_i$ é uma chave do nó. Além disso, para que tudo funcione, o tamanho
 dessas strings de bits precisa ser muito menor que o tamanho da \emph{palavra}
 $w$, de forma que todas as chaves $x_i$ de um nó cabem intercaladas por um bit
 em uma \emph{palavra} de tamanho $w$, para podermos realizar a
-\textbf{Comparação Paralela}.
+\parallelcompare.
 
-\textbf{Rank Paralelo}$(q)$
+$\parallelrank(q)$
 
-\textbf{Input:} Uma \emph{palavra} $X$ contendo as chaves de um nó $x_1,\dots
+\textbf{Entrada:} Uma \emph{palavra} $X$ contendo as chaves de um nó $x_1,\dots
 x_n$ com um bit de espaço entre elas. Uma consulta $q$.
 
-\textbf{Output:} O número de elementos no nó que é menor ou igual a $q$.
+\textbf{Saída:} O número de elementos no nó que é menor ou igual a $q$.
 
 \textbf{Procedimento:}
 \begin{itemize}
-    \item Realizar um \textbf{Parallel Tile} na consulta $q$ para obter uma
+    \item Realizar um \paralleltile na consulta $q$ para obter uma
     palavra $Q$ com $n$ cópias de $q$ espaçadas por bits 1.
     \item Realizar uma \textbf{Comparação Paralela} entre $Q$ e $X$.
     \item Realizar uma \textbf{Soma Paralela} para obter o \textbf{rank}$(q)$.
@@ -583,7 +588,7 @@ algoritmo que computa o MSB em uma \emph{palavra} de tamanho $w$ em $O(1)$.
 
 Primeiro, podemos notar que se MSB$(w) = k$, então $2^k\geq n$. Assim,
 determinar o rank de $w$ entre todas as potências de 2 até $2^w$ nos dá o
-MSB$(w)$. O problema é que um array com todas essas potências de $2$ não cabe em
+MSB$(w)$. O problema é que um vetor com todas essas potências de $2$ não cabe em
 uma \emph{palavra}, isso na verdade ocuparia $\Theta(w^2)$ bits.
 
 Para resolver isso, a ideia central é que precisamos dividir nossa \emph{palavra} $w$
@@ -669,13 +674,13 @@ Teremos uma estrutura como:
 
 Como cada cluster tem tamanho $\sqrt w$, para determinar seu bit mais
 significativo, precisamos fazer um rank dos bits daquele cluster em relação a um
-array de $\sqrt w$ potências de 2. Cada uma dessas potências de 2 ocupa
-$\sqrt{w}$ bits, mas para construir nosso array de \textbf{Comparação Paralela},
-o bit que interespaça as potências vai acabar tornando o array final de tamanho
+vetor de $\sqrt w$ potências de 2. Cada uma dessas potências de 2 ocupa
+$\sqrt{w}$ bits, mas para construir nosso vetor de \parallelcompare,
+o bit que interespaça as potências vai acabar tornando o vetor final de tamanho
 maior que $w$. 
 
 Nesse ponto, a questão se torna como podemos contornar esse problema. Uma
-possibilidade é dividir as potências de 2 em dois arrays diferentes e computar o
+possibilidade é dividir as potências de 2 em dois vetores diferentes e computar o
 rank duas vezes. Outra, é tratar o bit mais significativo como um caso especial,
 sobrando apenas $\sqrt{w}-1$ bits para comparar. De qualquer forma, o tempo
 constante para a operação se mantém.
@@ -796,7 +801,7 @@ $X$, na mesmo tom de verde, e bits sentinelas zerados em azul escuro.
 \end{figure}
 
 Note que $R_2$ contém em seus blocos os últimos 3 bits de cada cluster original
-de $X$, com um 0 de bit sentinela. Podemos fazer a \textbf{Comparação Paralela}
+de $X$, com um 0 de bit sentinela. Podemos fazer a \parallelcompare
 com $F$, que nessa perspectiva é formada por blocos de chave $0$ e já tem um bit
 sentinela com valor 1 separando as chaves, pronta para a comparação. O que vamos
 obter como resultado dessa comparação, é saber se cada um dos blocos de $R_2$
@@ -880,7 +885,7 @@ verde escuro indicando afinal se cada cluster de $X$ está vazio ou não.
 
 Queremos, contudo, obter uma string de bits com apenas os bits que realmente nos
 interessam em $R$, os bits sentinela. Para isso, vamos relembrar de como
-construímos a técnica da \textbf{Soma Paralela}, fazendo uma multiplicação que
+construímos a técnica da \parallelsum, fazendo uma multiplicação que
 gera shifts especificamente para empilhar os bits de interesse e somá-los ao
 final. A diferença é que agora nosso objetivo é concatenar esses bits, buscamos
 que nossa multiplicação faça somas intermediárias representadas na
@@ -980,7 +985,7 @@ separadas em blocos, com um bit sentinela azul escuro.
 
 Note que essa string de bits tem tamanho $w=20$, e que seus blocos tem 5 bits.
 Como já foi mencionado, os problemas de espaço para usar a técnica do
-\textbf{Rank Paralelo} são apenas uma tecnicalidade para ser contornada, então
+\parallelrank são apenas uma tecnicalidade para ser contornada, então
 vamos seguir mostrando a teoria como se pudessemos fazer as operações com uma
 \emph{palavra} desse tamanho.
 
@@ -1103,9 +1108,9 @@ que fizemos dessa forma:
 
 \textbf{MSB}$(X)$
 
-\textbf{Input:} Uma \emph{palavra} $X$ de tamanho $w$.
+\textbf{Entrada:} Uma \emph{palavra} $X$ de tamanho $w$.
 
-\textbf{Output:} O índice do bit 1 mais a esquerda em $X$.
+\textbf{Saída:} O índice do bit 1 mais a esquerda em $X$.
 
 \textbf{Procedimento:}
 
@@ -1113,10 +1118,10 @@ que fizemos dessa forma:
     \item Identificar os clusters não-vazios de $X$, resultando na
     string de bits $C$ de tamanho $\sqrt{w}$.
     \item Encontrar o índice do primeiro cluster não vazio $c$, computando o
-    \textbf{Rank Paralelo} de $C$ em relação às primeiras $\sqrt{w}$ potências
+    \parallelrank de $C$ em relação às primeiras $\sqrt{w}$ potências
     de 2
     \item Encontrar o índice $d$ do primeiro bit 1 no cluster, computando o
-    \textbf{Rank Paralelo} do cluster[$c$] em relação às primeiras $\sqrt{w}$
+    \parallelrank do cluster[$c$] em relação às primeiras $\sqrt{w}$
     potências de 2
     \item Retornar $c\sqrt{w}+d$
 \end{itemize}
@@ -1126,16 +1131,16 @@ que fizemos dessa forma:
 Vimos diversas técnicas muito poderosas para manipulação de bits que conseguem
 resultados impressionantes para pequenas strings de bits, de tamanho muito menor
 que o tamanho da \emph{palavra} $w$. Precisamos tomar isso como fato para nos
-manter dentro do limite de tamanho em arrays com diversas chaves, como o
-construído para a \textbf{Comparação Paralela}, que ocupa espaço $O(w)$. 
+manter dentro do limite de tamanho em vetores com diversas chaves, como o
+construído para a \parallelcompare, que ocupa espaço $O(w)$. 
 
 Voltando para a Fusion Tree, nós queremos resolver o problema do predecessor em
 um universo em que todos os elementos são \emph{palavras} de tamanho $w$.
 Escolhemos que o nó da nossa Fusion Tree precisa ser capaz de armazenar
 $k=O(w^{1/5})$ chaves $x_0<x_1<\dots<x_{k-1}$. Como todas são \emph{palavras}
-de tamanho $w$, não seria possível realizar o \textbf{Rank Paralelo} em $O(1)$,
-pois precisamos que todas as $k$ chaves caibam em um array de tamanho $w$, ainda
-separadas por um bit para a \textbf{Comparação Paralela}.
+de tamanho $w$, não seria possível realizar o \parallelrank em $O(1)$,
+pois precisamos que todas as $k$ chaves caibam em um vetor de tamanho $w$, ainda
+separadas por um bit para a \parallelcompare.
 
 A solução para isso é uma técnica chamada \textbf{Sketching}, que busca
 comprimir uma \emph{palavra} para que ela seja representada por poucos bits.
@@ -1463,7 +1468,7 @@ chaves, vamos encontrar que seus vizinhos são $x_0$ e $x_1$.
 \enlargethispage{-4\baselineskip}
 
 De forma geral, dada uma consulta $q$, vamos supor que conseguimos computar seu
-\textbf{Rank Paralelo} entre o \textit{sketch} das chaves do nó, obtendo que
+\parallelrank entre o \textit{sketch} das chaves do nó, obtendo que
 $\textbf{sketch}(x_i)\leq \textbf{sketch}(q) \leq \textbf{sketch}(x_{i+1})$. Nós
 queremos descobrir aonde na árvore que o $q$ ``caiu'' da árvore azul, esse nó
 $n$ está marcado na Figura~\ref{f:fusion-query-search} e é o \textit{Lowest
@@ -1572,11 +1577,11 @@ Tree:
 
 \begin{itemize}
     \item Computamos \textbf{sketch}$(q)$
-    \item Encontramos seu \textbf{Rank Paralelo} entre os \textbf{sketches} das
+    \item Encontramos seu \parallelrank entre os \textbf{sketches} das
     chaves, obtendo o índice $i$.
     \item Encontramos $y= \max\{\textbf{LCP}(q, x_i),\textbf{LCP}(q, x_{i+1})\}$
     \item Computamos $e$
-    \item Encontramos o \textbf{Rank Paralelo} do \textbf{sketch}$(e)$ entre os
+    \item Encontramos o \parallelrank do \textbf{sketch}$(e)$ entre os
     \textit{sketches} das chaves.
     \item O predecessor/sucessor do \textbf{sketch}$(e)$ entre os
     \textit{sketches} é também o predecessor/sucessor de $q$ entre as chaves.
@@ -1595,8 +1600,8 @@ Contudo, no caso geral, as coisas são mais complicadas, os bits importantes
 estão espalhados de forma aleatória na string de bits. A ideia será então
 espalhá-los em um padrão \emph{previsível}, independente da chave, de forma que
 o resultado final do \textit{sketch} aproximado tenha tamanho $O(w^{4/5})$. Como
-temos $k=O(w^{1/5})$ chaves, nossos sketches compactados em um único array
-ocuparão espaço $O(w)$, nos permitindo fazer o \textbf{Rank Paralelo}.
+temos $k=O(w^{1/5})$ chaves, nossos sketches compactados em um único vetor
+ocuparão espaço $O(w)$, nos permitindo fazer o \parallelrank.
 
 Vamos dizer que queremos computar o \textit{sketch} aproximado de uma chave $x$.
 Primeiro, aplicamos uma máscara para obter apenas os bits importantes de $x$,
@@ -1635,7 +1640,7 @@ apenas os bits importantes de $x$.\label{f:fusion-approx-sketch-and}}
 \end{figure}
 
 Em seguida, queremos espaçar os bits de interesse em um padrão previsível. De
-forma similar à técnica de \textbf{Soma Paralela}, nós precisamos de um
+forma similar à técnica de \parallelsum, nós precisamos de um
 multiplicador adequado para fazer um bom espaçamento. Vamos denominá-lo de $M$,
 definindo que ele terá bits setados apenas nas posições $m_0,m_1,\dots m_{r-1}$.
 Ao fazer então a multiplicação de $x'$ por $M$, temos a expressão:
@@ -1786,12 +1791,12 @@ resultado da multiplicação já ficará dentro dos limites de uma \emph{palavra
 Com o \textit{Sketching} Aproximado, conseguimos obter uma string de bits de
 tamanho $O(w^{4/5})$ contendo os bits importantes de uma chave $x$ em um padrão
 previsível. Um nó possui $k=O(w^{1/5})$ chaves e, portanto, conseguimos reunir
-seus sketches aproximados em um array de tamanho $O(w)$. Isso permite realizar o
-\textbf{Rank Paralelo} de uma consulta $q$ entre as chaves de um nó da Fusion
+seus sketches aproximados em um vetor de tamanho $O(w)$. Isso permite realizar o
+\parallelrank de uma consulta $q$ entre as chaves de um nó da Fusion
 Tree.
 
-Com a operação do \textbf{Rank Paralelo} garantida, a \textbf{Busca na Fusion
-Tree} foi descrita na seção 6.3, e com ela obtemos em $O(1)$ por qual subárvore
+Com a operação do \parallelrank garantida, a busca na Fusion
+Tree foi descrita na seção 6.3, e com ela obtemos em $O(1)$ por qual subárvore
 vamos descer em cada nó da árvore. Relembrando, em uma Árvore B de ordem $b$ o
 custo para atravessar a árvore é dado por $O(f(b)\log_b n)$, onde $f(b)$ é o
 trabalho feito em cada nó. No nosso caso, $f(b)=O(1)$ e a ordem é $b=w^{1/5}$.
