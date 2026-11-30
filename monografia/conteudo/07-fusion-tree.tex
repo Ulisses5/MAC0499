@@ -71,14 +71,14 @@ Podemos obter $\rank(q)$ com uma busca linear, resultando em um custo de
 $O(b \log_b n)$ para percorrer a árvore. Também podemos aplicar busca binária
 nas chaves do nó, obtendo complexidade $O(\lg b \cdot \log_b n)=O(\lg n)$, equivalente à de uma árvore binária de busca balanceada.
 
-Se conseguirmos determinar \textbf{rank}$(q)$ em tempo $O(1)$, teremos um custo
+Se conseguirmos determinar $\rank(q)$ em tempo $O(1)$, teremos um custo
 total das operações de apenas $O(\log_b n)$. É desse princípio que surgem as
 Fusion Trees.
 
 Em essência uma Fusion Tree implementa uma árvore B com ordem $b=w^{1/5}$,
 lembrando que $w$ é o tamanho da \emph{palavra}. Isso nos dá um nó com
 $k=O(w^{1/5})$ chaves $x_0<x_1<\dots<x_{k-1}$. Os truques de bits apresentados
-nas próximas seções, nos permitem calcular o rank de uma consulta $q$ em relação
+nas próximas seções, nos permitem calcular o posto de uma consulta $q$ em relação
 às chaves de um nó em tempo constante. Dessa forma, as Fusion Trees obtém
 complexidade $O(\log_w n)$ para consultas de predecessor/sucessor. 
 
@@ -89,12 +89,6 @@ A técnica que vamos chamar de \emph{paralelismo em nível de palavra}
 \textit{word RAM}. Como vimos na Seção~\ref{s:word-ram}, as operações aritméticas e lógicas em uma palavra ($w$ bits) são executadas em tempo constante. Assim, algumas funções que manipulam $O(1)$ elementos ainda podem ser computadas em tempo constante.
 
 Nesta seção, vamos construir algumas primitivas que serão úteis para implementar a operação $\rank(q)$ em tempo constante numa árvore B de ordem $w^{1/5}$.
-A técnica que vamos chamar de Paralelismo em nível de \emph{palavra}
-(\textit{Word-Level parallelism}) se aproveita do fato de estarmos no modelo
-\textbf{word RAM}. Relembrando, nele as operações aritméticas e lógicas em
-$\Theta(w)$ bits são executadas em tempo constante. Com um pouco de
-criatividade, conseguimos aplicar funções que manipulam $\Omega(1)$ elementos
-ainda em $O(1)$.
 
 \subsection{Comparação paralela}
 
@@ -212,7 +206,7 @@ tem apenas bits 0. Para o nosso exemplo, com 4 blocos de 5 bits, essa é a
 Figura~\ref{f:fusion-F-definition}.
 
 \begin{figure}[h]
- \bf \Large\centering
+ \bf \centering
  \begin{tabular}{c|cccc|}
 \cline{2-5}
 \textcolor{black}{$F$} = &
@@ -232,7 +226,7 @@ original da subtração, obtendo a string de bits $R$, representada na
 Figura~\ref{f:fusion-AB-comparison-result}.
 
 \begin{figure}[h]
-\bf \Large \centering
+\bf \centering
 \begin{tabular}{c|cccc|}
 \cline{2-5}
 \textcolor{CarnationPink}{$R$} = &
