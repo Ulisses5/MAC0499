@@ -2,10 +2,10 @@
 %("dica" para o editor de texto: este arquivo é parte de um documento maior)
 % para saber mais: https://tex.stackexchange.com/q/78101
 
+\newcommand{\lcp}{\operatorname{LCP}}
+\newcommand{\msb}{\operatorname{MSB}}
 \newcommand{\rank}{\textsc{Posto}\xspace}
 \newcommand{\sketch}{\textsc{Sketch}\xspace}
-\newcommand{\lcp}{\textsc{LCP}\xspace}
-\newcommand{\msb}{\textsc{MSB}\xspace}
 \newcommand{\parallelcompare}{\textsc{ComparaçãoParalela}\xspace}
 \newcommand{\parallelrank}{\textsc{PostoParalelo}\xspace}
 \newcommand{\parallelsum}{\textsc{SomaParalela}\xspace}
@@ -573,18 +573,18 @@ x_n$ com um bit de espaço entre elas. Uma consulta $q$.
 
 \subsection{Bit Mais Significativo}
 
-O problema do \textit{Most Significant Set Bit}, ou MSB, é um clássico na
-computação. A operação $MSB(X)$ retorna o índice do bit 1 mais a direita de $x$.
+O problema do \emph{bit ligado mais significativo} (\emph{most significant set bit}, ou $\msb$), é um clássico na
+computação. A operação $\msb(X)$ retorna o índice do bit 1 mais a direita de $x$.
 Em muitas arquiteturas, uma única instrução de Assembly calcula esse valor. Em
 x86, a instrução se chama BSR (\textit{Bit Scan Reverse}).
 
 Contudo, no nosso modelo de máquina, podemos usar apenas os operadores simples
 do C. Dessa forma, vamos partir das técnicas vistas até agora para construir um
-algoritmo que computa o MSB em uma palavra de tamanho $w$ em $O(1)$.
+algoritmo que computa o $\msb$ em uma palavra de tamanho $w$ em $O(1)$.
 
-Primeiro, podemos notar que se MSB$(w) = k$, então $2^k\geq n$. Assim,
+Primeiro, podemos notar que se $\msb(w) = k$, então $2^k\geq n$. Assim,
 determinar o posto de $w$ entre todas as potências de 2 até $2^w$ nos dá o
-MSB$(w)$. O problema é que um vetor com todas essas potências de $2$ não cabe em
+$\msb(w)$. O problema é que um vetor com todas essas potências de $2$ não cabe em
 uma palavra, isso na verdade ocuparia $\Theta(w^2)$ bits.
 
 Para resolver isso, a ideia central é que precisamos dividir nossa palavra $w$
@@ -1030,10 +1030,10 @@ portanto, $d=2$. Por fim, obtemos o índice do primeiro bit setado de $X$ fazend
 a conta:
 
 \[
-\text{MSB}(X) = c\sqrt{w} + d
+\msb(X) = c\sqrt{w} + d
 \]
 
-Concluímos em nosso exemplo que MSB$(X)=14$. Podemos visualizar todo o processso
+Concluímos em nosso exemplo que $\msb(X)=14$. Podemos visualizar todo o processso
 que fizemos dessa forma:
 
 \begin{figure}[h]
@@ -1488,7 +1488,7 @@ $x_0$ &
 $x_1$ &
 \textcolor{Brown}{0}\textcolor{gray}{010}
 \end{tabular}
-} \caption{O \lcp entre a consulta $q$ e as chaves $x_0$ e $x_1$ é
+} \caption{O $\lcp$ entre a consulta $q$ e as chaves $x_0$ e $x_1$ é
 destacado em marrom.\label{f:fusion-lcp-query-keys}} 
 \end{figure}
 
@@ -1496,10 +1496,10 @@ destacado em marrom.\label{f:fusion-lcp-query-keys}}
 
 \subsubsection{Longest Common Prefix}
 
-\textit{[talvez fazer essa seção logo após o MSB mesmo?]}
+\textit{[talvez fazer essa seção logo após o $\msb$ mesmo?]}
 
 Dadas duas palavras $a$ e $b$ de tamanho $w$, conseguimos calcular o
-$\lcp(a,b)$ em tempo constante utilizando a técnica do \msb
+$\lcp(a,b)$ em tempo constante utilizando a técnica do $\msb$
 vista anteriormente.
 
 Para isso, primeiro computamos $a$ \textbf{XOR} $b$, obtendo uma string de bits
@@ -1521,15 +1521,15 @@ XOR & $b$ &
 \textcolor{black}{000000000}\textcolor{Orange}{1}\textcolor{gray}{010010}
 \end{tabular}
 } \caption{Operação de \textbf{XOR} entre duas strings de bits $a$ e $b$. O
-\lcp entre elas está destacado em marrom, com o primeiro bit que as
+$\lcp$ entre elas está destacado em marrom, com o primeiro bit que as
 diferencia em azul e vermelho. O resultado do \textbf{XOR} é $c$, com os bits do
-\lcp em preto e o primeiro bit diferente, o 1 mais à esquerda, em
+$\lcp$ em preto e o primeiro bit diferente, o 1 mais à esquerda, em
 laranja.\label{f:fusion-lcp-xor}}
 \end{figure}
 
 O primeiro bit setado de $c$ diz onde $a$ e $b$ divergem, obtemos seu índice em
 tempo constante com $\msb(c)$. Nesse exemplo, $\msb(c)=6$. Por
-fim, o \lcp será dado pela expressão
+fim, o $\lcp$ será dado pela expressão
 
 \[
 \lcp = w - 1 - \msb(c)
@@ -1544,7 +1544,7 @@ x_{i+1})$. Vamos definir que o maior entre esses LCPs é o prefixo $p$ e seu
 tamanho é $y$. O nó $n$ corresponde ao caminho desse prefixo. A subárvore do
 filho de $n$ que contém $q$ obrigatoriamente não possui nenhuma chave nela.
 Portanto, na subárvore do outro filho de $n$, que está a chave $x_i$ ou
-$x_{i+1}$ de maior \lcp, temos o predecessor ou sucessor de $q$.
+$x_{i+1}$ de maior $\lcp$, temos o predecessor ou sucessor de $q$.
 
 Para saber se $q$ é o filho direito ou esquerdo de $n$, basta consultar o
 $y+1$-ésimo bit de $q$, que é o primeiro bit diferente do prefixo $p$. Para
@@ -1589,7 +1589,7 @@ estejamos em uma folha, a resposta da busca.
 \section{Sketching Aproximado}
 
 A tarefa de computar um \textit{sketch} perfeito não é tão simples. Para bits
-importantes perfeitamente espaçados, como em $C$ no cálculo do \msb, é
+importantes perfeitamente espaçados, como em $C$ no cálculo do $\msb$, é
 intuitivo pensar no multiplicador adequado para obter o \textit{sketch}.
 Contudo, no caso geral, as coisas são mais complicadas, os bits importantes
 estão espalhados de forma aleatória na string de bits. A ideia será então
