@@ -66,7 +66,7 @@ Se conseguirmos determinar $\rank(q)$ em tempo $O(1)$, teremos um custo
 total das operações de apenas $O(\log_b n)$. É desse princípio que surgem as
 Fusion Trees.
 
-Em essência uma Fusion Tree implementa uma árvore B com ordem $b=w^{1/5}$,
+Em essência, uma Fusion Tree implementa uma árvore B com ordem $b=w^{1/5}$,
 lembrando que $w$ é o tamanho da palavra. Isso nos dá um nó com
 $k=O(w^{1/5})$ chaves $x_0<x_1<\dots<x_{k-1}$. Os truques de bits apresentados
 nas próximas seções, nos permitem calcular o posto de uma consulta $q$ em relação
@@ -335,8 +335,8 @@ bits do bloco estão com cor vermelha. \label{f:fusion-qM-multiplication}}
 
 Note que, em $M$, colocamos bits $1$ apenas nos bits mais a direita de cada
 bloco, isso é, onde queremos que inicie cada cópia de $q$. Isso força as linhas
-com as somas intermediárias da multiplicação serem simplesmente um shift a
-esquerda de $q$ e o tamanho desse shift é determinado pelo índice daquele bit 1.
+com as somas intermediárias da multiplicação serem simplesmente um deslocamento a
+esquerda de $q$ e o tamanho desse deslocamento é determinado pelo índice daquele bit 1.
 Então, colocando esses bits em intervalos de $\len(q)+1$, ao fazer a soma das
 linhas, obtemos blocos de tamanho $\len(q)+1$. Ao final da operação, cada bloco
 contém uma cópia de $q$ e um bit sentinela com valor 0. 
@@ -350,7 +350,7 @@ essa operação.
 
 
 \begin{figure}[h]
-\bf \Large \centering
+\bf \centering
 \begin{tabular}{cccccc}
 & \textcolor{RawSienna}{R} &
 \textcolor{RawSienna}{0}\textcolor{Orange}{1100} &
@@ -396,7 +396,7 @@ um bit 1.
 
 \subsection{Soma Paralela}
 
-Suponha que obtemos o resultado $Q$ do \paralleltile de uma consulta
+Suponha que obtemos o resultado $Q$ da \paralleltile de uma consulta
 $q$. Além disso, vamos considerar por hora que as chaves de um nó tem o mesmo
 número de bits que a consulta $q$, e que conseguimos reuní-las em uma
 palavra $X$, intercaladas por bits 0. Podemos realizar a operação de
@@ -456,7 +456,7 @@ Uma ideia simples, seria percorrer por toda a palavra e ir somando os
 bits. Contudo, isso tomaria tempo proporcional ao tamanho da palavra. Nós
 queremos fazer em tempo $O(1)$. Para isso, vamos utilizar um multiplicador
 adequado que vai computar $a+b+c+d$ para nós. Se, de forma similar ao
-\paralleltile, a multiplicação nos dar shifts adequados, conseguimos
+\paralleltile, a multiplicação nos dar deslocamentos adequados, conseguimos
 concentrar a soma dos bits de interesse em um só lugar. A Figura~\ref{f:fusion-parallel-sum} mostra
 como ficariam as somas intermediárias que gostaríamos de obter com essa
 multiplicação. Os pontos de interrogação são bits que não importam, enquanto os
@@ -504,16 +504,16 @@ interrogação representam bits que não nos interessam e podem assumir qualquer
 valor. \label{f:fusion-parallel-sum}}
 \end{figure}
 
-Note que o multiplicador deve novamente espaçar os shifts no tamanho do bloco,
+Note que o multiplicador deve novamente espaçar os deslocamentos no tamanho do bloco,
 $\len(q)+1$, como foi feito no \paralleltile. A diferença é que lá esse
-shift era aplicado a uma string de bits de tamanho $q$ e por isso ela era
+deslocamento era aplicado a uma string de bits de tamanho $q$ e por isso ela era
 copiada repetidas vezes sem somar nada. Aqui, temos blocos com srings de bits de
-tamanho $\len(q)+1$, pois o bit sentinela já está incluso. Assim, o shift força
+tamanho $\len(q)+1$, pois o bit sentinela já está incluso. Assim, o deslocamento força
 a soma dos sentinela. No nosso exemplo, com uma palavra de tamanho
 $w=20$, o multiplicador precisa ser $M=00001000010000100001$.
 
 Essa multiplicação dará a soma que nos interessa iniciando na posição do bit
-mais significativo da palavra original. Fazendo um shift para a direita
+mais significativo da palavra original. Fazendo um deslocamento para a direita
 em $w-1$, levamos esses bits para os bits menos significativos. Por fim, uma
 máscara de bits 1 de tamanho igual ao log do número de bits que nos interessa, é
 suficiente para que apenas a os bits que contém o valor da soma dos bits de
@@ -531,7 +531,7 @@ separados por bits 0.
 \begin{itemize}
 \item Realizar uma multiplicação com um multiplicador apropriado para
 empilhar todos os bits de interesse em uma mesma soma. 
-\item Usar um shift e uma máscara para obter o resultado final.
+\item Usar um deslocamento e uma máscara para obter o resultado final.
 \end{itemize}
 
 \subsection{Posto Paralelo}
@@ -870,7 +870,7 @@ verde escuro indicando afinal se cada cluster de $X$ está vazio ou não.}
 Queremos, contudo, obter uma string de bits com apenas os bits que realmente nos
 interessam em $R$, os bits sentinela. Para isso, vamos relembrar de como
 construímos a técnica da \parallelsum, fazendo uma multiplicação que
-gera shifts especificamente para empilhar os bits de interesse e somá-los ao
+gera deslocamentos especificamente para empilhar os bits de interesse e somá-los ao
 final. A diferença é que agora nosso objetivo é concatenar esses bits, buscamos
 que nossa multiplicação faça somas intermediárias representadas na
 Figura~\ref{f:fusion-sketch-sum}.
@@ -918,14 +918,14 @@ interessam e podem assumir qualquer valor. \label{f:fusion-sketch-sum}}
 \end{figure}
 
 A técnica para fazer isso se chama \textit{Sketching} e será vista mais a fundo
-na próxima seção. Por ora, podemos ter a intuição que precisamos realizar shifts
+na próxima seção. Por ora, podemos ter a intuição que precisamos realizar deslocamentos
 de tamanho igual ao número de bits que não nos interessam. Nesse caso, são 3
 bits, então simplesmente precisamos de uma string de bits que tenha um bit 1 na
 primeira posição e repetir um bit 1 a cada 3 bits, $M=001001001001$.
 
 Os bits que nos interessam estarão posicionados no cluster mais à esquerda da
 palavra original. Aplicamos uma máscara para zerar todos os outros bits e
-fazemos um shift de $w-\sqrt{w}$ para levar o cluster dos bits interessantes
+fazemos um deslocamento de $w-\sqrt{w}$ para levar o cluster dos bits interessantes
 para a ponta direita. Ao final, teremos como resultado a string de bits $C$ que
 podemos ver na Figura~\ref{f:fusion-C-definition}. Ela terá tamanho $\sqrt{w}$,
 no nosso exemplo, 4.
@@ -1761,14 +1761,14 @@ valor que não nos interessa. Por isso, aplicamos uma máscara com
 \[
 \sum_{i=0}^{r-1} 2^{b_i+m_i},
 \]
-preservando apenas os bits importantes. Por fim, um shift para a direita em
+preservando apenas os bits importantes. Por fim, um deslocamento para a direita em
 $b_0+m_0$ bits faz com que todos eles fiquem no intervalo de 0 a $O(r^4)$,
 cabendo enfim em uma palavra de tamanho $w$.
 \end{proof}
 
 Vale notar que, se quisermos na prática nos mantermos sempre dentro do tamanho
-de palavra $w$, precisamos realizar esse shift antes mesmo da multiplicação.
-Fazendo um shift de $b_0$ em $x'$ e de $m_0$ em $m$ nós garantimos que o
+de palavra $w$, precisamos realizar esse deslocamento antes mesmo da multiplicação.
+Fazendo um deslocamento de $b_0$ em $x'$ e de $m_0$ em $m$ nós garantimos que o
 resultado da multiplicação já ficará dentro dos limites de uma palavra.   
 
 \section{Concluindo a Fusion Tree}
