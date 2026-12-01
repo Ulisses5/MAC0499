@@ -130,7 +130,7 @@ Computação - Universidade de São Paulo\vspace{-15pt}}
 
 	\begin{alertblock}{Introdução}
 
-  Esse trabalho consiste no estudo de estruturas de dados no modelo
+  Este trabalho consiste no estudo de estruturas de dados no modelo
   computacional \emph{word RAM} que permitem superar o limitante inferior
   obtido em modelos baseados em comparação.
 
@@ -248,7 +248,7 @@ Computação - Universidade de São Paulo\vspace{-15pt}}
     Apesar de a estrutura apresentada ocupar espaço $O(u)$, ela foi melhorada
     por Mehlhorn e Näher em 1990. Para tal, é crucial não armazenar clusters
     vazios; no lugar do nosso vetor $\var{clusters}$, é usado
-    \emph{hashing perfeito}. Usando também \emph{indireção}, é possível obter tempo esperado amortizado $O(\lg \lg u)$ usando-se $\Theta(n)$ palavras de espaço.
+    \emph{hashing perfeito dinâmico}. Usando também \emph{indireção}, é possível obter tempo esperado amortizado $O(\lg \lg u)$ com $\Theta(n)$ palavras de espaço.
 
     \end{block}
 
@@ -256,7 +256,7 @@ Computação - Universidade de São Paulo\vspace{-15pt}}
 \vskip2ex
 \vspace{-5pt}
 	\begin{block}{Extra\vspace{1pt}}
-      Para mais informações, acesse \textcolor{jblue}{{\url{https://github.com/Ulisses5/MAC04999}}}
+      Para mais informações, acesse \textcolor{jblue}{{\url{https://github.com/Ulisses5/MAC0499}}}
     
     \vskip1ex
 	\end{block}
@@ -356,7 +356,7 @@ Computação - Universidade de São Paulo\vspace{-15pt}}
                 intermediárias que resultam no produto final.}
             \end{figure}
 
-            Fazendo um simples \textit{OR} com a palavra $F$, que tem bits
+            Fazer um simples \textit{OR} com a palavra $F$, que tem bits
             ligados apenas nos índices dos bits de espaçamento, produz o
             resultado desejado.
 
@@ -405,7 +405,7 @@ Computação - Universidade de São Paulo\vspace{-15pt}}
     \begin{block}{Comprimindo chaves\vspace{5pt}}
         \begin{minipage}[t]{0.4\textwidth}
           \vspace{3pt}
-            Uma técnica, também chamada de \textit{sketching}, é usada para
+            A técnica de compressão de chaves, também chamada de \textit{sketching}, é usada para
             representar as $k$ chaves de $w$ bits em uma mesma palavra de $w$
             bits. A ideia principal é manter apenas os \emph{bits importantes}
             das chaves, que são os que diferenciam uma da outra.
