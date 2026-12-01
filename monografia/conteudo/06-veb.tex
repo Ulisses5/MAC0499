@@ -402,7 +402,7 @@ i = x \% \sqrt u
 em um computador real são feitas muito mais rápido que as de divisão. Por conta
 disso, é com essas operações que a implementação real da vEB será feita. 
 
-Temos que $x$ é uma \emph{palavra} de $w$ bits e $u= 2^w$, assim $\sqrt u =
+Temos que $x$ é uma palavra de $w$ bits e $u= 2^w$, assim $\sqrt u =
 \sqrt{2^w} = 2^{\frac{w}{2}}$. Ou seja, dividir $x$ por $\sqrt u$ na realidade é
 fazer um deslocamento de $\frac{w}{2}$ bits para a direita. Podemos visualizar isso com um exemplo
 simples, com $w=4$ e $x=11$. A representação dos bits de $x$ é dada pela
@@ -520,13 +520,13 @@ vEB terá $\sqrt{u}$ clusters e um sumário, e eles serão também estruturas vE
 contendo clusters e sumários.
 
 No momento, uma árvore vEB denominada $V$ de tamanho $u$ com tamanho de
-\emph{palavra} $w$ contém:
+palavra $w$ contém:
 
 \begin{itemize}
 \item $\attrib{V}{clusters}$: Vetor de $\sqrt u$ Árvores vEBs de tamanho $\sqrt
-u$ com tamanho de \emph{palavra} $\frac{w}{2}$. 
+u$ com tamanho de palavra $\frac{w}{2}$. 
 \item $\attrib{V}{summary}$: Árvore vEB de tamanho $\sqrt{u}$ com tamanho de
-\emph{palavra} $\frac{w}{2}$
+palavra $\frac{w}{2}$
 \end{itemize}
 
 O Programa~\ref{p:veb-first-predecessor} aplica um algoritmo para encontrar o
@@ -813,14 +813,14 @@ recursiva, o seu custo também é $O(\lg \lg u)$.
 Para essa versão da àrvore vEB, construímos uma estrutura recursivamente que
 consegue resolver o problema dinâmico do predecessor com tempo $O(\lg \lg u)$
 para todas as operações. A estrutura final de uma árvore vEB denominada $V$ com
-tamanho de universo $u$ e com tamanho de \emph{palavra} $w$ contém:
+tamanho de universo $u$ e com tamanho de palavra $w$ contém:
 
 \begin{itemize}
 \item $\attrib{V}{min}$: \emph{Palavra} armazenada pela árvore em si.
 \item $\attrib{V}{clusters}$: Vetor de $\sqrt u$ Árvores vEBs de tamanho $\sqrt
-u$ com tamanho de \emph{palavra} $\frac{w}{2}$. 
+u$ com tamanho de palavra $\frac{w}{2}$. 
 \item $\attrib{V}{summary}$: Árvore vEB de tamanho $\sqrt{u}$ com tamanho de
-\emph{palavra} $\frac{w}{2}$
+palavra $\frac{w}{2}$
 \item $\attrib{V}{max}$: Cópia do elemento máximo da árvore
 \end{itemize}
 
