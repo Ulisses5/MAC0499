@@ -1,0 +1,486 @@
+%
+% Samuel Plaça de Paula, 2012
+% http://www.linux.ime.usp.br/~samuel/mac499/
+% samuplaza@gmail.com
+%
+% Baseado no exemplo disponibilizado por Jesús P. Mena-Chalco:
+%
+% poster-exemplo (versão minimalista)
+% http://www.vision.ime.usp.br/~jmena/stuff/poster-exemplo/
+%
+
+\documentclass[final]{beamer} 
+\usepackage[size=a1,scale=1.1, orientation=portrait]{beamerposter}
+%\usepackage[size=custom,width=70.7,height=100,scale=1.0]{beamerposter} % font scale factor=1.0
+
+\usepackage[brazil]{babel}
+\usepackage[utf8]{inputenc}
+
+% para poder usar imagens eps e psfrag
+
+%\usepackage{epstopdf} 
+%\usepackage{epsfig}
+\usepackage{graphicx}
+\newcommand{\tdots}{\,.\,.\,} % in place of \ldots
+
+\usepackage{tikz}
+\usepackage{tikz-qtree}
+\usetikzlibrary{matrix,backgrounds, decorations.pathreplacing, automata, arrows}
+\usepackage{subfig}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%% ulisses %%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\usepackage[dvipsnames]{xcolor}
+\newcommand{\len}{\operatorname{len}}
+\newcommand{\Predecessor}{\operatorname{Predecessor}}
+\newcommand{\Sucessor}{\operatorname{Sucessor}}
+
+% Adaptado da biblioteca de estilo de pseudocódigo do CLRS, definição do \id
+%\newcommand{\var}[1]{\ensuremath{\mathop{\mathit{#1}}\nolimits}}
+\newcommand{\var}[1]{\ensuremath{\text{\fontfamily{ptm}\selectfont\textit{#1}}}}
+\newcommand{\attrib}[2]{\ensuremath{#1.\mkern1.5mu\var{#2}}}
+
+\graphicspath{{./imgs}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%% ulisses %%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\newcommand{\E}{\Sigma}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\Oh}{\mathcal{O}}
+%\renewcommand{\emph}[1]{\textbf{#1}}
+
+
+\newcommand{\PP}{\mbox{P}}
+\newcommand{\NP}{\mbox{NP}}
+\newcommand{\PL}{\mathit{PL}}
+\newcommand{\PLI}{\mathit{PLI}}
+\newcommand{\OPT}{\mbox{OPT}}
+
+\newtheorem{teo}{Teorema}[section]  % numerado por section
+\newtheorem{lema}[teo]{Lema}        % numerado como teo
+\newtheorem{cor}[teo]{Corolário}    % numerado como teo
+\newtheorem{fato}[teo]{Fato}        % numerado como teo
+\newtheorem{mdef}[teo]{Definição}   % numerado como teo
+
+%\newcommand{\OPT}{\mathrm}
+
+\newcommand{\emptystring}{\varepsilon}
+\renewcommand{\baselinestretch}{1.11}
+
+%cardinalidade
+\newcommand{\card}[1]
+{\left|#1\right|}
+
+\let\:=\colon
+\let\epsilon=\varepsilon
+
+\def\({\left(}
+\def\){\right)}
+\def\<{\langle}
+\def\>{\rangle}
+
+% valor (e.g., de uma solução)
+\newcommand{\Val}[1]
+{\mathrm{val}\(#1\)}
+
+
+% cores utilizadas para os algoritmos
+\usepackage{framed}
+\definecolor{azul}{rgb}{0.76471,0.81176,0.91373}  % c3cfe9 -> 195,207,233 -> 0.76471   0.81176   0.91373
+\definecolor{lilas}{rgb}{0.83529,0.80784,0.89804} % d5cee5 -> 213,206,229 -> 0.83529   0.80784   0.89804
+\definecolor{ops}{rgb}{0.9,0.9,0.9} % d5cee5 -> 213,206,229 -> 0.83529   0.80784   0.89804
+
+\urlstyle{same}
+
+%==The poster style============================================================
+\usetheme{poster-exemplo}            % our poster style
+%--set colors for blocks (without frame)---------------------------------------
+  \setbeamercolor{block title}{fg=dblue,bg=white}
+  \setbeamercolor{block body}{fg=black,bg=white}
+%--set colors for alerted blocks (with frame)----------------------------------
+%--textcolor = fg, backgroundcolor = bg, dblue is the jacobs blue
+  \setbeamercolor{block alerted title}{fg=dblue,bg=gray!50}%frame color
+  \setbeamercolor{block alerted body}{fg=black,bg=gray!20}%body color
+%
+%==Title, date and authors of the poster=======================================
+\title{Estruturas de dados em modelos word RAM}
+\author{Ulisses Paixão Cordeiro \hspace{80pt} Orientador: Maurício de Lemos
+Rodrigues Collares Neto}
+\institute{\vspace{3pt}Instituto de Matemática, Estatística e Ciência da
+Computação - Universidade de São Paulo\vspace{-15pt}}
+%\date{\today}
+
+
+%==============================================================================
+%==the poster content==========================================================
+%==============================================================================
+\begin{document}
+%\vspace*{-15mm}
+%--the poster is one beamer frame, so we have to start with:
+\begin{frame}[t]
+%--to seperate the poster in columns we can use the columns environment
+\begin{columns}[t] % the [t] options aligns the columns content at the top
+%--the left column-------------------------------------------------------------
+\begin{column}{0.42\paperwidth}% the right size for a 3-column layout
+
+	\begin{alertblock}{Introdução}
+
+  Esse trabalho consiste no estudo de estruturas de dados no modelo
+  computacional \emph{word RAM} que permitem superar a barreira teórica da
+  informação. Na ciência da computação, o problema do predecessor é um clássico.
+  Seu objetivo é manter um conjunto $S$ de $n$ elementos de um universo $U$
+  sujeito às seguintes operações:
+  \begin{align*}
+  \Predecessor(x) &= \max \{y \in S \mid y < x \} \\
+  \Sucessor(x) &= \min \{y \in S \mid y > x \}
+  \end{align*}
+  No modelo computacional clássico baseado em comparações, as únicas operações
+  entre os valores dos elementos são de comparação (como $\geq, =, \leq$). Nesse
+  modelo, uma Árvore Binária de Busca Balanceada (ABBB) consegue resolver o
+  problema dinâmico com custo $\Theta (\lg n)$ para as operações e ocupando
+  espaço $\Theta (n \lg n)$ bits. Aqui, uma ABBB é assintóticamente ótima.
+
+  \vskip2ex
+
+	\end{alertblock}
+	\vskip2ex
+
+	\begin{block}{Modelo word RAM\vspace{5pt}}
+
+    Fredman e Willard, em 1993, foram os primeiros a definir de forma mais
+    concreta o modelo word RAM. Nessa definição, todos os elementos são inteiros
+    de $w$ bits, que denominamos \emph{palavras} (\textit{words}), e os algoritmos
+    utilizam apenas de operações entre elas. O modelo supõe que o problema tem um
+    universo finito $U=\{0,1,\dots,u-1\}$, com $u=2^w$, de forma que todos os
+    elementos cabem em uma palavra. 
+
+    \vskip1ex
+
+    Existem diversos modelos word RAM que diferem em quais instruções estão
+    definidas. O modelo desse trabalho usa as operações aritméticas e lógicas
+    clássicas da linguagem $C$: 
+    \[
+      +, -, *, /, \%, \&, \mid, \oplus, \gg, \ll, >, <, =
+    \]
+
+    Todas essas operações entre palavras levam tempo constante para serem
+    computadas.
+  
+	\end{block}
+    \vskip1ex
+    \begin{block}{Árvores de van Emde Boas\vspace{5pt}}
+
+    Em 1975, um time liderado por Peter van Emde Boas escreveu um artigo
+    definindo o que chamamos hoje de \emph{árvore de van Emde Boas} (ou
+    \emph{árvores vEB}). Donald Knuth em 1977 produziu uma outra versão da
+    estrutura, que se popularizou e é usada como base nesse trabalho.
+    
+    \vskip1ex
+    
+    Com uma árvore vEB, conseguimos resolver o problema do predecessor dinâmico
+    em tempo $O(\lg \lg u)$, mais rápido que árvores binárias de busca
+    balanceadas se o número de elementos guardados na estrutura for
+    suficientemente grande. O seu consumo de espaço no entanto é de $O(u)$.
+    
+    \vskip1ex
+
+    O cerne da estrutura está na divisão recursiva do universo em clusters de
+    tamanho $\sqrt{u}$. Na base da recursão, simplesmente usamos vetores de bits
+    com o tamanho atual do universo, indicando com bits 0 ou 1 se cada um dos
+    elementos daquele cluster está presente ou não no conjunto $S$. Acima desses
+    clusters, construímos estruturas de sumário, que serão também àrvores vEB de
+    tamanho $\sqrt{u}$.
+
+    \vskip1ex
+
+    Para encontrar o cluster de um elemento facilmente, seguimos a mesma lógica
+    de divisão, definindo por $x=c\sqrt{u}+i$ que $c$ é o índice do seu cluster
+    e $i$ é o índice do elemento dentro daquele cluster.
+
+    \vskip1ex
+
+    Por simplicidade podemos visualizar todos os vetores de bits da base
+    recursiva como apenas um vetor $A$. Além disso, para melhor visualização, a
+    estrutura de sumário pode ser representada também por um vetor de bits. Com
+    isso, chegamos na Figura~\ref{poster:veb-clusters-x}.
+    
+    \begin{figure}
+    \includegraphics[scale=0.7]{vEB-Summary-Clusters.png}
+    \caption{Exemplo para $u=16$ e $S=\{2,3,5,7,11\}$. A estrutura de sumário
+    está representado por um vetor, cada índice indica se há pelo menos um bit 1
+    no cluster correspondente. O elemento $x=11$ é decomposto nas coordenadas
+    $c=2$, com o cluster pintado de roxo, e $i=3$, pintado de rosa.
+    \label{poster:veb-clusters-x}}
+    \end{figure}
+ 
+    Além dessa estrutura recursiva, também salvamos os elementos \emph{min} e
+    \emph{max} de cada vEB. O min é um caso especial mas não entraremos em
+    detalhes aqui. Definimos que a uma vEB $V$ de tamanho de universo $u$ e
+    tamanho de palavra $w$ contém:
+
+    \vskip1ex
+
+    \begin{itemize}
+    \item $\attrib{V}{min}$: Palavra armazenada pela árvore em si.
+    \item $\attrib{V}{clusters}$: Vetor de $\sqrt u$ Árvores vEBs de tamanho
+    $\sqrt u$ com tamanho de palavra $\frac{w}{2}$. 
+    \item $\attrib{V}{summary}$: Árvore vEB de tamanho $\sqrt{u}$ com tamanho de
+    palavra $\frac{w}{2}$
+    \item $\attrib{V}{max}$: Cópia do elemento máximo da árvore
+    \end{itemize}
+
+    \vskip1ex
+
+    O procedimento para encontrar o $\Predecessor(x)$ é bem simples. Ou ele está
+    no cluster $c$, ou no cluster $\Predecessor(c)$, que encontramos por meio da
+    estrutura de sumário. Conseguimos verificar rapidamente em qual caso estamos
+    por meio do min e fazer apenas uma chamada recursiva da função
+    $\Predecessor$. Observando que essa recorrência é dada por $T(u) = T(\sqrt
+    u) + O(1)$, fica claro que a complexidade é de $O(\lg \lg u)$.
+
+    \vskip1ex
+
+    Apesar de a estrutura apresentada ocupar espaço $O(u)$, ela foi melhorada
+    por Mehlhorn e Näher em 1990. A ideia é simples, não armazenar clusters
+    vazios. Para isso, no lugar do nosso vetor $\var{clusters}$, é usado um
+    \emph{hashing dinâmico perfeito}. O espaço amortizado dessa estrutura é
+    $\Theta(n)$.
+
+    \end{block}
+
+% ---------------------------------------------------------------------------- %
+\vskip2ex
+\vspace{-5pt}
+	\begin{block}{Extra\vspace{1pt}}
+      Para mais informações, acesse o repositório:
+
+		\textcolor{jblue}{{\url{https://github.com/Ulisses5/MAC04999}}}
+    
+    \vskip1ex
+	\end{block}
+
+\end{column}
+
+
+% ---------------------------------------------------------------------------- %
+\begin{column}{0.48\paperwidth} 
+    \vspace{-5pt}
+    \begin{block}{Fusion Trees\vspace{5pt}}
+
+    Fredman e Willard em 1993 inventaram as Fusion Trees, estruturas que
+    utilizam de diversas técnicas de manipulação de bits para obter uma
+    complexidade de $O(\log_w n)$ no problema do predecessor estático. O espaço
+    é de $O(n)$ palavras.
+
+    \vskip1ex
+
+    Sua ideia central é utilizar de uma Árvore B com ordem igual a $w^{1/5}$.
+    Isso nos dá um nó com $k=O(w^{1/5})$ chaves $x_0<x_1<\dots<x_{k-1}$. Os
+    truques de bits possibilitados pelo word RAM nos permitem calcular o rank de
+    uma consulta $q$ em relação às chaves de um nó em tempo constante. Dessa
+    forma, o tempo para fazer uma busca se torna proporcional apenas à altura da
+    àrvore, $O(\log_w n)$.
+
+    \end{block}
+    \vskip1ex
+	\begin{block}{Paralelismo em nível de palavra\vspace{5pt}}
+
+        Vamos apresentar algumas técnicas legais de manipulação de bits que
+        podemos fazer em tempo constante graças ao modelo word RAM. Para melhor
+        visualizar os exemplos, vamos supor por hora que as chaves tem tamanho
+        $s=4$ muito menor que o tamanho de palavra $w=20$.
+
+		\begin{columns}[c,totalwidth=0.48\paperwidth]
+
+		\begin{column}{0.47\columnwidth}
+      
+		    \begin{block}{Comparação Paralela\vspace{5pt}}
+
+            Podemos comparar duas chaves $x$ e $y$ com uma subtração. Para
+            determinar se $x\geq y$, concatenamos um bit 1 ao início de $x$ e um
+            0 no ínicio de $y$. Ao fazer a subtração desses valores, o bit mais
+            significativo do resultado será 1 se $x \geq y$ e 0 caso contrário.
+
+            \begin{figure}[H]
+                \centering
+                \includegraphics[scale=0.7]{Fusion-Comparison.png}
+                \caption{Comparação entre as chaves $x=1100$, e $y=0011$. O bit
+                mais signficativo do resultado da subtração vale 1 pois $x \geq
+                y$.}
+            \end{figure}
+
+            Conseguimos estender essa ideia para comparar múltiplas strings de
+            bits simultaneamente. Concatenando várias chaves em uma mesma
+            palavra podemos compará-las a outras chaves de outra palavra com
+            apenas uma subtração, em tempo constante. 
+
+            \begin{figure}[H]
+                \centering
+                \includegraphics[scale=0.7]{Fusion-AB-Comparison.png}
+                \caption{Operação de subtração entre $A$ e $B$, ambas são
+                formadas por 4 chaves de 4 bits cada, separados por bits 1 e 0,
+                respectivamente. No resultado, os bits que precedem $a_i-b_i$
+                indicam se $a_i\geq b_i$.}
+            \end{figure}
+
+            Para preservar apenas os bits que nos interessam da comparação basta
+            fazer \textit{AND} com uma palavra $F$ que tem bits setados apenas
+            nos índices dos bits de interesse.
+
+            \end{block}
+        \end{column}
+
+		\begin{column}{0.5\columnwidth}
+		    \begin{block}{Replicação Periódica\vspace{5pt}}
+
+            Suponha que temos uma consulta $q=1100$ e queremos obter uma palavra
+            com múltiplas cópias de $q$ espaçadas por bits 1.
+
+            \begin{figure}[H]
+                \centering
+                \includegraphics[scale=0.7]{Fusion-Q-Definition.png}
+                \caption{Palavra $Q$, que contém 4 cópias de $q=1100$ com um bit
+                1 as separando.}
+            \end{figure}
+
+            Para isso, precisamos fazer uma multiplicação com um multiplicador
+            adequado $M$. Ele é construído de tal forma que força shifts para a
+            esquerda em $q$. Os shifts são em $\len(q)+1$, para acomodar o bit
+            de espaçamento. 
+
+            \begin{figure}[H]
+                \centering
+                \includegraphics[scale=0.7]{Fusion-Q-Multiplication.png}
+                \caption{Operação $R=q \times M$. São mostradas as somas
+                intermediárias que resultam no produto final.}
+            \end{figure}
+
+            Fazendo um simples \textit{OR} com a palavra $F$ que tem bits
+            setados apenas nos índices dos bits de espaçamento nos dá o
+            resultado desejado.
+
+            \begin{figure}[H]
+                \centering
+                \includegraphics[scale=0.5]{Fusion-ParalleTile-Q.png}
+                \caption{Operação $R \textbf{ OR } F$ para obter $Q$.}
+            \end{figure}
+            \end{block}
+
+		\end{column}
+	    \end{columns}
+
+	\end{block}
+
+    \vskip1ex
+
+    \begin{block}{Rank Paralelo\vspace{2pt}}
+        
+    Há também uma técnica chamada Soma Paralela que nos dá em tempo
+    constante a soma dos bits de interesse da Comparação Paralela. Isso
+    na prática nos diz o número de chaves de $A$ maiores ou iguais às de
+    $B$.
+        
+    \vskip1ex
+    
+    Vamos supor que conseguimos concatenar as chaves de tamanho $s$ de um nó em
+    uma mesma palavra $X$, espaçadas por bits 0. Com isso, conseguimos definir a
+    operação de Rank Paralelo, também executada em $O(1)$:
+    
+    \vskip1ex
+    
+    \begin{itemize}
+        \item Dada uma consulta $q$ de tamanho $s$, fazemos sua Replicação
+        Paralela obtendo a palavra $Q$.
+        \item Dado $X$ como definido antes, fazemos a Comparação
+        Paralela entre $Q$ e $X$, resultando em $R$
+        \item Obtemos a Soma Paralela de $R$, ou seja, o número de
+        chaves de $X$ que são menores ou iguais à $q$.
+    \end{itemize}
+    
+    \end{block}
+
+	\vskip2ex
+
+    \begin{block}{Comprimindo chaves\vspace{5pt}}
+        \begin{minipage}[t]{0.4\textwidth}
+          \vspace{3pt}
+            É uma técnica também chamada de \textit{sketching} usada para
+            representar as $k$ chaves de $w$ bits em uma mesma palavra de $O(w)$
+            bits. A ideia principal é manter apenas os \emph{bits importantes}
+            das chaves, que são os que diferenciam uma da outra.
+
+            \vskip1ex 
+
+            Dessa forma, conseguimos usar as técnicas de Paralelismo em nível de
+            palavra que pressupõe chaves de tamanho pequenos. Obtendo o
+            \emph{Rank Paralelo} de uma consulta comprimida $q$ e as chaves
+            comprimidas de um nó em tempo constante, conseguimos responder à
+            consultas de predecessor/sucessor em tempo $O(\log_w n)$ na Fusion
+            Tree.
+             
+        \end{minipage}%
+        \hfill
+        \begin{minipage}[t]{0.58\textwidth}
+            \begin{figure}[H]
+                \centering
+                \includegraphics[scale=0.6]{Fusion-SketchTrie.png}
+                \caption{Trie binária com as chaves $x_0,x_1,x_2$ e $x_3$. Os
+                nós de ramificação estão na cor vermelha, e os bits importantes,
+                que diferenciam as chaves, tem seu nível circulado. As chaves
+                tem seus respectivos bits importantes sublinhados e suas
+                compressões aparecem nos \textit{sketches} logo embaixo.}
+            \end{figure}
+        \end{minipage}
+    \end{block}
+    \vskip1ex
+
+
+% ---------------------------------------------------------------------------- %
+    %\begin{block}{\vspace{-27pt}???\vspace{5pt}}
+
+    % xxx
+
+    %\end{block}
+    %\vspace{-2ex}
+    %\vspace{-10pt}
+    \begin{block}{Bibliografia\vspace{5pt}}
+    	\scriptsize{\begin{thebibliography}{99}    
+        \vspace{-4pt}
+        
+        \bibitem{FrWi93}
+        Fredman, Michael L. and Willard, Dan E.,  
+        ``\textbf{Surpassing the information theoretic bound with fusion trees}'',
+        in Journal of Computer and System Sciences, 1993.
+    
+        \bibitem{vEB75}
+        van Emde Boas, P.,  
+        ``\textbf{Preserving order in a forest in less than logarithmic time}'',
+        16th {A}nnual {S}ymposium on {F}oundations of {C}omputer {S}cience
+        ({U}niv. {C}alifornia, {B}erkeley, {C}alif., 1975), 1975.
+    
+        \bibitem{MN90}
+        Mehlhorn, K. and Näher, S.,
+        ``\textbf{Bounded ordered dictionaries in O(log log N) time and O(n) space}'',
+        in Information Processing Letters, 1990.
+    %
+        %\bibitem{lowerbound_wilber}
+        %Wilber, Robert, 
+        %``\textbf{Lower bounds for accessing binary search trees with rotations}'',
+        %in SIAM Journal on Computing, 18(1):56–67, 1989.
+        
+    	\end{thebibliography}}
+    %\hfill{\includegraphics[height=6cm]{logo-ime.svg}}
+    \end{block}
+
+\end{column}
+
+\end{columns}
+% ---------------------------------------------------------------------------- %
+\end{frame}
+\end{document}
