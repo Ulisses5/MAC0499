@@ -16,6 +16,9 @@
 \usepackage[brazil]{babel}
 \usepackage[utf8]{inputenc}
 
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\pdfgentounicode=1
 % para poder usar imagens eps e psfrag
 
 %\usepackage{epstopdf} 
@@ -112,7 +115,7 @@
 \title{Estruturas de dados em modelos word RAM}
 \author{Ulisses Paixão Cordeiro \hspace{80pt} Orientador: Maurício Collares}
 \institute{\vspace{3pt}Instituto de Matemática, Estatística e Ciência da
-Computação - Universidade de São Paulo\vspace{-15pt}}
+Computação --- Universidade de São Paulo\vspace{-15pt}}
 %\date{\today}
 
 
@@ -228,7 +231,7 @@ Computação - Universidade de São Paulo\vspace{-15pt}}
 
     \begin{itemize}
     \item $\attrib{V}{min}$: Palavra armazenada pela árvore em si;
-    \item $\attrib{V}{clusters}$: Vetor de $\sqrt u$ árvores vEBs de tamanho
+    \item $\attrib{V}{clusters}$: Vetor de $\sqrt u$ árvores vEB de tamanho
     $\sqrt u$ com chaves de tamanho $\frac{w}{2}$;
     \item $\attrib{V}{summary}$: Árvore vEB de tamanho $\sqrt{u}$ com chaves de tamanho $\frac{w}{2}$;
     \item $\attrib{V}{max}$: Cópia do elemento máximo da árvore.
