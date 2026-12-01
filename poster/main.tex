@@ -164,7 +164,7 @@ Computação - Universidade de São Paulo\vspace{-15pt}}
     \vskip1ex
 
     Existem diversos modelos word RAM que diferem em quais instruções estão
-    definidas. O modelo desse trabalho usa as operações aritméticas e lógicas
+    definidas. O modelo deste trabalho usa as operações aritméticas e lógicas
     clássicas da linguagem $C$: 
     \[
       +, -, *, /, \%, \&, \mid, \oplus, \gg, \ll, >, <, =
@@ -179,7 +179,7 @@ Computação - Universidade de São Paulo\vspace{-15pt}}
 
     Em 1975, um time liderado por Peter van Emde Boas escreveu um artigo
     definindo o que chamamos hoje de \emph{árvore de van Emde Boas} (ou
-    \emph{árvores vEB}). Donald Knuth em 1977 produziu uma outra versão da
+    \emph{árvore vEB}). Em 1977, Donald Knuth produziu uma outra versão da
     estrutura, que se popularizou e é usada como base aqui.
     
     \vskip1ex
@@ -187,7 +187,7 @@ Computação - Universidade de São Paulo\vspace{-15pt}}
     Uma árvore vEB resolve o problema do predecessor dinâmico
     em tempo $O(\lg \lg u)$, mais rápido que árvores binárias de busca
     balanceadas se o número de elementos guardados na estrutura for
-    suficientemente grande. O seu consumo de espaço no entanto é de $\Theta(u)$.
+    suficientemente grande. O seu consumo de espaço, no entanto, é de $\Theta(u)$.
     
     \vskip1ex
 
@@ -205,10 +205,10 @@ Computação - Universidade de São Paulo\vspace{-15pt}}
 
     \vskip1ex
 
-    Por simplicidade podemos visualizar todos os vetores de bits da base
+    Por simplicidade, podemos visualizar todos os vetores de bits da base
     recursiva como apenas um vetor $A$. Além disso, para melhor visualização, a
     estrutura de sumário pode ser representada também por um vetor de bits. Com
-    isso, chegamos na Figura~\ref{poster:veb-clusters-x}.
+    isso, chegamos à Figura~\ref{poster:veb-clusters-x}.
     
     \begin{figure}
     \includegraphics[scale=0.7]{vEB-Summary-Clusters.png}
@@ -220,18 +220,18 @@ Computação - Universidade de São Paulo\vspace{-15pt}}
     \end{figure}
  
     Além dessa estrutura recursiva, também salvamos os elementos \emph{min} e
-    \emph{max} de cada vEB. O min é um caso especial mas não entraremos em
+    \emph{max} de cada vEB. O min é um caso especial, mas não entraremos em
     detalhes aqui. Definimos que uma vEB $V$ de tamanho de universo $u$ e
     tamanho de palavra $w$ contém:
 
     \vskip1ex
 
     \begin{itemize}
-    \item $\attrib{V}{min}$: Palavra armazenada pela árvore em si.
-    \item $\attrib{V}{clusters}$: Vetor de $\sqrt u$ Árvores vEBs de tamanho
-    $\sqrt u$ com chaves de tamanho $\frac{w}{2}$. 
-    \item $\attrib{V}{summary}$: Árvore vEB de tamanho $\sqrt{u}$ com chaves de tamanho $\frac{w}{2}$
-    \item $\attrib{V}{max}$: Cópia do elemento máximo da árvore
+    \item $\attrib{V}{min}$: Palavra armazenada pela árvore em si;
+    \item $\attrib{V}{clusters}$: Vetor de $\sqrt u$ árvores vEBs de tamanho
+    $\sqrt u$ com chaves de tamanho $\frac{w}{2}$;
+    \item $\attrib{V}{summary}$: Árvore vEB de tamanho $\sqrt{u}$ com chaves de tamanho $\frac{w}{2}$;
+    \item $\attrib{V}{max}$: Cópia do elemento máximo da árvore.
     \end{itemize}
 
     \vskip1ex
@@ -246,9 +246,9 @@ Computação - Universidade de São Paulo\vspace{-15pt}}
     \vskip1ex
 
     Apesar de a estrutura apresentada ocupar espaço $O(u)$, ela foi melhorada
-    por Mehlhorn e Näher em 1990. Para isso, é crucial não armazenar clusters
-    vazios. Para isso, no lugar do nosso vetor $\var{clusters}$, é usado um
-    \emph{hashing perfeito dinâmico}. Usando também \emph{indireção}, é possível obter tempo esperado amortizado $O(\lg \lg u)$ usando-se $\Theta(n)$ palavras de espaço.
+    por Mehlhorn e Näher em 1990. Para tal, é crucial não armazenar clusters
+    vazios; no lugar do nosso vetor $\var{clusters}$, é usado
+    \emph{hashing perfeito}. Usando também \emph{indireção}, é possível obter tempo esperado amortizado $O(\lg \lg u)$ usando-se $\Theta(n)$ palavras de espaço.
 
     \end{block}
 
@@ -270,13 +270,13 @@ Computação - Universidade de São Paulo\vspace{-15pt}}
     \begin{block}{Fusion Trees\vspace{5pt}}
 
     Fredman e Willard inventaram as Fusion Trees em 1990, estruturas que
-    utilizam de diversas técnicas de manipulação de bits para obter uma
+    utilizam diversas técnicas de manipulação de bits para obter uma
     complexidade de $O(\log_w n)$ no problema do predecessor estático. O espaço
     é de $O(n)$ palavras.
 
     \vskip1ex
 
-    Sua ideia central é utilizar de uma árvore B com ordem igual a $w^{1/5}$.
+    Sua ideia central é utilizar uma árvore B com ordem igual a $w^{1/5}$.
     Isso nos dá um nó com $k=O(w^{1/5})$ chaves $x_0<x_1<\dots<x_{k-1}$. Os
     truques de bits possibilitados pelo word RAM nos permitem calcular o rank de
     uma consulta $q$ em relação às chaves de um nó em tempo constante. Dessa
@@ -313,14 +313,14 @@ Computação - Universidade de São Paulo\vspace{-15pt}}
 
             Conseguimos estender essa ideia para comparar múltiplas strings de
             bits simultaneamente. Concatenando várias chaves em uma mesma
-            palavra podemos compará-las a outras chaves de outra palavra com
+            palavra podemos compará-las às de outra palavra com
             apenas uma subtração, em tempo O(1).
 
             \begin{figure}[H]
                 \centering
                 \includegraphics[scale=0.7]{Fusion-AB-Comparison.png}
                 \caption{Operação de subtração entre $A$ e $B$, ambas são
-                formadas por 4 chaves de 4 bits cada, separados por bits 1 e 0,
+                formadas por 4 chaves de 4 bits cada, separadas por bits 1 e 0,
                 respectivamente. No resultado, os bits que precedem $a_i-b_i$
                 indicam se $a_i\geq b_i$.}
             \end{figure}
@@ -346,7 +346,7 @@ Computação - Universidade de São Paulo\vspace{-15pt}}
 
             Para isso, precisamos fazer uma multiplicação com um multiplicador
             adequado $M$. Ele é construído de tal forma que força shifts para a
-            esquerda em $q$. Os shifts são em $\len(q)+1$, para acomodar o bit
+            esquerda em $q$. Os shifts são de $s+1$, para acomodar o bit
             de espaçamento. 
 
             \begin{figure}[H]
@@ -356,8 +356,8 @@ Computação - Universidade de São Paulo\vspace{-15pt}}
                 intermediárias que resultam no produto final.}
             \end{figure}
 
-            Fazendo um simples \textit{OR} com a palavra $F$ que tem bits
-            setados apenas nos índices dos bits de espaçamento nos dá o
+            Fazendo um simples \textit{OR} com a palavra $F$, que tem bits
+            ligados apenas nos índices dos bits de espaçamento, produz o
             resultado desejado.
 
             \begin{figure}[H]
@@ -391,7 +391,7 @@ Computação - Universidade de São Paulo\vspace{-15pt}}
     
     \begin{itemize}
         \item Dada uma consulta $q$ de tamanho $s$, fazemos sua Replicação
-        Paralela obtendo a palavra $Q$.
+        Periódica obtendo a palavra $Q$.
         \item Dado $X$ como definido antes, fazemos a Comparação
         Paralela entre $Q$ e $X$, resultando em $R$
         \item Obtemos a Soma Paralela de $R$, ou seja, o número de
@@ -405,8 +405,8 @@ Computação - Universidade de São Paulo\vspace{-15pt}}
     \begin{block}{Comprimindo chaves\vspace{5pt}}
         \begin{minipage}[t]{0.4\textwidth}
           \vspace{3pt}
-            É uma técnica também chamada de \textit{sketching} usada para
-            representar as $k$ chaves de $w$ bits em uma mesma palavra de $O(w)$
+            Uma técnica, também chamada de \textit{sketching}, é usada para
+            representar as $k$ chaves de $w$ bits em uma mesma palavra de $w$
             bits. A ideia principal é manter apenas os \emph{bits importantes}
             das chaves, que são os que diferenciam uma da outra.
 
@@ -459,7 +459,7 @@ Computação - Universidade de São Paulo\vspace{-15pt}}
     
         \bibitem{MN90}
         Mehlhorn, K. and Näher, S.,
-        ``\textbf{Bounded ordered dictionaries in O(log log N) time and O(n) space}'',
+        ``\textbf{Bounded ordered dictionaries in $O(\log \log N)$ time and $O(n)$ space}'',
         in Information Processing Letters, 1990.
     %
         %\bibitem{lowerbound_wilber}
