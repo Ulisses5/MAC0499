@@ -36,7 +36,11 @@
 %%%%%%%% ulisses %%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%
 
+\usetikzlibrary{calc, positioning, decorations.pathreplacing, arrows.meta, shapes.geometric, fit}
+
 \usepackage[dvipsnames]{xcolor}
+\usepackage{xspace}
+
 \newcommand{\len}{\operatorname{len}}
 \newcommand{\Predecessor}{\operatorname{Predecessor}}
 \newcommand{\Sucessor}{\operatorname{Sucessor}}
@@ -45,8 +49,48 @@
 %\newcommand{\var}[1]{\ensuremath{\mathop{\mathit{#1}}\nolimits}}
 \newcommand{\var}[1]{\ensuremath{\text{\fontfamily{ptm}\selectfont\textit{#1}}}}
 \newcommand{\attrib}[2]{\ensuremath{#1.\mkern1.5mu\var{#2}}}
+\newcommand{\sketch}{\textsc{Sketch}\xspace}
 
 \graphicspath{{./imgs}}
+
+% --- BIBLIOTECA DE ESTILOS DE ESTRUTURAS DE DADOS ---
+\tikzset{
+    % Nós e Arrays
+    veb node/.style={
+        circle, draw, inner sep=0pt,
+        minimum size=5.5mm, font=\footnotesize\sffamily
+    },
+    array cell/.style={
+        draw, minimum width=0.55cm, minimum height=0.55cm,
+        inner sep=0pt, font=\footnotesize\sffamily, outer sep=0pt
+    },
+    array index/.style={
+        font=\scriptsize\sffamily, node distance=0.15cm
+    },
+    % Destaque de caminhos
+    path arrow/.style={
+        ->, >={Stealth[scale=0.7]}, line width=2pt, draw=red!70,
+        shorten >=1pt, shorten <=1pt 
+    },
+    % Divisórias espessas de clusters
+    cluster split/.style={
+        line width=2pt, draw=black
+    },
+    % Chaves (braces)
+    cluster brace/.style={
+        decorate, decoration={brace, amplitude=4pt, raise=2pt}
+    }
+}
+
+% --- MACRO PARA GERAR VETORES ---
+% #1: Nome base dos nós, #2: Lista de valores, #3: Posição (opcional/coordenada)
+\newcommand{\drawBitArray}[3][A]{
+    \foreach \val [count=\i from 0] in {#2} {
+        \node[array cell] (#1\i) at ($(#3) + (\i*0.55, 0)$) {\val};
+        \node[array index, below=of #1\i] {\i};
+    }
+    \node[left=0.2cm of #10] {$#1$};
+}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%% ulisses %%%%%%%%
@@ -157,12 +201,15 @@ Computação --- Universidade de São Paulo\vspace{-15pt}}
 
 	\begin{block}{Modelo word RAM\vspace{5pt}}
 
-          Na década de 1980, trabalhos de Paul e Simon e de Kirkpatrick e Reisch deixaram claro que o modelo RAM ficaria mais realista se fosse adotado um limite no tamanho dos inteiros manipulados em uma única operação. Isso motivou o modelo que posteriormente foi chamado de \emph{word RAM}.
-    Neste modelo, todos os elementos são inteiros
-    de $w$ bits, que denominamos \emph{palavras} (\textit{words}), e os algoritmos
-    utilizam apenas operações entre elas. O modelo supõe que o problema tem um
-    universo finito $U=\{0,1,\dots,u-1\}$, com $u=2^w$, de forma que todos os
-    elementos cabem em uma palavra.
+    Na década de 1980, trabalhos de Paul e Simon e de Kirkpatrick e Reisch
+    deixaram claro que o modelo RAM ficaria mais realista se fosse adotado um
+    limite no tamanho dos inteiros manipulados em uma única operação. Isso
+    motivou o modelo que posteriormente foi chamado de \emph{word RAM}. Neste
+    modelo, todos os elementos são inteiros de $w$ bits, que denominamos
+    \emph{palavras} (\textit{words}), e os algoritmos utilizam apenas operações
+    entre elas. O modelo supõe que o problema tem um universo finito
+    $U=\{0,1,\dots,u-1\}$, com $u=2^w$, de forma que todos os elementos cabem em
+    uma palavra.
 
     \vskip1ex
 
@@ -194,64 +241,124 @@ Computação --- Universidade de São Paulo\vspace{-15pt}}
     
     \vskip1ex
 
-    O cerne da estrutura está na divisão recursiva do universo em clusters de
-    tamanho $\sqrt{u}$. Na base da recursão, simplesmente usamos vetores de bits
-    com o tamanho atual do universo, indicando com bits 0 ou 1 se cada um dos
-    elementos daquele cluster está presente ou não no conjunto $S$. Acima desses
-    clusters, construímos estruturas de sumário, que serão também árvores vEB de
-    tamanho $\sqrt{u}$.
+    O cerne da estrutura está na divisão recursiva do universo em $\sqrt{u}$
+    clusters de tamanho $\sqrt{u}$, que serão também árvores vEB. Na base da
+    recursão, usamos vetores de bits com o tamanho atual do universo, indicando
+    com bits 0 ou 1 se cada um dos elementos daquele cluster está presente ou
+    não no conjunto $S$. Além disso, construímos estruturas de sumário, que
+    serão árvores vEB de tamanho $\sqrt{u}$, contendo a informação se cada um
+    dos clusters naquele nível está vazio ou não.
 
     \vskip1ex
 
-    Para encontrar o cluster do elemento $x$ facilmente, o escrevemos como $x=c\sqrt{u}+i$,
-    onde $c$ é o índice do seu cluster e $i$ é o índice do elemento dentro daquele cluster.
+    Para encontrar o cluster do elemento $x$ facilmente, o escrevemos como
+    $x=c\sqrt{u}+i$, onde $c$ é o índice do seu cluster e $i$ é o índice do
+    elemento dentro daquele cluster.
 
     \vskip1ex
 
-    Por simplicidade, podemos visualizar todos os vetores de bits da base
-    recursiva como apenas um vetor $A$. Além disso, para melhor visualização, a
-    estrutura de sumário pode ser representada também por um vetor de bits. Com
-    isso, chegamos à Figura~\ref{poster:veb-clusters-x}.
+    Para melhor visualização, a Figura~\ref{poster:veb-clusters-x} representa
+    uma versão simplificada da estrutura, seu universo é pequeno, $u=16$ então o
+    nível final da recursão em que os clusters se tornam vetores de bits ocorre
+    logo na primeira divisão. Para melhor visualização, os vetores de bits da
+    base recursiva estão reunidos em apenas um vetor $A$. Além disso, a
+    estrutura de sumário está também representada por um vetor de bits. 
     
-    \begin{figure}
-    \includegraphics[scale=0.7]{vEB-Summary-Clusters.png}
-    \caption{Exemplo para $u=16$ e $S=\{2,3,5,7,11\}$. A estrutura de sumário
-    está representada por um vetor, cada índice indica se há pelo menos um bit 1
-    no cluster correspondente. O elemento $x=11$ é decomposto nas coordenadas
-    $c=2$, com o cluster pintado de roxo, e $i=3$, pintado de rosa.
-    \label{poster:veb-clusters-x}}
+    \begin{figure}[h]
+    \centering
+    \resizebox{0.7\linewidth}{!}{%
+    \begin{tikzpicture}[]
+
+        % 1. Desenha o vetor A na base
+        \def\bitvals{0,0,1,1,0,1,0,1,0,0,0,1,0,0,0,0}
+        \foreach \val [count=\i from 0] in \bitvals {
+            \ifnum\i=11
+                \node[array cell, fill=Lavender] (A\i) at ($(0,0) + (\i*0.55, 0)$) {\val};
+            \else
+                \node[array cell] (A\i) at ($(0,0) + (\i*0.55, 0)$) {\val};
+            \fi
+            \node[array index, below=of A\i] {\i};
+        }
+        \node[left=0.2cm of A0, font=\footnotesize] {$A$};
+
+        % 2. Linhas verticais grossas de divisão de Clusters (a cada 4 elementos)
+        \foreach \x in {3, 7, 11} {
+            \draw[cluster split] ($(A\x.north east)+(0, 0.1)$) -- ($(A\x.south east)-(0, 0.1)$);
+        }
+
+        % 3. Braces (chaves) sobre os clusters
+        \draw[cluster brace] (A0.north west) -- (A3.north east) 
+            node[midway, above=4pt] (b0) {};
+        \draw[cluster brace] (A4.north west) -- (A7.north east) 
+            node[midway, above=4pt] (b1) {};
+        \draw[cluster brace] (A8.north west) -- (A11.north east) 
+            node[midway, above=4pt] (b2) {};
+        \draw[cluster brace] (A12.north west) -- (A15.north east) 
+            node[midway, above=4pt] (b3) {};
+
+        % 4. Array de Summary
+        % Posicionado acima do ponto médio do vetor A
+        \path ($(A0.north)!.5!(A15.north)$) ++(-0.825, 2.0) coordinate (sum_pos);
+
+        \foreach \val [count=\i from 0] in {1, 1, 1, 0} {
+            \ifnum\i=2
+                \node[array cell,  fill=Orchid] (sum\i) at ($(sum_pos) + (\i*0.55, 0)$) {\val};
+            \else
+                \node[array cell] (sum\i) at ($(sum_pos) + (\i*0.55, 0)$) {\val};
+            \fi
+            \node[array index, above=of sum\i] {\i};
+        }
+
+        \node[left=0.2cm of sum0, font=\footnotesize] {Sumário};
+
+        % 5. Conexões entre o Summary e os Braces
+        \draw (sum0.south) -- (b0.north);
+        \draw (sum1.south) -- (b1.north);
+        \draw (sum2.south) -- (b2.north);
+        \draw (sum3.south) -- (b3.north);
+
+    \end{tikzpicture}
+    } 
+    \caption{Exemplo para $u=16$ e $S=\{2,3,5,7,11\}$. O elemento $x=11$ é
+    decomposto nas coordenadas $c=2$, com o cluster pintado de roxo, e $i=3$,
+    pintado de rosa. \label{poster:veb-clusters-x}}
     \end{figure}
- 
+
     Além dessa estrutura recursiva, também salvamos os elementos \emph{min} e
-    \emph{max} de cada vEB. O min é um caso especial, mas não entraremos em
-    detalhes aqui. Definimos que uma vEB $V$ de tamanho de universo $u$ e
-    tamanho de palavra $w$ contém:
+    \emph{max} de cada vEB. O min é um caso especial e é armazenado separado da
+    estrutura recursiva, mas não entraremos em detalhes aqui.
+    %Definimos que uma vEB $V$ de tamanho de universo $u$ e
+    %tamanho de palavra $w$ contém:
 
-    \vskip1ex
+    %\vskip1ex
 
-    \begin{itemize}
-    \item $\attrib{V}{min}$: Palavra armazenada pela árvore em si;
-    \item $\attrib{V}{clusters}$: Vetor de $\sqrt u$ árvores vEB de tamanho
-    $\sqrt u$ com chaves de tamanho $\frac{w}{2}$;
-    \item $\attrib{V}{summary}$: Árvore vEB de tamanho $\sqrt{u}$ com chaves de tamanho $\frac{w}{2}$;
-    \item $\attrib{V}{max}$: Cópia do elemento máximo da árvore.
-    \end{itemize}
+    %\begin{itemize}
+    %\item $\attrib{V}{min}$: Palavra armazenada pela árvore em si (caso
+    %especial);
+    %\item $\attrib{V}{clusters}$: Vetor de $\sqrt u$ árvores vEB de tamanho
+    %$\sqrt u$ com chaves de tamanho $\frac{w}{2}$;
+    %\item $\attrib{V}{summary}$: Árvore vEB de tamanho $\sqrt{u}$ com chaves de
+    %tamanho $\frac{w}{2}$;
+    %\item $\attrib{V}{max}$: Cópia do elemento máximo da árvore.
+    %\end{itemize}
 
     \vskip1ex
 
     O procedimento para encontrar o $\Predecessor(x)$ é bem simples. Ou ele está
     no cluster $c$, ou no cluster $\Predecessor(c)$, que encontramos por meio da
     estrutura de sumário. Conseguimos verificar rapidamente em qual caso estamos
-    inspecionando $\attrib{\attrib{V}{clusters[c]}}{min}$ e fazer apenas uma chamada recursiva da função
-    $\Predecessor$. Observando que essa recorrência é dada por $T(u) = T(\sqrt
-    u) + O(1)$, fica claro que a complexidade é de $O(\lg \lg u)$.
+    inspecionando $\attrib{\attrib{V}{clusters[c]}}{min}$ e fazer apenas uma
+    chamada recursiva da função $\Predecessor$. Observando que essa recorrência
+    é dada por $T(u) = T(\sqrt u) + O(1)$, fica claro que a complexidade é de
+    $O(\lg \lg u)$.
 
     \vskip1ex
 
     Apesar de a estrutura apresentada ocupar espaço $O(u)$, ela foi melhorada
     por Mehlhorn e Näher em 1990. Para tal, é crucial não armazenar clusters
-    vazios; no lugar do nosso vetor $\var{clusters}$, é usado
-    \emph{hashing perfeito dinâmico}. Usando também \emph{indireção}, é possível obter tempo esperado amortizado $O(\lg \lg u)$ com $\Theta(n)$ palavras de espaço.
+    vazios; no lugar do nosso vetor $\var{clusters}$, é usado \emph{hashing
+    perfeito dinâmico}. Usando também \emph{indireção}, é possível obter tempo
+    esperado amortizado $O(\lg \lg u)$ com $\Theta(n)$ palavras de espaço.
 
     \end{block}
 
@@ -292,10 +399,10 @@ Computação --- Universidade de São Paulo\vspace{-15pt}}
 
         Vamos apresentar algumas técnicas legais de manipulação de bits que
         podemos fazer em tempo constante graças ao modelo word RAM. Para melhor
-        visualizar os exemplos, vamos supor por ora que as chaves têm tamanho
-        $s=4$, muito menor que o tamanho de palavra $w=20$.
+        visualizar os exemplos, vamos supor por enquanto que as chaves têm
+        tamanho $s=4$, muito menor que o tamanho de palavra $w=20$.
 
-		\begin{columns}[c,totalwidth=0.48\paperwidth]
+		\begin{columns}[T,totalwidth=0.48\paperwidth]
 
 		\begin{column}{0.47\columnwidth}
       
@@ -307,8 +414,13 @@ Computação --- Universidade de São Paulo\vspace{-15pt}}
             significativo do resultado será 1 se $x \geq y$ e 0 caso contrário.
 
             \begin{figure}[H]
-                \centering
-                \includegraphics[scale=0.7]{Fusion-Comparison.png}
+                \bf \centering
+                \begin{tabular}{cc}
+                & \textcolor{RawSienna}{1}\textcolor{Orange}{1100} \\
+                $-$ & \textcolor{blue}{0}\textcolor{cyan}{0011} \\
+                \hline
+                & \textcolor{Purple}{1}\textcolor{CarnationPink}{1001} 
+                \end{tabular}
                 \caption{Comparação entre as chaves $x=1100$, e $y=0011$. O bit
                 mais significativo do resultado da subtração vale 1 pois $x \geq
                 y$.}
@@ -320,16 +432,34 @@ Computação --- Universidade de São Paulo\vspace{-15pt}}
             apenas uma subtração, em tempo O(1).
 
             \begin{figure}[H]
-                \centering
-                \includegraphics[scale=0.7]{Fusion-AB-Comparison.png}
+                \bf \centering
+                \begin{tabular}{cccccc}
+                & \textcolor{Orange}{$A$} &
+                \textcolor{RawSienna}{1}\textcolor{orange}{0100} &
+                \textcolor{RawSienna}{1}\textcolor{orange}{1010} &
+                \textcolor{RawSienna}{1}\textcolor{orange}{0101} & 
+                \textcolor{RawSienna}{1}\textcolor{orange}{0010} \\
+                $-$ & \textcolor{cyan}{$B$} &
+                \textcolor{blue}{0}\textcolor{cyan}{0010} &
+                \textcolor{blue}{0}\textcolor{cyan}{0100} &
+                \textcolor{blue}{0}\textcolor{cyan}{1000} &
+                \textcolor{blue}{0}\textcolor{cyan}{0001} \\
+                \hline
+                & \textcolor{CarnationPink}{} &
+                \textcolor{Purple}{1}\textcolor{CarnationPink}{0010} &
+                \textcolor{Purple}{1}\textcolor{CarnationPink}{0110} &
+                \textcolor{Purple}{0}\textcolor{CarnationPink}{1101} &
+                \textcolor{Purple}{1}\textcolor{CarnationPink}{0001} 
+                \end{tabular}
                 \caption{Operação de subtração entre $A$ e $B$, ambas são
                 formadas por 4 chaves de 4 bits cada, separadas por bits 1 e 0,
                 respectivamente. No resultado, os bits que precedem $a_i-b_i$
                 indicam se $a_i\geq b_i$.}
             \end{figure}
 
-            Para preservar apenas os bits que nos interessam, basta
-            fazer \textit{AND} com uma palavra $F$ que tem bits ligados nas posições de interesse.
+            Para preservar apenas os bits que nos interessam, basta fazer
+            \textit{AND} com uma palavra $F$ que tem bits ligados apenas nas
+            posições de interesse.
 
             \end{block}
         \end{column}
@@ -341,8 +471,16 @@ Computação --- Universidade de São Paulo\vspace{-15pt}}
             com múltiplas cópias de $q$ espaçadas por bits 1.
 
             \begin{figure}[H]
-                \centering
-                \includegraphics[scale=0.7]{Fusion-Q-Definition.png}
+                \bf \centering
+                \begin{tabular}{c|cccc|}
+                \cline{2-5}
+                \textcolor{Orange}{$Q$} = &
+                \textcolor{RawSienna}{1}\textcolor{Orange}{1100} &
+                \textcolor{RawSienna}{1}\textcolor{Orange}{1100} &
+                \textcolor{RawSienna}{1}\textcolor{Orange}{1100} &
+                \textcolor{RawSienna}{1}\textcolor{Orange}{1100} \\
+                \cline{2-5}
+                \end{tabular}
                 \caption{Palavra $Q$, que contém 4 cópias de $q=1100$ com um bit
                 1 as separando.}
             \end{figure}
@@ -353,8 +491,37 @@ Computação --- Universidade de São Paulo\vspace{-15pt}}
             de espaçamento. 
 
             \begin{figure}[H]
-                \centering
-                \includegraphics[scale=0.7]{Fusion-Q-Multiplication.png}
+                \bf \centering
+                \begin{tabular}{cccccc}
+                & \textcolor{Orange}{$q$} & & & &
+                \textcolor{Orange}{\phantom{0}1100} \\
+                $\times$ & \textcolor{Red}{M} &
+                \textcolor{RawSienna}{0}\textcolor{Red}{0001} &
+                \textcolor{RawSienna}{0}\textcolor{Red}{0001} &
+                \textcolor{RawSienna}{0}\textcolor{Red}{0001} &
+                \textcolor{RawSienna}{0}\textcolor{Red}{0001} \\
+                \hline
+                & & & & & 
+                \textcolor{RawSienna}{0}\textcolor{Orange}{1100} \\
+                & & & & 
+                \textcolor{RawSienna}{0}\textcolor{Orange}{1100} &
+                \textcolor{gray}{00000} \\
+                & & & 
+                \textcolor{RawSienna}{0}\textcolor{Orange}{1100} &
+                \textcolor{gray}{00000} &
+                \textcolor{gray}{00000} \\
+                $+$ & & 
+                \textcolor{RawSienna}{0}\textcolor{Orange}{1100} & 
+                \textcolor{gray}{00000} & 
+                \textcolor{gray}{00000} & 
+                \textcolor{gray}{00000} \\
+                \hline
+                & \textcolor{RawSienna}{R} &
+                \textcolor{RawSienna}{0}\textcolor{Orange}{1100} &
+                \textcolor{RawSienna}{0}\textcolor{Orange}{1100} &
+                \textcolor{RawSienna}{0}\textcolor{Orange}{1100} &
+                \textcolor{RawSienna}{0}\textcolor{Orange}{1100} \\
+                \end{tabular}
                 \caption{Operação $R=q \times M$. São mostradas as somas
                 intermediárias que resultam no produto final.}
             \end{figure}
@@ -364,8 +531,26 @@ Computação --- Universidade de São Paulo\vspace{-15pt}}
             resultado desejado.
 
             \begin{figure}[H]
-                \centering
-                \includegraphics[scale=0.5]{Fusion-ParalleTile-Q.png}
+            \bf \centering
+            \begin{tabular}{cccccc}
+            & \textcolor{RawSienna}{R} &
+            \textcolor{RawSienna}{0}\textcolor{Orange}{1100} &
+            \textcolor{RawSienna}{0}\textcolor{Orange}{1100} &
+            \textcolor{RawSienna}{0}\textcolor{Orange}{1100} &
+            \textcolor{RawSienna}{0}\textcolor{Orange}{1100} \\
+            \textbf{OR} &
+            \textcolor{black}{$F$} &
+            \textcolor{black}{1}\textcolor{gray}{0000} &
+            \textcolor{black}{1}\textcolor{gray}{0000} &
+            \textcolor{black}{1}\textcolor{gray}{0000} &
+            \textcolor{black}{1}\textcolor{gray}{0000} \\
+            \hline
+            & \textcolor{Orange}{$Q$} &
+            \textcolor{RawSienna}{1}\textcolor{Orange}{1100} &
+            \textcolor{RawSienna}{1}\textcolor{Orange}{1100} &
+            \textcolor{RawSienna}{1}\textcolor{Orange}{1100} &
+            \textcolor{RawSienna}{1}\textcolor{Orange}{1100} \\
+            \end{tabular}
                 \caption{Operação $R \textbf{ OR } F$ para obter $Q$.}
             \end{figure}
             \end{block}
@@ -374,8 +559,6 @@ Computação --- Universidade de São Paulo\vspace{-15pt}}
 	    \end{columns}
 
 	\end{block}
-
-    \vskip1ex
 
     \begin{block}{Rank Paralelo\vspace{2pt}}
         
@@ -416,20 +599,111 @@ Computação --- Universidade de São Paulo\vspace{-15pt}}
             \vskip1ex 
 
             Dessa forma, conseguimos usar as técnicas de Paralelismo em nível de
-            palavra que pressupõem chaves pequenas. Com alguns truques (chamados de \emph{desketchifying}), é possível usar os \emph{sketches} e o \emph{Rank Paralelo} para achar o rank de uma consulta $q$ em tempo constante. Assim, conseguimos responder a
-            consultas de predecessor/sucessor em tempo $O(\log_w n)$.
+            palavra que pressupõem chaves pequenas. Com alguns truques (chamados
+            de \emph{desketchifying}), é possível usar os \emph{sketches} e o
+            \emph{Rank Paralelo} para achar o rank de uma consulta $q$ em tempo
+            constante. Assim, conseguimos responder a consultas de
+            predecessor/sucessor em tempo $O(\log_w n)$.
              
         \end{minipage}%
         \hfill
         \begin{minipage}[t]{0.58\textwidth}
             \begin{figure}[H]
-                \centering
-                \includegraphics[scale=0.6]{Fusion-SketchTrie.png}
-                \caption{Trie binária com as chaves $x_0,x_1,x_2$, $x_3$ e $x_4$. Os
-                nós de ramificação estão na cor vermelha, e os bits importantes,
-                que diferenciam as chaves, têm seus níveis circulados. As chaves
-                têm seus bits importantes sublinhados e suas
-                compressões aparecem nos \textit{sketches} logo embaixo.}
+            \centering
+            \resizebox{\linewidth}{!}{%
+            \begin{tikzpicture}[x=1pt,y=1pt]
+                \path[use as bounding box] (0,0) rectangle (726,514);
+                \tikzset{
+                    trie dot/.style={circle,fill=black,inner sep=0pt,minimum size=7pt},
+                    trie important/.style={trie dot,fill=red},
+                    trie edge/.style={draw=black,line width=1.1pt},
+                    trie bit/.style={font=\fontsize{22}{26}\selectfont,inner sep=1pt}
+                }
+
+                % Highlight the three bit positions used by the sketches.
+                \draw[black,line width=1.5pt] (463,331) ellipse [x radius=138,y radius=23];
+                \draw[black,line width=1.5pt] (400,204) ellipse [x radius=250,y radius=23];
+                \draw[black,line width=1.5pt] (400,140) ellipse [x radius=307,y radius=23];
+
+                % Trie edges.
+                \draw[trie edge] (463,490) -- (376,427);
+                \draw[trie edge] (376,427) -- (463,363);
+                \draw[trie edge] (463,363) -- (333,300);
+                \draw[trie edge] (463,363) -- (593,300);
+                \draw[trie edge] (333,300) -- (275,236);
+                \draw[trie edge] (593,300) -- (524,236);
+                \draw[trie edge] (275,236) -- (235,172);
+                \draw[trie edge] (275,236) -- (316,172);
+                \draw[trie edge] (524,236) -- (483,172);
+                \draw[trie edge] (524,236) -- (564,172);
+                \draw[trie edge] (235,172) -- (195,109);
+                \draw[trie edge] (235,172) -- (276,109);
+                \draw[trie edge] (316,172) -- (356,109);
+                \draw[trie edge] (483,172) -- (443,109);
+                \draw[trie edge] (564,172) -- (604,109);
+
+                % Branch labels.
+                \node[trie bit] at (397,459) {0};
+                \node[trie bit] at (438,395) {1};
+                \node[trie bit] at (365,330) {0};
+                \node[trie bit] at (560,330) {1};
+                \node[trie bit] at (286,266) {0};
+                \node[trie bit] at (540,266) {0};
+                \node[trie bit] at (236,202) {0};
+                \node[trie bit] at (313,202) {1};
+                \node[trie bit] at (480,202) {0};
+                \node[trie bit] at (561,202) {1};
+                \node[trie bit] at (195,139) {0};
+                \node[trie bit] at (276,139) {1};
+                \node[trie bit] at (350,139) {1};
+                \node[trie bit] at (443,139) {0};
+                \node[trie bit] at (604,139) {1};
+
+                % Trie nodes; red nodes mark the important branching bits.
+                \node[trie dot] at (463,490) {};
+                \node[trie dot] at (376,427) {};
+                \node[trie important] at (463,363) {};
+                \node[trie dot] at (333,300) {};
+                \node[trie dot] at (593,300) {};
+                \node[trie important] at (275,236) {};
+                \node[trie important] at (524,236) {};
+                \node[trie important] at (235,172) {};
+                \node[trie dot] at (316,172) {};
+                \node[trie dot] at (483,172) {};
+                \node[trie dot] at (564,172) {};
+                \node[trie dot] at (195,109) {};
+                \node[trie dot] at (276,109) {};
+                \node[trie dot] at (356,109) {};
+                \node[trie dot] at (443,109) {};
+                \node[trie dot] at (604,109) {};
+
+                % Keys and their sketches, positioned directly below each leaf.
+                \node[font=\fontsize{20}{24}\selectfont] at (195,76)
+                    {$01\underline{0}0\underline{0}\underline{0}$};
+                \node[font=\fontsize{20}{24}\selectfont] at (276,76)
+                    {$01\underline{0}0\underline{0}\underline{1}$};
+                \node[font=\fontsize{20}{24}\selectfont] at (356,76)
+                    {$01\underline{0}0\underline{1}\underline{1}$};
+                \node[font=\fontsize{20}{24}\selectfont] at (443,76)
+                    {$01\underline{1}0\underline{0}\underline{0}$};
+                \node[font=\fontsize{20}{24}\selectfont] at (604,76)
+                    {$01\underline{1}0\underline{1}\underline{1}$};
+
+                \node[font=\fontsize{22}{26}\selectfont] at (195,24) {$000$};
+                \node[font=\fontsize{22}{26}\selectfont] at (276,24) {$001$};
+                \node[font=\fontsize{22}{26}\selectfont] at (356,24) {$011$};
+                \node[font=\fontsize{22}{26}\selectfont] at (443,24) {$100$};
+                \node[font=\fontsize{22}{26}\selectfont] at (604,24) {$111$};
+                \node[anchor=east,font=\fontsize{22}{26}\selectfont] at (88,76) {$x_i$:};
+                \node[anchor=east,font=\fontsize{22}{26}\selectfont] at (130,24) {$\sketch(x_i)$:};
+            \end{tikzpicture}%
+            }
+                \caption{Trie binária com as chaves $x_0,x_1,x_2$, $x_3$ e
+                $x_4$. Os nós de ramificação estão na cor vermelha, e os bits
+                importantes, que diferenciam as chaves, têm seus níveis
+                circulados. As chaves têm seus bits importantes sublinhados e
+                suas compressões aparecem nos \textit{sketches} logo embaixo.
+                \label{poster:sketch-trie}}
             \end{figure}
         \end{minipage}
     \end{block}
@@ -443,16 +717,27 @@ Computação --- Universidade de São Paulo\vspace{-15pt}}
 
     %\end{block}
     %\vspace{-2ex}
-    %\vspace{-10pt}
+    \vspace{-20pt}
     \begin{block}{Bibliografia\vspace{5pt}}
     	\scriptsize{\begin{thebibliography}{99}    
         \vspace{-4pt}
+
+        \bibitem{PS80}
+        Paul, W. and Simon, J.,
+        ``\textbf{Decision trees and random access machines}'',
+        in Logic and Algorithmic, 1980
+
+        \bibitem{KR84}
+        Kirkpatrick, D. and Reisch, S.,
+        ``\textbf{Upper bounds for sorting integers on random access machines}'',
+        in Theoretical Computer Science, 1984
         
-        \bibitem{FrWi93}
+        \bibitem{FrWi90}
         Fredman, M. L. and Willard, D. E.,  
         ``\textbf{{BLASTING} through the Information Theoretic Barrier with {FUSION}
                   {TREES}}'',
-        in Proceedings of the 22nd Annual {ACM} Symposium on Theory of Computing, May 13-17, 1990, Baltimore, Maryland, {USA}
+        in Proceedings of the 22nd Annual {ACM} Symposium on Theory of
+        Computing, May 13-17, 1990, Baltimore, Maryland, {USA}
     
         \bibitem{vEB75}
         van Emde Boas, P.,  
@@ -464,7 +749,7 @@ Computação --- Universidade de São Paulo\vspace{-15pt}}
         Mehlhorn, K. and Näher, S.,
         ``\textbf{Bounded ordered dictionaries in $O(\log \log N)$ time and $O(n)$ space}'',
         in Information Processing Letters, 1990.
-    %
+
         %\bibitem{lowerbound_wilber}
         %Wilber, Robert, 
         %``\textbf{Lower bounds for accessing binary search trees with rotations}'',
