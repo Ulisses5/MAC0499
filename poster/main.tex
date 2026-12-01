@@ -325,9 +325,8 @@ Computação - Universidade de São Paulo\vspace{-15pt}}
                 indicam se $a_i\geq b_i$.}
             \end{figure}
 
-            Para preservar apenas os bits que nos interessam da comparação basta
-            fazer \textit{AND} com uma palavra $F$ que tem bits setados apenas
-            nos índices dos bits de interesse.
+            Para preservar apenas os bits que nos interessam, basta
+            fazer \textit{AND} com uma palavra $F$ que tem bits ligados nas posições de interesse.
 
             \end{block}
         \end{column}
@@ -378,15 +377,15 @@ Computação - Universidade de São Paulo\vspace{-15pt}}
     \begin{block}{Rank Paralelo\vspace{2pt}}
         
     Há também uma técnica chamada Soma Paralela que nos dá em tempo
-    constante a soma dos bits de interesse da Comparação Paralela. Isso
-    na prática nos diz o número de chaves de $A$ maiores ou iguais às de
+    $O(1)$ a soma dos bits de interesse da Comparação Paralela. Com isso,
+    obtemos o número de chaves de $A$ maiores ou iguais às de
     $B$.
         
     \vskip1ex
     
     Vamos supor que conseguimos concatenar as chaves de tamanho $s$ de um nó em
-    uma mesma palavra $X$, espaçadas por bits 0. Com isso, conseguimos definir a
-    operação de Rank Paralelo, também executada em $O(1)$:
+    uma mesma palavra $X$, espaçadas por bits 0. Com isso, podemos executar a
+    operação de Rank Paralelo, também em $O(1)$:
     
     \vskip1ex
     
