@@ -110,8 +110,7 @@
 %
 %==Title, date and authors of the poster=======================================
 \title{Estruturas de dados em modelos word RAM}
-\author{Ulisses Paixão Cordeiro \hspace{80pt} Orientador: Maurício de Lemos
-Rodrigues Collares Neto}
+\author{Ulisses Paixão Cordeiro \hspace{80pt} Orientador: Maurício Collares}
 \institute{\vspace{3pt}Instituto de Matemática, Estatística e Ciência da
 Computação - Universidade de São Paulo\vspace{-15pt}}
 %\date{\today}
@@ -132,8 +131,10 @@ Computação - Universidade de São Paulo\vspace{-15pt}}
 	\begin{alertblock}{Introdução}
 
   Esse trabalho consiste no estudo de estruturas de dados no modelo
-  computacional \emph{word RAM} que permitem superar a barreira teórica da
-  informação. Na ciência da computação, o problema do predecessor é um clássico.
+  computacional \emph{word RAM} que permitem superar o limitante inferior
+  obtido em modelos baseados em comparação.
+
+  Na ciência da computação, o problema do predecessor é um clássico.
   Seu objetivo é manter um conjunto $S$ de $n$ elementos de um universo $U$
   sujeito às seguintes operações:
   \begin{align*}
@@ -141,10 +142,10 @@ Computação - Universidade de São Paulo\vspace{-15pt}}
   \Sucessor(x) &= \min \{y \in S \mid y > x \}
   \end{align*}
   No modelo computacional clássico baseado em comparações, as únicas operações
-  entre os valores dos elementos são de comparação (como $\geq, =, \leq$). Nesse
+  entre os valores dos elementos são de comparação (como $\geq$, $=$ e $\leq$). Nesse
   modelo, uma Árvore Binária de Busca Balanceada (ABBB) consegue resolver o
-  problema dinâmico com custo $\Theta (\lg n)$ para as operações e ocupando
-  espaço $\Theta (n \lg n)$ bits. Aqui, uma ABBB é assintóticamente ótima.
+  problema dinâmico com custo $\Theta (\lg n)$ para as operações.
+  Aqui, uma ABBB é assintoticamente ótima.
 
   \vskip2ex
 
@@ -153,12 +154,12 @@ Computação - Universidade de São Paulo\vspace{-15pt}}
 
 	\begin{block}{Modelo word RAM\vspace{5pt}}
 
-    Fredman e Willard, em 1993, foram os primeiros a definir de forma mais
-    concreta o modelo word RAM. Nessa definição, todos os elementos são inteiros
+          Na década de 1980, trabalhos de Kirkpatrick e Reisch e de Paul e Simon deixaram claro que o modelo RAM ficaria mais realista se fosse adotado um limite no tamanho dos inteiros manipulados em uma única operação. Isso motivou o modelo que posteriormente foi chamado de \emph{word RAM}.
+    Neste modelo, todos os elementos são inteiros
     de $w$ bits, que denominamos \emph{palavras} (\textit{words}), e os algoritmos
-    utilizam apenas de operações entre elas. O modelo supõe que o problema tem um
+    utilizam apenas operações entre elas. O modelo supõe que o problema tem um
     universo finito $U=\{0,1,\dots,u-1\}$, com $u=2^w$, de forma que todos os
-    elementos cabem em uma palavra. 
+    elementos cabem em uma palavra.
 
     \vskip1ex
 
@@ -179,14 +180,14 @@ Computação - Universidade de São Paulo\vspace{-15pt}}
     Em 1975, um time liderado por Peter van Emde Boas escreveu um artigo
     definindo o que chamamos hoje de \emph{árvore de van Emde Boas} (ou
     \emph{árvores vEB}). Donald Knuth em 1977 produziu uma outra versão da
-    estrutura, que se popularizou e é usada como base nesse trabalho.
+    estrutura, que se popularizou e é usada como base aqui.
     
     \vskip1ex
     
-    Com uma árvore vEB, conseguimos resolver o problema do predecessor dinâmico
+    Uma árvore vEB resolve o problema do predecessor dinâmico
     em tempo $O(\lg \lg u)$, mais rápido que árvores binárias de busca
     balanceadas se o número de elementos guardados na estrutura for
-    suficientemente grande. O seu consumo de espaço no entanto é de $O(u)$.
+    suficientemente grande. O seu consumo de espaço no entanto é de $\Theta(u)$.
     
     \vskip1ex
 
@@ -194,14 +195,13 @@ Computação - Universidade de São Paulo\vspace{-15pt}}
     tamanho $\sqrt{u}$. Na base da recursão, simplesmente usamos vetores de bits
     com o tamanho atual do universo, indicando com bits 0 ou 1 se cada um dos
     elementos daquele cluster está presente ou não no conjunto $S$. Acima desses
-    clusters, construímos estruturas de sumário, que serão também àrvores vEB de
+    clusters, construímos estruturas de sumário, que serão também árvores vEB de
     tamanho $\sqrt{u}$.
 
     \vskip1ex
 
-    Para encontrar o cluster de um elemento facilmente, seguimos a mesma lógica
-    de divisão, definindo por $x=c\sqrt{u}+i$ que $c$ é o índice do seu cluster
-    e $i$ é o índice do elemento dentro daquele cluster.
+    Para encontrar o cluster do elemento $x$ facilmente, o escrevemos como $x=c\sqrt{u}+i$,
+    onde $c$ é o índice do seu cluster e $i$ é o índice do elemento dentro daquele cluster.
 
     \vskip1ex
 
@@ -213,7 +213,7 @@ Computação - Universidade de São Paulo\vspace{-15pt}}
     \begin{figure}
     \includegraphics[scale=0.7]{vEB-Summary-Clusters.png}
     \caption{Exemplo para $u=16$ e $S=\{2,3,5,7,11\}$. A estrutura de sumário
-    está representado por um vetor, cada índice indica se há pelo menos um bit 1
+    está representada por um vetor, cada índice indica se há pelo menos um bit 1
     no cluster correspondente. O elemento $x=11$ é decomposto nas coordenadas
     $c=2$, com o cluster pintado de roxo, e $i=3$, pintado de rosa.
     \label{poster:veb-clusters-x}}
@@ -221,7 +221,7 @@ Computação - Universidade de São Paulo\vspace{-15pt}}
  
     Além dessa estrutura recursiva, também salvamos os elementos \emph{min} e
     \emph{max} de cada vEB. O min é um caso especial mas não entraremos em
-    detalhes aqui. Definimos que a uma vEB $V$ de tamanho de universo $u$ e
+    detalhes aqui. Definimos que uma vEB $V$ de tamanho de universo $u$ e
     tamanho de palavra $w$ contém:
 
     \vskip1ex
@@ -229,9 +229,8 @@ Computação - Universidade de São Paulo\vspace{-15pt}}
     \begin{itemize}
     \item $\attrib{V}{min}$: Palavra armazenada pela árvore em si.
     \item $\attrib{V}{clusters}$: Vetor de $\sqrt u$ Árvores vEBs de tamanho
-    $\sqrt u$ com tamanho de palavra $\frac{w}{2}$. 
-    \item $\attrib{V}{summary}$: Árvore vEB de tamanho $\sqrt{u}$ com tamanho de
-    palavra $\frac{w}{2}$
+    $\sqrt u$ com chaves de tamanho $\frac{w}{2}$. 
+    \item $\attrib{V}{summary}$: Árvore vEB de tamanho $\sqrt{u}$ com chaves de tamanho $\frac{w}{2}$
     \item $\attrib{V}{max}$: Cópia do elemento máximo da árvore
     \end{itemize}
 
@@ -240,17 +239,16 @@ Computação - Universidade de São Paulo\vspace{-15pt}}
     O procedimento para encontrar o $\Predecessor(x)$ é bem simples. Ou ele está
     no cluster $c$, ou no cluster $\Predecessor(c)$, que encontramos por meio da
     estrutura de sumário. Conseguimos verificar rapidamente em qual caso estamos
-    por meio do min e fazer apenas uma chamada recursiva da função
+    inspecionando $\attrib{\attrib{V}{clusters[c]}}{min}$ e fazer apenas uma chamada recursiva da função
     $\Predecessor$. Observando que essa recorrência é dada por $T(u) = T(\sqrt
     u) + O(1)$, fica claro que a complexidade é de $O(\lg \lg u)$.
 
     \vskip1ex
 
     Apesar de a estrutura apresentada ocupar espaço $O(u)$, ela foi melhorada
-    por Mehlhorn e Näher em 1990. A ideia é simples, não armazenar clusters
+    por Mehlhorn e Näher em 1990. Para isso, é crucial não armazenar clusters
     vazios. Para isso, no lugar do nosso vetor $\var{clusters}$, é usado um
-    \emph{hashing dinâmico perfeito}. O espaço amortizado dessa estrutura é
-    $\Theta(n)$.
+    \emph{hashing perfeito dinâmico}. Usando também \emph{indireção}, é possível obter tempo esperado amortizado $O(\lg \lg u)$ usando-se $\Theta(n)$ palavras de espaço.
 
     \end{block}
 
@@ -258,9 +256,7 @@ Computação - Universidade de São Paulo\vspace{-15pt}}
 \vskip2ex
 \vspace{-5pt}
 	\begin{block}{Extra\vspace{1pt}}
-      Para mais informações, acesse o repositório:
-
-		\textcolor{jblue}{{\url{https://github.com/Ulisses5/MAC04999}}}
+      Para mais informações, acesse \textcolor{jblue}{{\url{https://github.com/Ulisses5/MAC04999}}}
     
     \vskip1ex
 	\end{block}
@@ -273,19 +269,19 @@ Computação - Universidade de São Paulo\vspace{-15pt}}
     \vspace{-5pt}
     \begin{block}{Fusion Trees\vspace{5pt}}
 
-    Fredman e Willard em 1993 inventaram as Fusion Trees, estruturas que
+    Fredman e Willard inventaram as Fusion Trees em 1990, estruturas que
     utilizam de diversas técnicas de manipulação de bits para obter uma
     complexidade de $O(\log_w n)$ no problema do predecessor estático. O espaço
     é de $O(n)$ palavras.
 
     \vskip1ex
 
-    Sua ideia central é utilizar de uma Árvore B com ordem igual a $w^{1/5}$.
+    Sua ideia central é utilizar de uma árvore B com ordem igual a $w^{1/5}$.
     Isso nos dá um nó com $k=O(w^{1/5})$ chaves $x_0<x_1<\dots<x_{k-1}$. Os
     truques de bits possibilitados pelo word RAM nos permitem calcular o rank de
     uma consulta $q$ em relação às chaves de um nó em tempo constante. Dessa
     forma, o tempo para fazer uma busca se torna proporcional apenas à altura da
-    àrvore, $O(\log_w n)$.
+    árvore, $O(\log_w n)$.
 
     \end{block}
     \vskip1ex
@@ -293,8 +289,8 @@ Computação - Universidade de São Paulo\vspace{-15pt}}
 
         Vamos apresentar algumas técnicas legais de manipulação de bits que
         podemos fazer em tempo constante graças ao modelo word RAM. Para melhor
-        visualizar os exemplos, vamos supor por hora que as chaves tem tamanho
-        $s=4$ muito menor que o tamanho de palavra $w=20$.
+        visualizar os exemplos, vamos supor por ora que as chaves têm tamanho
+        $s=4$, muito menor que o tamanho de palavra $w=20$.
 
 		\begin{columns}[c,totalwidth=0.48\paperwidth]
 
@@ -304,14 +300,14 @@ Computação - Universidade de São Paulo\vspace{-15pt}}
 
             Podemos comparar duas chaves $x$ e $y$ com uma subtração. Para
             determinar se $x\geq y$, concatenamos um bit 1 ao início de $x$ e um
-            0 no ínicio de $y$. Ao fazer a subtração desses valores, o bit mais
+            0 no início de $y$. Ao fazer a subtração desses valores, o bit mais
             significativo do resultado será 1 se $x \geq y$ e 0 caso contrário.
 
             \begin{figure}[H]
                 \centering
                 \includegraphics[scale=0.7]{Fusion-Comparison.png}
                 \caption{Comparação entre as chaves $x=1100$, e $y=0011$. O bit
-                mais signficativo do resultado da subtração vale 1 pois $x \geq
+                mais significativo do resultado da subtração vale 1 pois $x \geq
                 y$.}
             \end{figure}
 
@@ -400,7 +396,7 @@ Computação - Universidade de São Paulo\vspace{-15pt}}
         \item Dado $X$ como definido antes, fazemos a Comparação
         Paralela entre $Q$ e $X$, resultando em $R$
         \item Obtemos a Soma Paralela de $R$, ou seja, o número de
-        chaves de $X$ que são menores ou iguais à $q$.
+        chaves de $X$ que são menores ou iguais a $q$.
     \end{itemize}
     
     \end{block}
@@ -418,11 +414,8 @@ Computação - Universidade de São Paulo\vspace{-15pt}}
             \vskip1ex 
 
             Dessa forma, conseguimos usar as técnicas de Paralelismo em nível de
-            palavra que pressupõe chaves de tamanho pequenos. Obtendo o
-            \emph{Rank Paralelo} de uma consulta comprimida $q$ e as chaves
-            comprimidas de um nó em tempo constante, conseguimos responder à
-            consultas de predecessor/sucessor em tempo $O(\log_w n)$ na Fusion
-            Tree.
+            palavra que pressupõem chaves pequenas. Com alguns truques (chamados de \emph{desketchifying}), é possível usar os \emph{sketches} e o \emph{Rank Paralelo} para achar o rank de uma consulta $q$ em tempo constante. Assim, conseguimos responder a
+            consultas de predecessor/sucessor em tempo $O(\log_w n)$.
              
         \end{minipage}%
         \hfill
@@ -430,10 +423,10 @@ Computação - Universidade de São Paulo\vspace{-15pt}}
             \begin{figure}[H]
                 \centering
                 \includegraphics[scale=0.6]{Fusion-SketchTrie.png}
-                \caption{Trie binária com as chaves $x_0,x_1,x_2$ e $x_3$. Os
+                \caption{Trie binária com as chaves $x_0,x_1,x_2$, $x_3$ e $x_4$. Os
                 nós de ramificação estão na cor vermelha, e os bits importantes,
-                que diferenciam as chaves, tem seu nível circulado. As chaves
-                tem seus respectivos bits importantes sublinhados e suas
+                que diferenciam as chaves, têm seus níveis circulados. As chaves
+                têm seus bits importantes sublinhados e suas
                 compressões aparecem nos \textit{sketches} logo embaixo.}
             \end{figure}
         \end{minipage}
@@ -454,9 +447,10 @@ Computação - Universidade de São Paulo\vspace{-15pt}}
         \vspace{-4pt}
         
         \bibitem{FrWi93}
-        Fredman, Michael L. and Willard, Dan E.,  
-        ``\textbf{Surpassing the information theoretic bound with fusion trees}'',
-        in Journal of Computer and System Sciences, 1993.
+        Fredman, M. L. and Willard, D. E.,  
+        ``\textbf{{BLASTING} through the Information Theoretic Barrier with {FUSION}
+                  {TREES}}'',
+        in Proceedings of the 22nd Annual {ACM} Symposium on Theory of Computing, May 13-17, 1990, Baltimore, Maryland, {USA}
     
         \bibitem{vEB75}
         van Emde Boas, P.,  
