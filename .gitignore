@@ -5,3 +5,4 @@ WLPTest
 *.o
 *.d
 .vscode/
+*SAVE-ERROR
