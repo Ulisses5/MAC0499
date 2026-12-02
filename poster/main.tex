@@ -178,7 +178,7 @@ Computação --- Universidade de São Paulo\vspace{-15pt}}
 %--to seperate the poster in columns we can use the columns environment
 \begin{columns}[t] % the [t] options aligns the columns content at the top
 %--the left column-------------------------------------------------------------
-\begin{column}{0.42\paperwidth}% the right size for a 3-column layout
+\begin{column}{0.42\paperwidth}% the right size for a 3-column layout is 0.35
 
 	\begin{alertblock}{Introdução}
 
@@ -239,10 +239,10 @@ Computação --- Universidade de São Paulo\vspace{-15pt}}
     
     \vskip1ex
     
-    Uma árvore vEB resolve o problema do predecessor dinâmico
-    em tempo $O(\lg \lg u)$, mais rápido que árvores binárias de busca
-    balanceadas se o número de elementos guardados na estrutura for
-    suficientemente grande. O seu consumo de espaço, no entanto, é de $\Theta(u)$.
+    Uma árvore vEB resolve o problema do predecessor dinâmico em tempo $O(\lg
+    \lg u)$, mais rápido que árvores binárias de busca balanceadas se o número
+    de elementos guardados na estrutura for suficientemente grande. O seu
+    consumo de espaço, no entanto, é de $\Theta(u)$.
     
     \vskip1ex
 
@@ -370,7 +370,7 @@ Computação --- Universidade de São Paulo\vspace{-15pt}}
 
 
 % ---------------------------------------------------------------------------- %
-\begin{column}{0.48\paperwidth} 
+\begin{column}{0.5\paperwidth} 
     \vspace{-5pt}
     \begin{block}{Fusion Trees\vspace{5pt}}
 
@@ -555,7 +555,7 @@ Computação --- Universidade de São Paulo\vspace{-15pt}}
 
 	\end{block}
 
-    \begin{block}{Rank Paralelo\vspace{2pt}}
+    \begin{block}{Rank Paralelo\vspace{5pt}}
         
     Há também uma técnica chamada Soma Paralela que nos dá em tempo
     $O(1)$ a soma dos bits de interesse da Comparação Paralela. Com isso,
@@ -586,19 +586,21 @@ Computação --- Universidade de São Paulo\vspace{-15pt}}
     \begin{block}{Comprimindo chaves\vspace{5pt}}
         \begin{minipage}[t]{0.4\textwidth}
           \vspace{3pt}
-            A técnica de compressão de chaves, também chamada de \textit{sketching}, é usada para
-            representar as $k$ chaves de $w$ bits em uma mesma palavra de $w$
-            bits. A ideia principal é manter apenas os \emph{bits importantes}
-            das chaves, que são os que diferenciam uma da outra.
+            A técnica de compressão de chaves, também chamada de
+            \textit{sketching}, é usada para representar as $k$ chaves de $w$
+            bits em uma mesma palavra de $w$ bits. A ideia principal é manter
+            apenas os \emph{bits importantes} das chaves, que são os que
+            diferenciam uma da outra.
 
             \vskip1ex 
 
             Dessa forma, conseguimos usar as técnicas de Paralelismo em nível de
             palavra que pressupõem chaves pequenas. Com alguns truques (chamados
-            de \emph{desketchifying}), é possível usar os \emph{sketches} e o
-            \emph{Rank Paralelo} para achar o rank de uma consulta $q$ em tempo
-            constante. Assim, conseguimos responder a consultas de
-            predecessor/sucessor em tempo $O(\log_w n)$.
+            de \emph{descompressão de chaves}), é possível usar os
+            \emph{sketches} combinados à operação de Rank Paralelo para achar o
+            rank de uma consulta $q$ em tempo constante. Assim, conseguimos
+            responder a consultas de predecessor/sucessor em tempo $O(\log_w
+            n)$.
              
         \end{minipage}%
         \hfill
@@ -703,11 +705,6 @@ Computação --- Universidade de São Paulo\vspace{-15pt}}
         \end{minipage}
     \end{block}
     \vskip1ex
-
-    \begin{center}
-      Para mais informações, acesse \textcolor{jblue}{{\url{https://github.com/Ulisses5/MAC0499}}}
-    \end{center}
-    \vspace{10pt}
     
 % ---------------------------------------------------------------------------- %
     %\begin{block}{\vspace{-27pt}???\vspace{5pt}}
@@ -716,10 +713,15 @@ Computação --- Universidade de São Paulo\vspace{-15pt}}
 
     %\end{block}
     %\vspace{-2ex}
-    \vspace{-20pt}
+    \vspace{-25pt}
 \end{column}
 
 \end{columns}
+
+\vspace{-8pt}
+\begin{columns}[t] % the [t] options aligns the columns content at the top
+%--the left column-------------------------------------------------------------
+\begin{column}{0.8\paperwidth}
 
 \begin{block}{Bibliografia\vspace{5pt}}
             \vspace{-15pt}
@@ -734,32 +736,55 @@ Computação --- Universidade de São Paulo\vspace{-15pt}}
         Kirkpatrick, D. and Reisch, S.,
         ``\textbf{Upper bounds for sorting integers on random access machines}'',
         in Theoretical Computer Science, 1984.
+        \bibitem{vEB75}
+        van Emde Boas, P.,  
+        ``\textbf{Preserving order in a forest in less than logarithmic time}'',
+        16th {A}nnual {S}ymposium on {F}oundations of {C}omputer {S}cience, 1975.
+        
+        \bibitem{NotasDemainevEB}
+        Demaine, Erik D.,
+        ``\textbf{Aula 11: Integers \& {van Emde Boas}}'',
+        in Notas de aula de 6.851: Estruturas de Dados Avançadas, MIT, 2012.
+        
+        \bibitem{MN90}
+        Mehlhorn, K. and Näher, S.,
+        ``\textbf{Bounded ordered dictionaries in $O(\log \log N)$ time and $O(n)$ space}'',
+        in Information Processing Letters, 1990.
         
         \bibitem{FrWi90}
         Fredman, M. L. and Willard, D. E.,  
         ``\textbf{{BLASTING} through the Information Theoretic Barrier with {FUSION}
                   {TREES}}'',
         in Proceedings of the 22nd Annual {ACM} Symposium on Theory of Computing, 1990.
-    
-        \bibitem{vEB75}
-        van Emde Boas, P.,  
-        ``\textbf{Preserving order in a forest in less than logarithmic time}'',
-        16th {A}nnual {S}ymposium on {F}oundations of {C}omputer {S}cience, 1975.
-    
-        \bibitem{MN90}
-        Mehlhorn, K. and Näher, S.,
-        ``\textbf{Bounded ordered dictionaries in $O(\log \log N)$ time and $O(n)$ space}'',
-        in Information Processing Letters, 1990.
 
-        %\bibitem{lowerbound_wilber}
-        %Wilber, Robert, 
-        %``\textbf{Lower bounds for accessing binary search trees with rotations}'',
-        %in SIAM Journal on Computing, 18(1):56–67, 1989.
+        \bibitem{NotasSchwarz}
+        Schwarz, K.,
+        ``\textbf{Aulas 16 e 17: Fusion Trees parte I e II}'',
+        in Notas de aula de CS166: Estruturas de Dados, Stanford, 2020.
+        
+        \bibitem{NotasDemaineFusion}
+        Demaine, Erik D.,
+        ``\textbf{Aula 12: Integers \& {Fusion Trees}}'',
+        in Notas de aula de 6.851: Estruturas de Dados Avançadas, MIT, 2012
         
       \end{thebibliography}}
   \end{multicols}
   % \hfill{\includegraphics[height=6cm]{logo-ime.svg}}
 \end{block}
+
+\end{column}
+
+\hspace{-0.03\paperwidth}
+\begin{column}{0.15\paperwidth}
+    \begin{block}{Extra\vspace{5pt}}
+        \begin{center}
+          Para mais informações: \textcolor{jblue}{{\url{github.com/Ulisses5/MAC0499}}}
+        \end{center}
+    \end{block}
+    %\vspace{10pt}
+\end{column}
+
+\end{columns}
 
 % ---------------------------------------------------------------------------- %
 \end{frame}
