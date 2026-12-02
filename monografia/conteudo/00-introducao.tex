@@ -43,13 +43,13 @@ eles conseguiram um algoritmo em tempo linear. Contudo, ele abusa da suposição
 de custo unitário, gerando operandos durante sua computação que são $n^2$ vezes
 maiores que o maior dos $n$ números a ser ordenado.
 
-Buscando evitar esse abuso, \cite{FrWi93} foram os primeiros a definir de forma
-mais concreta o modelo \textbf{word RAM}. Nessa definição, todos os elementos
-são inteiros de $w$ bits, que denominamos \emph{palavras} (\textit{words}), e os
-algoritmos utilizam apenas de operações entre elas. Aqui, as instruções
-definidas são de adição, subtração, multiplicação, comparação e \textit{AND} e
-todas são executadas em tempo constante. O consumo de espaço é medido em termos
-de palavras. 
+Buscando evitar esse abuso, \cite{FrWi90} foram os primeiros a definir de forma
+mais concreta o que entendemos hoje como o modelo \textbf{word RAM}. Nessa
+definição, todos os elementos são inteiros de $w$ bits, que denominamos
+\emph{palavras} (\textit{words}), e os algoritmos utilizam apenas de operações
+entre elas. Aqui, as instruções definidas são de adição, subtração,
+multiplicação, comparação e \textit{AND} e todas são executadas em tempo
+constante. O consumo de espaço é medido em termos de palavras. 
 
 Além disso, esse modelo supõe que o problema tem um universo finito
 $U=\{0,1,\dots,u-1\}$, com $u=2^w$, de forma que todos os elementos cabem em uma
@@ -105,9 +105,9 @@ No problema do predecessor dinâmico, também são suportadas as operações de
 \textbf{Inserção}, para $x \in U$, e \textbf{Remoção}, para $x \in S$.
 
 No modelo clássico baseado em comparações, as únicas operações entre os valores
-dos elementos são de comparação (como $\geq, =, \leq$). Nesse modelo, uma Árvore
-Binária de Busca Balanceada (ABBB) consegue resolver o problema dinâmico com
-custo $\Theta (\lg n)$ para as operações e ocupando espaço $\Theta (n \lg n)$
+dos elementos são de comparação (como $\geq$, $=$ e $\leq$). Nesse modelo, uma
+Árvore Binária de Busca Balanceada (ABBB) consegue resolver o problema dinâmico
+com custo $\Theta (\lg n)$ para as operações e ocupando espaço $\Theta (n)$
 bits. Aqui, uma ABBB é assintoticamente ótima. Também vale notar que uma ABBB é
 capaz de ordenar $n$ chaves em tempo $O(n \lg n)$, que também é ótimo nesse
 modelo.

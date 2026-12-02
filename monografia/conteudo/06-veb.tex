@@ -194,15 +194,20 @@ balanceada, mas ocupa $u$ bits de memória.
 
 \subsection{Utilizando clusters}
 
-Para melhorar a estrutura em questão, vamos descrever o conceito de clusters\footnote{Neste texto, seguiremos~\cite{NotasDemainevEB} e usaremos as palavras ``cluster'' e ``sumário''; em~\cite{vEB75}, as palavras correspondentes são ``galaxy'' e ``cluster'', respectivamente.}. No exemplo da seção anterior, cada um dos nós da árvore define um cluster como sua subárvore, e seu valor
-nos diz se há elementos ou não naquele cluster. Os nós logo acima das folhas tem
-um cluster de tamanho $2$, acima deles, e os nós um nível acima definem clusters de tamanho $4$. 
+Para melhorar a estrutura em questão, vamos descrever o conceito de
+clusters\footnote{Neste texto, seguiremos~\cite{NotasDemainevEB} e usaremos as
+palavras ``cluster'' e ``sumário''; em~\cite{vEB75}, as palavras correspondentes
+são ``galaxy'' e ``cluster'', respectivamente.}. No exemplo da seção anterior,
+cada um dos nós da árvore define um cluster como sua subárvore, e seu valor nos
+diz se há elementos ou não naquele cluster. Os nós logo acima das folhas tem um
+cluster de tamanho $2$, acima deles, e os nós um nível acima definem clusters de
+tamanho $4$. 
 
-Note que o tamanho dos clusters é definido pelo grau da árvore, isto é, o número de
-filhos que cada nó interno tem. Podemos mudar a construção da árvore para que ela tenha
-um grau fixo diferente.
-Escolheremos grau $\sqrt u$. No nosso exemplo, $\sqrt u = \sqrt{16} =
-4$. Com isso, obtemos uma árvore como a da Figura~\ref{f:veb-clusters}.
+Note que o tamanho dos clusters é definido pelo grau da árvore, isto é, o número
+de filhos que cada nó interno tem. Podemos mudar a construção da árvore para que
+ela tenha um grau fixo diferente. Escolheremos grau $\sqrt u$. No nosso exemplo,
+$\sqrt u = \sqrt{16} = 4$. Com isso, obtemos uma árvore como a da
+Figura~\ref{f:veb-clusters}.
 
 \enlargethispage{1\baselineskip}
 
@@ -238,12 +243,14 @@ Escolheremos grau $\sqrt u$. No nosso exemplo, $\sqrt u = \sqrt{16} =
     }
 \end{tikzpicture}
 \caption{Árvore de grau $\sqrt u = \sqrt{16} = 4$ construída em cima do vetor de
-bits $A$. Cada nó interno define um cluster que diz se cada um dos 4 elementos
-que ele reúne tem pelo menos um bit 1.\label{f:veb-clusters}}
+bits $A$. Cada nó interno define um cluster em seus filhos. O valor do nó
+interno nos diz se cada um dos 4 elementos que ele reúne tem pelo menos um bit
+1.\label{f:veb-clusters}}
 \end{figure}
 
-\textit{[explicar o motivo de escolher $\sqrt u$ ]} 
- 
+A divisão por $\sqrt{u}$ pode parecer arbitrária, mas ela será melhor explicada
+ao final dessa subseção.
+
 Na prática, como o grau da árvore pode ser arbitrariamente grande, é usual que
 os filhos de cada nó sejam dispostos em um vetor. No caso da nossa estrutura, é
 um pouco diferente, todas as folhas já fazem parte de um mesmo vetor de bits
@@ -282,6 +289,9 @@ Figura~\ref{f:veb-clusters-vector}.
         %\node[array index, above=of sum\i] {\i};
     }
 
+    \node[left=0.2cm of sum0, font=\itshape] {Sumário};
+
+
     % 5. Conexões entre o Summary e os Braces
     \draw (sum0.south) -- (b0.north);
     \draw (sum1.south) -- (b1.north);
@@ -301,12 +311,15 @@ Figura~\ref{f:veb-clusters-vector}.
 
 \end{tikzpicture}
 \caption{Árvore de grau 4 construída em cima do vetor de bits $A$ com seus nós
-internos reunidos em um vetor.\label{f:veb-clusters-vector}}
+internos reunidos em um vetor, a estrutura de sumário.
+\label{f:veb-clusters-vector}}
 \end{figure}
 
-A partir da raiz, conseguimos acessar diretamente o vetor de clusters. Com o
-índice do cluster de interesse, podemos obter a informação se ele está vazio ou
-não instantaneamente.
+A partir da raiz, conseguimos acessar diretamente o vetor que informa sobre os
+clusters. Com o índice do cluster de interesse, podemos obter a informação se
+ele está vazio ou não instantaneamente. Vamos definir como \emph{sumário} essa
+estrutura que nos diz se cada um dos clusters está vazio. No caso, o sumário
+aqui é um vetor.
 
 Uma forma de obter o índice do cluster desejado, é notar a forma como essa
 divisão é construída. Temos um universo de tamanho $u$ e o dividimos pela sua
@@ -367,6 +380,9 @@ melhor visualização dos índices.
         \node[array index, above=of sum\i] {\i};
     }
 
+    \node[left=0.2cm of sum0, font=\itshape] {summary};
+
+
     % 5. Conexões entre o Summary e os Braces
     \draw (sum0.south) -- (b0.north);
     \draw (sum1.south) -- (b1.north);
@@ -375,17 +391,18 @@ melhor visualização dos índices.
 
 \end{tikzpicture}
 \caption{Árvore de grau 4 construída em cima do vetor de bits $A$ com seus nós
-internos reunidos em um vetor, o nó raiz é ocultado. O elemento $x=11$ é
-decomposto nas coordenadas $c=2$ e $i=3$, pois $x=c\times \sqrt{16}+i$. O
-cluster de índice $c=2$ está pintado de roxo. O elemento de índice $i=3$ dentro
-do cluster, índice $x=11$ em $A$, é destacado em
-rosa.\label{f:veb-clusters-vector-x}}
+internos reunidos em um vetor, o sumário, o nó raiz é ocultado. O elemento
+$x=11$ é decomposto nas coordenadas $c=2$ e $i=3$, pois $x=c\times \sqrt{16}+i$.
+O cluster de índice $c=2$ no vetor sumário está pintado de roxo. O elemento de
+índice $i=3$ dentro desse cluster, índice $x=11$ em $A$, é destacado em rosa.
+\label{f:veb-clusters-vector-x}}
 \end{figure}
 
-O cluster de $x$, $c=2$ está destacado em roxo. Esse cluster consiste dos
-elementos de índice $9$ a $11$ no vetor de bits $A$. Olhando para esse cluster
-separadamente, seus elementos são indexados de $0$ a $3$. O índice de $x=11$ em
-$A$ obviamente é $11$. Portanto, o índice dentro do cluster é $i=3$.
+O elemento do sumário que informa sobre o cluster de $x$, com índice $c=2$, está
+destacado em roxo. Esse cluster consiste dos elementos de índice $9$ a $11$ no
+vetor de bits $A$. Olhando para esse cluster separadamente, seus elementos são
+indexados de $0$ a $3$. O índice de $x=11$ em $A$ obviamente é $11$. Portanto, o
+índice dentro do cluster é $i=3$.
 
 Essa divisão do universo em $\sqrt{u}$ nos permite definir um sistema de
 coordenadas hierárquico. Nele, qualquer elemento $x \in U$ pode ser escrito da
@@ -402,11 +419,11 @@ i = x \% \sqrt u
 em um computador real são feitas muito mais rápido que as de divisão. Por conta
 disso, é com essas operações que a implementação real da vEB será feita. 
 
-Temos que $x$ é uma palavra de $w$ bits e $u= 2^w$, assim $\sqrt u =
-\sqrt{2^w} = 2^{\frac{w}{2}}$. Ou seja, dividir $x$ por $\sqrt u$ na realidade é
-fazer um deslocamento de $\frac{w}{2}$ bits para a direita. Podemos visualizar isso com um exemplo
-simples, com $w=4$ e $x=11$. A representação dos bits de $x$ é dada pela
-Figura~\ref{f:veb-hierarch-coords}.
+Temos que $x$ é uma palavra de $w$ bits e $u= 2^w$, assim $\sqrt u = \sqrt{2^w}
+= 2^{\frac{w}{2}}$. Ou seja, dividir $x$ por $\sqrt u$ na realidade é fazer um
+deslocamento de $\frac{w}{2}$ bits para a direita. Podemos visualizar isso com
+um exemplo simples, com $w=4$ e $x=11$. A representação dos bits de $x$ é dada
+pela Figura~\ref{f:veb-hierarch-coords}.
 
 \begin{figure}[h]
 \centering
@@ -503,8 +520,9 @@ o que temos até agora:
 
 \begin{itemize}
     \item Procuramos dentro do cluster de $x$ pelo primeiro $1$ à sua esquerda;
-    \item Se não achamos, procuramos pelo primeiro $1$ à esquerda de $c$, ou
-    seja o primeiro cluster não vazio à esquerda do cluster de $x$; 
+    \item Se não achamos, procuramos pelo primeiro $1$ à esquerda de $c$, no
+    vetor de sumário. Ou seja, o primeiro cluster não vazio à esquerda do cluster
+    de $x$; 
     \item Encontrado esse cluster, queremos o maior elemento dentro dele. O $1$
     mais à direita.
 \end{itemize}
@@ -513,20 +531,32 @@ Essa rotina simples é mais eficiente que o vetor de bits, mas cada passo dela
 custa $O(\sqrt{u})$, então ela ainda é pior que aquela árvore binária que
 construímos antes. 
 
+Agora, podemos compreender com mais clareza o motivo de escolher $\sqrt{u}$ para
+divisão do universo e para o tamanho dos clusters. Isso vem de uma questão
+simples. De forma geral, vamos dizer que queremos dividir o universo de tamanho
+$u$ em $u/s$ clusters de tamanho $s$, buscando um equilíbrio entre o número de
+clusters e o tamanho deles. Não queremos clusters demais se não o custo de lidar
+com eles na estrutura de sumário aumenta. Da mesma forma, não queremos clusters
+com tamanho muito grande, dificultando a busca dentro deles.
+
+Isso pode ser expressado com a busca por minimizar a equação $\max \{s,u/s\}$. A
+resposta para isso é bem simples, fazer $s=u/s$. É evidente então que a melhor
+forma de dividir o universo é usar $s=\sqrt{u}$.   
+
 \subsection{Fazendo recursão}
 
-Para melhorar isso, podemos expandir essa ideia recursivamente. Nossa estrutura
-vEB terá $\sqrt{u}$ clusters e um sumário, e eles serão também estruturas vEB
-contendo clusters e sumários.
+Para melhorar o custo de $O(\sqrt u)$, podemos expandir a ideia de divisão em
+clusters recursivamente. Nossa estrutura vEB terá $\sqrt{u}$ clusters e um
+sumário, e eles serão também estruturas vEB contendo clusters e sumários.
 
 No momento, uma árvore vEB denominada $V$ de tamanho $u$ com tamanho de
 palavra $w$ contém:
 
 \begin{itemize}
 \item $\attrib{V}{clusters}$: Vetor de $\sqrt u$ Árvores vEBs de tamanho $\sqrt
-u$ com tamanho de palavra $\frac{w}{2}$. 
-\item $\attrib{V}{summary}$: Árvore vEB de tamanho $\sqrt{u}$ com tamanho de
-palavra $\frac{w}{2}$
+u$ com chaves de tamanho $\frac{w}{2}$. 
+\item $\attrib{V}{summary}$: Árvore vEB de tamanho $\sqrt{u}$ com chaves de
+tamanho $\frac{w}{2}$
 \end{itemize}
 
 O Programa~\ref{p:veb-first-predecessor} aplica um algoritmo para encontrar o
@@ -579,10 +609,11 @@ T'(\lg u) = 2T'\left (\frac{\lg u}{2}\right ) + O(1)
 
 Resolvendo, obtemos um custo de $O(\lg u)$.
 
+% Provar a recorrência do Predecessor abaixo?
+
 Podemos também resolver a recorrência do $\Predecessor$, que tem complexidade
-$O(\lg u^{\lg 3})$. \textit{[Provar essa recorrência?]} Ainda está longe do que
-gostaríamos, porque no pior caso fazemos três chamadas recursivas de
-$\Predecessor$.
+$O(\lg u^{\lg 3})$. Ainda está longe do que gostaríamos, porque no pior caso
+fazemos três chamadas recursivas de $\Predecessor$.
 
 A chamada na linha 4 pode ser traduzida como buscar o maior elemento dentro de
 um cluster. Se nós armazenamos isso de antemão, com um elemento \var{max},
@@ -818,9 +849,9 @@ tamanho de universo $u$ e com tamanho de palavra $w$ contém:
 \begin{itemize}
 \item $\attrib{V}{min}$: \emph{Palavra} armazenada pela árvore em si.
 \item $\attrib{V}{clusters}$: Vetor de $\sqrt u$ Árvores vEBs de tamanho $\sqrt
-u$ com tamanho de palavra $\frac{w}{2}$. 
-\item $\attrib{V}{summary}$: Árvore vEB de tamanho $\sqrt{u}$ com tamanho de
-palavra $\frac{w}{2}$
+u$ com chaves de tamanho $\frac{w}{2}$. 
+\item $\attrib{V}{summary}$: Árvore vEB de tamanho $\sqrt{u}$ com chaves de
+tamanho $\frac{w}{2}$
 \item $\attrib{V}{max}$: Cópia do elemento máximo da árvore
 \end{itemize}
 

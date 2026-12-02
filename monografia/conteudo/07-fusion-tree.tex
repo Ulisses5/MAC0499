@@ -14,17 +14,20 @@
 \chapter{Fusion Trees}
 \label{cap:fusion}
 
-\cite{Wi83} foi o primeiro a propor uma modificação da árvore vEB utilizando \textit{hashing perfeito}
-para obter consumo de $O(n)$
-palavras de espaço, a chamada \textit{Y-fast trie}.
-Apesar da Y-fast trie ter uma versão dinâmica através do uso de hashing perfeito dinâmico, ela requer aleatorização ou um grande consumo de espaço (ver~\cite[Seção 1]{FrWi93}).
-Motivados por isso, \cite{FrWi93} criaram a Fusion Tree, que também podem ser usadas para ordenar $n$ números em tempo assintoticamente menor que $n \log n$.
+\cite{Wi83} foi o primeiro a propor uma modificação da árvore vEB utilizando
+\textit{hashing perfeito} para obter consumo de $O(n)$ palavras de espaço, a
+chamada \textit{Y-fast trie}. Apesar da Y-fast trie ter uma versão dinâmica
+através do uso de hashing perfeito dinâmico, ela requer aleatorização ou um
+grande consumo de espaço (ver~\cite[Seção 1]{FrWi93}). Motivados por isso,
+\cite{FrWi90} criaram a Fusion Tree, publicando de fato seu artigo em
+\cite{FrWi93}. Elas também podem ser usadas para ordenar $n$ números em tempo
+assintoticamente menor que $n \log n$.
 
 As Fusion Trees também são definidas no modelo \emph{word RAM} e utilizam de
-diversas técnicas de manipulação de bits e paralelismo em nível de
-palavra para obter uma complexidade de $O(\log_w n)$ no problema do
-predecessor estático, onde $w$ é o número de bits em uma palavra. O
-espaço é de $O(n)$ palavras. Esse capítulo focará na descrição dessa estrutura. 
+diversas técnicas de manipulação de bits e paralelismo em nível de palavra para
+obter uma complexidade de $O(\log_w n)$ no problema do predecessor estático,
+onde $w$ é o número de bits em uma palavra. O espaço é de $O(n)$ palavras. Esse
+capítulo focará na descrição dessa estrutura. 
 
 A versão da estrutura e das operações descritas aqui se baseiam principalmente
 nos slides de~\cite{NotasSchwarz} e também nas notas de aula
@@ -38,8 +41,8 @@ Uma árvore B, ou \textit{B-Tree}, é uma generalização da árvore binária de
 perfeitamente balanceada em que um nó pode conter múltiplas chaves e ter mais
 que dois filhos. É uma árvore autobalanceada inventada por~\cite{BaMcC}. 
 
-Adotando a definição de~\cite{Taocp3}, uma árvore B de ordem $b$ satisfaz as seguintes
-propriedades:
+Adotando a definição de~\cite{Taocp3}, uma árvore B de ordem $b$ satisfaz as
+seguintes propriedades:
 \begin{itemize}
 \item Cada nó tem no máximo $b$ filhos;
 \item cada nó, com exceção da raiz e das folhas, tem pelo menos $b/2$ filhos;
@@ -84,9 +87,13 @@ $O(\log_w n)$ para consultas de predecessor/sucessor.
 
 A técnica que vamos chamar de \emph{paralelismo em nível de palavra}
 (\textit{word-level parallelism}) se aproveita do fato de estarmos no modelo
-\textit{word RAM}. Como vimos na Seção~\ref{s:word-ram}, as operações aritméticas e lógicas em uma palavra (grupo de $w$ bits) são executadas em tempo constante. Ademais, algumas funções que manipulam $O(1)$ elementos ainda podem ser computadas em tempo constante.
+\textit{word RAM}. Como vimos na Seção~\ref{s:word-ram}, as operações
+aritméticas e lógicas em uma palavra (grupo de $w$ bits) são executadas em tempo
+constante. Ademais, algumas funções que manipulam $O(1)$ elementos ainda podem
+ser computadas em tempo constante.
 
-Nesta seção, vamos construir algumas primitivas que serão úteis para implementar a operação $\rank(q)$ em tempo constante numa árvore B de ordem $w^{1/5}$.
+Nesta seção, vamos construir algumas primitivas que serão úteis para implementar
+a operação $\rank(q)$ em tempo constante numa árvore B de ordem $w^{1/5}$.
 
 \subsection{Comparação paralela}
 
@@ -339,11 +346,11 @@ estão com cor vermelha. \label{f:fusion-qM-multiplication}}
 
 Note que, em $M$, colocamos bits $1$ apenas nos bits mais a direita de cada
 bloco, isso é, onde queremos que inicie cada cópia de $q$. Isso força as linhas
-com as somas intermediárias da multiplicação serem simplesmente um deslocamento a
-esquerda de $q$ e o tamanho desse deslocamento é determinado pelo índice daquele bit 1.
-Então, colocando esses bits em intervalos de $\len(q)+1$, ao fazer a soma das
-linhas, obtemos blocos de tamanho $\len(q)+1$. Ao final da operação, cada bloco
-contém uma cópia de $q$ e um bit sentinela com valor 0. 
+com as somas intermediárias da multiplicação serem simplesmente um deslocamento
+a esquerda de $q$ e o tamanho desse deslocamento é determinado pelo índice
+daquele bit 1. Então, colocando esses bits em intervalos de $\len(q)+1$, ao
+fazer a soma das linhas, obtemos blocos de tamanho $\len(q)+1$. Ao final da
+operação, cada bloco contém uma cópia de $q$ e um bit sentinela com valor 0. 
 
 Além disso, podemos fazer com que os bits sentinela tenham o valor 1 desejado de
 forma simples. Precisamos fazer um \textbf{OR} com uma palavra que
@@ -352,28 +359,27 @@ $R$ tem 20 bits e seus sentinelas estão em blocos de 5 bits, portanto podemos
 usar o $F$ que definimos anteriormente. A Figura~\ref{f:fusion-F-or-R} mostra
 essa operação.
 
-
 \begin{figure}[h]
-\bf \centering
-\begin{tabular}{cccccc}
-& \textcolor{RawSienna}{R} &
-\textcolor{RawSienna}{0}\textcolor{Orange}{1100} &
-\textcolor{RawSienna}{0}\textcolor{Orange}{1100} &
-\textcolor{RawSienna}{0}\textcolor{Orange}{1100} &
-\textcolor{RawSienna}{0}\textcolor{Orange}{1100} \\
-\textbf{OR} &
-\textcolor{black}{$F$} &
-\textcolor{black}{1}\textcolor{gray}{0000} &
-\textcolor{black}{1}\textcolor{gray}{0000} &
-\textcolor{black}{1}\textcolor{gray}{0000} &
-\textcolor{black}{1}\textcolor{gray}{0000} \\
-\hline
-& \textcolor{Orange}{$Q$} &
-\textcolor{RawSienna}{1}\textcolor{Orange}{1100} &
-\textcolor{RawSienna}{1}\textcolor{Orange}{1100} &
-\textcolor{RawSienna}{1}\textcolor{Orange}{1100} &
-\textcolor{RawSienna}{1}\textcolor{Orange}{1100} \\
-\end{tabular}
+  \bf \centering
+  \begin{tabular}{cccccc}
+  & \textcolor{RawSienna}{R} &
+  \textcolor{RawSienna}{0}\textcolor{Orange}{1100} &
+  \textcolor{RawSienna}{0}\textcolor{Orange}{1100} &
+  \textcolor{RawSienna}{0}\textcolor{Orange}{1100} &
+  \textcolor{RawSienna}{0}\textcolor{Orange}{1100} \\
+  \textbf{OR} &
+  \textcolor{black}{$F$} &
+  \textcolor{black}{1}\textcolor{gray}{0000} &
+  \textcolor{black}{1}\textcolor{gray}{0000} &
+  \textcolor{black}{1}\textcolor{gray}{0000} &
+  \textcolor{black}{1}\textcolor{gray}{0000} \\
+  \hline
+  & \textcolor{Orange}{$Q$} &
+  \textcolor{RawSienna}{1}\textcolor{Orange}{1100} &
+  \textcolor{RawSienna}{1}\textcolor{Orange}{1100} &
+  \textcolor{RawSienna}{1}\textcolor{Orange}{1100} &
+  \textcolor{RawSienna}{1}\textcolor{Orange}{1100} \\
+  \end{tabular}
 \caption{Operação $R \textbf{ OR } F=Q$. Os bits sentinelas de $R$ e $Q$ estão
 em marrom, enquanto os de $F$ são pretos. Os bits originais da chave $q$ são
 destacados em laranja. Ao final, $Q$ possui 4 blocos cada um com um bit
@@ -396,7 +402,9 @@ um bit 1.
     bits 1 no índice dos bits sentinelas de $R$. 
 \end{itemize} 
 
-\textit{[Obs: o resultado vai formar uma palavra perfeitamente, mesmo se $\len(q)+1$ não é múltiplo de $w$?]}
+%Obs: o resultado vai formar uma palavra perfeitamente, mesmo se $\len(q)+1$ não
+%é múltiplo de $w$? Na minha implementação sim, mas precisa levar em conta esses
+%blocos "irregulares" nas demais operações
 
 \subsection{Soma Paralela}
 
@@ -456,12 +464,12 @@ b, c$ e $d$ e estão igualmente separados em intervalos de 4 bits zero, definind
 \label{f:fusion-generic-interesting-bits}}
 \end{figure}
 
-Uma ideia simples, seria percorrer por toda a palavra e ir somando os
-bits. Contudo, isso tomaria tempo proporcional ao tamanho da palavra. Nós
-queremos fazer em tempo $O(1)$. Para isso, vamos utilizar um multiplicador
-adequado que vai computar $a+b+c+d$ para nós. Se, de forma similar ao
-\paralleltile, a multiplicação nos dar deslocamentos adequados, conseguimos
-concentrar a soma dos bits de interesse em um só lugar. A Figura~\ref{f:fusion-parallel-sum} mostra
+Uma ideia simples, seria percorrer por toda a palavra e ir somando os bits.
+Contudo, isso tomaria tempo proporcional ao tamanho da palavra. Nós queremos
+fazer em tempo $O(1)$. Para isso, vamos utilizar um multiplicador adequado que
+vai computar $a+b+c+d$ para nós. Se, de forma similar ao \paralleltile, a
+multiplicação nos dar deslocamentos adequados, conseguimos concentrar a soma dos
+bits de interesse em um só lugar. A Figura~\ref{f:fusion-parallel-sum} mostra
 como ficariam as somas intermediárias que gostaríamos de obter com essa
 multiplicação. Os pontos de interrogação são bits que não importam, enquanto os
 bits $s,u$ e $m$ são os bits que contém o resultado da soma $a+b+c+d$.
@@ -508,13 +516,13 @@ interrogação representam bits que não nos interessam e podem assumir qualquer
 valor. \label{f:fusion-parallel-sum}}
 \end{figure}
 
-Note que o multiplicador deve novamente espaçar os deslocamentos no tamanho do bloco,
-$\len(q)+1$, como foi feito no \paralleltile. A diferença é que lá esse
+Note que o multiplicador deve novamente espaçar os deslocamentos no tamanho do
+bloco, $\len(q)+1$, como foi feito no \paralleltile. A diferença é que lá esse
 deslocamento era aplicado a uma string de bits de tamanho $q$ e por isso ela era
 copiada repetidas vezes sem somar nada. Aqui, temos blocos com srings de bits de
-tamanho $\len(q)+1$, pois o bit sentinela já está incluso. Assim, o deslocamento força
-a soma dos sentinela. No nosso exemplo, com uma palavra de tamanho
-$w=20$, o multiplicador precisa ser $M=00001000010000100001$.
+tamanho $\len(q)+1$, pois o bit sentinela já está incluso. Assim, o deslocamento
+força a soma dos sentinela. No nosso exemplo, com uma palavra de tamanho $w=20$,
+o multiplicador precisa ser $M=00001000010000100001$.
 
 Essa multiplicação dará a soma que nos interessa iniciando na posição do bit
 mais significativo da palavra original. Fazendo um deslocamento para a direita
@@ -538,15 +546,14 @@ empilhar todos os bits de interesse em uma mesma soma.
 \item Usar um deslocamento e uma máscara para obter o resultado final.
 \end{itemize}
 
-\subsection{Posto Paralelo}
+\subsection{Rank Paralelo}
 
 Com essas operações, conseguimos computar o rank de uma consulta $q$ entre as
 chaves de um nó em tempo constante. Estamos supondo que $\len(q) = \len(x_i)$
 onde $x_i$ é uma chave do nó. Além disso, para que tudo funcione, o tamanho
-dessas strings de bits precisa ser muito menor que o tamanho da palavra
-$w$, de forma que todas as chaves $x_i$ de um nó cabem intercaladas por um bit
-em uma palavra de tamanho $w$, para podermos realizar a
-\parallelcompare.
+dessas strings de bits precisa ser muito menor que o tamanho da palavra $w$, de
+forma que todas as chaves $x_i$ de um nó cabem intercaladas por um bit em uma
+palavra de tamanho $w$, para podermos realizar a \parallelcompare.
 
 $\parallelrank(q)$
 
@@ -1136,8 +1143,8 @@ uma chave para que ela seja representada por poucos bits.
 
 Podemos visualizar cada chave como o caminho de uma trie binária, ir para o
 filho esquerdo significa ter um bit 0, enquanto para direita é um bit 1. Por
-exemplo, para as chaves $x_0=010000,x_1=010001,x_2=010011$ e $x_3=011011$ temos
-uma estrutura como na Figura~\ref{f:fusion-trie}.
+exemplo, para as chaves $x_0=010000,x_1=010001,x_2=010011,x_3=011000$ e
+$x_4=011011$ temos uma estrutura como na Figura~\ref{f:fusion-trie}.
 
 \begin{figure}[h!]
 \centering
@@ -1177,11 +1184,11 @@ uma estrutura como na Figura~\ref{f:fusion-trie}.
             edge from parent node[left=2pt] {$0$}
           }
           child[missing] {}
-          edge from parent node(lvl3_1) [left=2pt] {$0$}
+          edge from parent node(lvl3_1) [left=5pt] {$0$}
         }
         child{node[dot] {}
           [sibling distance=24mm]
-          child{node[dot] {}
+          child{node[dot, fill=red] {}
             [sibling distance=14mm]
             child{node[dot] {}
               [sibling distance=14mm]
@@ -1202,7 +1209,7 @@ uma estrutura como na Figura~\ref{f:fusion-trie}.
             edge from parent node[left=2pt] {$0$}
           }
           child[missing] {}
-          edge from parent node(lvl3_2) [right=2pt] {$1$}
+          edge from parent node(lvl3_2) [right=5pt] {$1$}
         }
         edge from parent node[right=2pt] {$1$}
       }
@@ -1236,14 +1243,15 @@ uma estrutura como na Figura~\ref{f:fusion-trie}.
    
 \end{tikzpicture}
 \caption{Visualização de uma trie binária para as chaves
-$x_0=010000,x_1=010001,x_2=010011$ e $x_3=011011$. Os nós de ramificação estão
-na cor vermelha, e os bits importantes, que diferenciam as chaves, tem seu nível
-circulado. As chaves tem seus respectivos bits importantes destacados e
-comprimidos em um \textit{sketch} logo embaixo.\label{f:fusion-trie}}
+$x_0=010000,x_1=010001,x_2=010011,x_3=011000$ e $x_4=011011$. Os nós de
+ramificação estão na cor vermelha, e os bits importantes, que diferenciam as
+chaves, tem seu nível circulado. As chaves tem seus respectivos bits importantes
+destacados e comprimidos em um \textit{sketch} logo
+embaixo.\label{f:fusion-trie}}
 \end{figure}
 
 Destacamos em vermelho os nós de ramificação, que possuem 2 filhos. Note que,
-conseguimos diferenciar as chaves $x_0,x_1,x_2$ e $x_3$ apenas pelo valor do bit
+conseguimos diferenciar as chaves $x_0,x_1,x_2,x_3$ e $x_4$ apenas pelo valor do bit
 a seguir da ramificação, circulamos os níveis com esses bits. Se tomarmos apenas
 esses valores, sublinhados nas strings de bits das folhas, obtemos o
 \textit{sketch} de cada chave, logo abaixo na figura. Vale mencionar que os
