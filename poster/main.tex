@@ -251,8 +251,7 @@ Computação --- Universidade de São Paulo\vspace{-15pt}}
     recursão, usamos vetores de bits com o tamanho atual do universo, indicando
     com bits 0 ou 1 se cada um dos elementos daquele cluster está presente ou
     não no conjunto $S$. Além disso, construímos estruturas de sumário, que
-    serão árvores vEB de tamanho $\sqrt{u}$, contendo a informação se cada um
-    dos clusters naquele nível está vazio ou não.
+    serão árvores vEB de tamanho $\sqrt{u}$ que armazenam os índices dos clusters não-vazios.
 
     \vskip1ex
 
@@ -263,9 +262,9 @@ Computação --- Universidade de São Paulo\vspace{-15pt}}
     \vskip1ex
 
     Para melhor visualização, a Figura~\ref{poster:veb-clusters-x} representa
-    uma versão simplificada da estrutura, seu universo é pequeno, $u=16$ então o
+    uma versão simplificada da estrutura. Seu universo é pequeno ($u=16$ para $w = 4$), de modo que o
     nível final da recursão em que os clusters se tornam vetores de bits ocorre
-    logo na primeira divisão. Para melhor visualização, os vetores de bits da
+    logo na primeira divisão. Os vetores de bits da
     base recursiva estão reunidos em apenas um vetor $A$. Além disso, a
     estrutura de sumário está também representada por um vetor de bits. 
     
@@ -329,9 +328,8 @@ Computação --- Universidade de São Paulo\vspace{-15pt}}
     pintado de rosa. \label{poster:veb-clusters-x}}
     \end{figure}
 
-    Além dessa estrutura recursiva, também salvamos os elementos \emph{min} e
-    \emph{max} de cada vEB. O min é um caso especial e é armazenado separado da
-    estrutura recursiva, mas não entraremos em detalhes aqui.
+    Além dessa estrutura recursiva, cada árvore vEB não-vazia contém campos \emph{min} e \emph{max}.
+    Por motivos técnicos que não serão apresentados aqui, o valor mínimo não é guardado nos clusters (mas o fazemos na figura por simplicidade).
     %Definimos que uma vEB $V$ de tamanho de universo $u$ e
     %tamanho de palavra $w$ contém:
 
@@ -350,11 +348,11 @@ Computação --- Universidade de São Paulo\vspace{-15pt}}
     \vskip1ex
 
     O procedimento para encontrar o $\Predecessor(x)$ é bem simples. Ou ele está
-    no cluster $c$, ou no cluster $\Predecessor(c)$, que encontramos por meio da
+    no cluster $c$, ou é o máximo do cluster $\Predecessor(c)$, que encontramos por meio da
     estrutura de sumário. Conseguimos verificar rapidamente em qual caso estamos
-    inspecionando $\attrib{\attrib{V}{clusters[c]}}{min}$ e fazer apenas uma
+    inspecionando o mínimo do cluster $c$, e fazer apenas uma
     chamada recursiva da função $\Predecessor$. Observando que essa recorrência
-    é dada por $T(u) = T(\sqrt u) + O(1)$, fica claro que a complexidade é de
+    é dada por $T(u) = T(\sqrt u) + O(1)$, a complexidade é de
     $O(\lg \lg u)$.
 
     \vskip1ex
@@ -397,7 +395,7 @@ Computação --- Universidade de São Paulo\vspace{-15pt}}
         visualizar os exemplos, vamos supor por enquanto que as chaves têm
         tamanho $s=4$, muito menor que o tamanho de palavra $w=20$.
 
-		\begin{columns}[T,totalwidth=0.48\paperwidth]
+		\begin{columns}[T,totalwidth=0.5\paperwidth]
 
 		\begin{column}{0.47\columnwidth}
       
@@ -480,7 +478,7 @@ Computação --- Universidade de São Paulo\vspace{-15pt}}
                 1 as separando.}
             \end{figure}
 
-            Para isso, precisamos fazer uma multiplicação com um multiplicador
+            Para tal, faremos uma multiplicação por um multiplicador
             adequado $M$. Ele é construído de tal forma que força shifts para a
             esquerda em $q$. Os shifts são de $s+1 = 5$ bits, para acomodar o bit
             de espaçamento. 
@@ -776,9 +774,10 @@ Computação --- Universidade de São Paulo\vspace{-15pt}}
 
 \hspace{-0.03\paperwidth}
 \begin{column}{0.15\paperwidth}
-    \begin{block}{Extra\vspace{5pt}}
+  \begin{block}{Extra\vspace{5pt}}
+        \vspace{25pt}
         \begin{center}
-          Para mais informações: \textcolor{jblue}{{\url{github.com/Ulisses5/MAC0499}}}
+          Para mais informações, acesse \textcolor{jblue}{{\url{github.com/Ulisses5/MAC0499}}}
         \end{center}
     \end{block}
     %\vspace{10pt}
