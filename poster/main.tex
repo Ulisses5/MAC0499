@@ -240,16 +240,16 @@ Computação --- Universidade de São Paulo\vspace{-15pt}}
     \vskip1ex
     
     Uma árvore vEB resolve o problema do predecessor dinâmico em tempo $O(\lg
-    \lg u)$, mais rápido que árvores binárias de busca balanceadas se o número
+    \lg u)$, mais rápido que ABBBs se o número
     de elementos guardados na estrutura for suficientemente grande. O seu
-    consumo de espaço, no entanto, é de $\Theta(u)$.
+    consumo de espaço, no entanto, é de pelo menos $u$ bits.
     
     \vskip1ex
 
     O cerne da estrutura está na divisão recursiva do universo em $\sqrt{u}$
     clusters de tamanho $\sqrt{u}$, que serão também árvores vEB (exceto na base da
-    recursão, onde usamos vetores de bits de tamanho $w$, indicando
-    com bits 0 ou 1 se cada um dos elementos daquele cluster está presente ou
+    recursão, onde usamos vetores de bits de tamanho no máximo $w$, indicando
+    com bits 0 ou 1 se cada um dos elementos daquela árvore está presente ou
     não no conjunto $S$). Além disso, uma árvore vEB guarda um \emph{sumário}, que
     é uma árvore vEB de tamanho $\sqrt{u}$ que armazena os índices dos clusters não-vazios.
 
