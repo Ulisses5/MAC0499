@@ -352,10 +352,10 @@ Computação --- Universidade de São Paulo\vspace{-15pt}}
 
     \vskip1ex
 
-    O procedimento para encontrar o $\Predecessor(x)$ é bem simples. Ou ele está
+    O procedimento para encontrar o $\Predecessor(x)$ é bem simples. Ou ele é o \emph{min}, ou está
     no cluster $c$, ou é o máximo do cluster $\Predecessor(c)$, que encontramos por meio da
     estrutura de sumário. Conseguimos verificar rapidamente em qual caso estamos
-    inspecionando o mínimo do cluster $c$, e fazer apenas uma
+    inspecionando o \emph{min} do cluster $c$, e fazer apenas uma
     chamada recursiva da função $\Predecessor$. Observando que essa recorrência
     é dada por $T(u) = T(\sqrt u) + O(1)$, a complexidade é de
     $O(\lg \lg u)$.
