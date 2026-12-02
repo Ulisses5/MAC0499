@@ -40,7 +40,9 @@ introduzido em~\cite{DMMR88}. Ao final, descreveremos sucintamente como essas
 técnicas também pode ser aplicadas à nossa estrutura, reduzindo seu consumo de
 memória para $\Theta(n)$.
 
-\mauricio{Seria ideal procurar por todas as ocorrências da palavra ``espaço'' e especificar se estamos falando de palavras ou bits.}
+% TODO (acho que já fiz na verdade):
+%\mauricio{Seria ideal procurar por todas as ocorrências da palavra ``espaço'' e especificar se estamos falando de palavras ou bits.}
+
 %(Mauricio): Uma versão anterior do parágrafo acima dava a entender que as
 %árvores vEB originais "usavam" filas de prioridade, enquanto a versão que
 %descrevemos usava arrays. Acredito que tenha sido uma confusão terminológica:
@@ -76,8 +78,8 @@ consultas de predecessor o custo de pior caso é linear, $O(u)$.
 
 Para melhorar isso, uma ideia simples é construir uma árvore binária em cima do
 vetor. Os elementos do vetor são as folhas e, de baixo para cima, definimos
-sucessivamente os pais de cada nó, fazendo o \textit{OR} entre seus filhos até
-chegar na raiz. Cada nó terá valor 1 ou 0, indicando se pelo menos um dos seus
+sucessivamente os pais de cada nó, fazendo o $\OR$ entre seus filhos até chegar
+na raiz. Cada nó terá valor 1 ou 0, indicando se pelo menos um dos seus
 sucessores vale $1$. No final, obtemos uma estrutura que pode ser visualizada
 com a Figura~\ref{f:veb-bst-bit-vector}.
 
@@ -192,7 +194,7 @@ varredura até a raiz e depois até uma folha, a complexidade desse algoritmo é
 $O(\lg u)$. Esta estrutura tem similaridades com uma árvore binária de busca
 balanceada, mas ocupa $u$ bits de memória.
 
-\subsection{Utilizando clusters}
+\subsection{Utilizando clusters}\label{ss:veb-clusters}
 
 Para melhorar a estrutura em questão, vamos descrever o conceito de
 clusters\footnote{Neste texto, seguiremos~\cite{NotasDemainevEB} e usaremos as
@@ -466,55 +468,6 @@ Todas são feitas em tempo constante.
 Conseguimos então, armazenar a representação binária de $x_2=1011$ em duas
 palavras de tamanho $w/2$, pois $c_2=10$ e $i_2=11$.
 
-% ==============================================================================
-% FIGURA 2: Decomposição vEB (Summary, Clusters e Braces)
-% ==============================================================================
-%\begin{figure}[h]
-%\centering
-%\begin{tikzpicture}
-%
-%    % 1. Array Base A
-%    \drawBitArray[A]{0,0,1,1,0,1,0,1,0,0,0,1,0,0,0,0}{0,0}
-%
-%    % 2. Linhas verticais grossas de divisão de Clusters (a cada 4 elementos)
-%    \foreach \x in {3, 7, 11} {
-%        \draw[cluster split] ($(A\x.north east)+(0, 0.1)$) -- ($(A\x.south east)-(0, 0.1)$);
-%    }
-%
-%    % 3. Braces (chaves) sobre os clusters
-%    \draw[cluster brace] (A0.north west) -- (A3.north east) 
-%        node[midway, above=4pt] (b0) {};
-%    \draw[cluster brace] (A4.north west) -- (A7.north east) 
-%        node[midway, above=4pt] (b1) {};
-%    \draw[cluster brace] (A8.north west) -- (A11.north east) 
-%        node[midway, above=4pt] (b2) {};
-%    \draw[cluster brace] (A12.north west) -- (A15.north east) 
-%        node[midway, above=4pt] (b3) {};
-%
-%    % Rotulo \sqrt{u} bits
-%    \node[above right=2pt and -10pt of b3, font=\small] {$\sqrt{u}\text{ bits}$};
-%
-%    % 4. Array de Summary
-%    % Posicionado acima do ponto médio do vetor A
-%    \path ($(A0.north)!.5!(A15.north)$) ++(-0.825, 2.0) coordinate (sum_pos);
-%    
-%    \foreach \val [count=\i from 0] in {1, 1, 1, 0} {
-%        \node[array cell] (sum\i) at ($(sum_pos) + (\i*0.55, 0)$) {\val};
-%        \node[array index, above=of sum\i] {\i};
-%    }
-%    \node[left=0.2cm of sum0, font=\itshape] {summary};
-%    \node[right=0.2cm of sum3, font=\small] {$\sqrt{u}\text{ bits}$};
-%
-%    % 5. Conexões entre o Summary e os Braces
-%    \draw (sum0.south) -- (b0.north);
-%    \draw (sum1.south) -- (b1.north);
-%    \draw (sum2.south) -- (b2.north);
-%    \draw (sum3.south) -- (b3.north);
-%
-%\end{tikzpicture}
-%\end{figure}
-%
-
 Podemos construir um algoritmo intuitivo para uma consulta $\Predecessor(x)$ com
 o que temos até agora:
 
@@ -609,6 +562,7 @@ T'(\lg u) = 2T'\left (\frac{\lg u}{2}\right ) + O(1)
 
 Resolvendo, obtemos um custo de $O(\lg u)$.
 
+% TODO:
 % Provar a recorrência do Predecessor abaixo?
 
 Podemos também resolver a recorrência do $\Predecessor$, que tem complexidade
@@ -887,7 +841,8 @@ Mantendo assim a mesma complexidade de usar um vetor e, portanto, a mesma
 complexidade de $O(\lg \lg u)$ para a vEB. Com isso, podemos provar que o espaço
 amortizado da estrutura é reduzido para $\Theta(n)$.
 
-\textit{[talvez explicar melhor o dynamic perfect hashing e também provar o espaço linear final?]}
+% TODO:
+% Talvez explicar melhor o dynamic perfect hashing e também provar o espaço linear final?
 
 \vfill
 

@@ -7,7 +7,7 @@
 \newcommand{\rank}{\textsc{Rank}\xspace}
 \newcommand{\sketch}{\textsc{Sketch}\xspace}
 \newcommand{\parallelcompare}{\textsc{ComparaçãoParalela}\xspace}
-\newcommand{\parallelrank}{\textsc{PostoParalelo}\xspace}
+\newcommand{\parallelrank}{\textsc{RankParalelo}\xspace}
 \newcommand{\parallelsum}{\textsc{SomaParalela}\xspace}
 \newcommand{\paralleltile}{\textsc{ReplicaçãoPeriódica}\xspace}
 
@@ -27,7 +27,9 @@ As Fusion Trees também são definidas no modelo \emph{word RAM} e utilizam de
 diversas técnicas de manipulação de bits e paralelismo em nível de palavra para
 obter uma complexidade de $O(\log_w n)$ no problema do predecessor estático,
 onde $w$ é o número de bits em uma palavra. O espaço é de $O(n)$ palavras. Esse
-capítulo focará na descrição dessa estrutura. 
+capítulo focará na descrição dessa estrutura. Ao final dele, vamos falar
+brevemente sobre as estruturas que se basearam na Fusion Tree para resolver o
+problema do predecessor dinâmico, com suporte a inserção e remoção.
 
 A versão da estrutura e das operações descritas aqui se baseiam principalmente
 nos slides de~\cite{NotasSchwarz} e também nas notas de aula
@@ -58,9 +60,9 @@ $f(b)$ denotar o custo por nó, o custo total de tais operações é $O(f(b) \lo
 n)$.
 
 O custo por nó pode ser entendido explorando a seguinte propriedade de árvores
-B: se as chaves de um nó interno são $k_1, \ldots, k_j$, então, para $0 \leq i
+B: se as chaves de um nó interno são $x_1, \ldots, x_j$, então, para $0 \leq i
 \leq j$, a subárvore do $i$-ésimo filho desse nó contém apenas chaves entre
-$k_{i}$ e $k_{i+1}$, onde convencionamos que $k_0 = -\infty$ e $k_{j+1} =
+$x_{i}$ e $x_{i+1}$, onde convencionamos que $x_0 = -\infty$ e $x_{j+1} =
 +\infty$. Assim, numa busca por um valor $q$, devemos começar na raiz e, ao
 chegar em um nó, ir para o $i$-ésimo filho dele, onde $i$ é o número de chaves
 naquele nó que são menores ou iguais que $q$. Denotaremos tal quantidade por
@@ -224,7 +226,7 @@ valor 1, em cor preta, enquanto os outros estão zerados e estão em
 cinza.}\label{f:fusion-F-definition}
 \end{figure}
 
-Com isso, podemos fazer \textbf{AND} entre $F$ palavra e o resultado
+Com isso, podemos fazer $\AND$ entre $F$ palavra e o resultado
 original da subtração, obtendo a string de bits $R$, representada na
 Figura~\ref{f:fusion-AB-comparison-result}.
 
@@ -255,8 +257,8 @@ bits sentinela.
 
 \textbf{Procedimento:}
 \begin{itemize}
-    \item Usar a operação \textbf{OR} para colocar 1 entre os valores de $A$.
-    \item Usar a operação \textbf{AND} para colocar 0 entre os valores de $B$.
+    \item Usar a operação $\OR$ para colocar 1 entre os valores de $A$.
+    \item Usar a operação $\AND$ para colocar 0 entre os valores de $B$.
     \item Computar $A-B$ e aplicar uma máscara para obter apenas os bits que nos
     interessam com o resultado das comparações.
 \end{itemize}
@@ -309,7 +311,7 @@ Figura~\ref{f:fusion-qM-multiplication}.
 \begin{tabular}{cccccc}
 & \textcolor{Orange}{$q$} & & & &
 \textcolor{Orange}{\phantom{0}1100} \\
-$\times$ & \textcolor{Red}{M} &
+$\times$ & \textcolor{Red}{$M$} &
 \textcolor{RawSienna}{0}\textcolor{Red}{0001} &
 \textcolor{RawSienna}{0}\textcolor{Red}{0001} &
 \textcolor{RawSienna}{0}\textcolor{Red}{0001} &
@@ -330,7 +332,7 @@ $+$ & &
 \textcolor{gray}{00000} & 
 \textcolor{gray}{00000} \\
 \hline
-& \textcolor{RawSienna}{R} &
+& \textcolor{RawSienna}{$R$} &
 \textcolor{RawSienna}{0}\textcolor{Orange}{1100} &
 \textcolor{RawSienna}{0}\textcolor{Orange}{1100} &
 \textcolor{RawSienna}{0}\textcolor{Orange}{1100} &
@@ -353,21 +355,20 @@ fazer a soma das linhas, obtemos blocos de tamanho $\len(q)+1$. Ao final da
 operação, cada bloco contém uma cópia de $q$ e um bit sentinela com valor 0. 
 
 Além disso, podemos fazer com que os bits sentinela tenham o valor 1 desejado de
-forma simples. Precisamos fazer um \textbf{OR} com uma palavra que
-contenha bits 1 apenas nos mesmos índices que os sentinela. No nosso exemplo,
-$R$ tem 20 bits e seus sentinelas estão em blocos de 5 bits, portanto podemos
-usar o $F$ que definimos anteriormente. A Figura~\ref{f:fusion-F-or-R} mostra
-essa operação.
+forma simples. Precisamos fazer um $\OR$ com uma palavra que contenha bits 1
+apenas nos mesmos índices que os sentinela. No nosso exemplo, $R$ tem 20 bits e
+seus sentinelas estão em blocos de 5 bits, portanto podemos usar o $F$ que
+definimos anteriormente. A Figura~\ref{f:fusion-F-or-R} mostra essa operação.
 
 \begin{figure}[h]
   \bf \centering
   \begin{tabular}{cccccc}
-  & \textcolor{RawSienna}{R} &
+  & \textcolor{RawSienna}{$R$} &
   \textcolor{RawSienna}{0}\textcolor{Orange}{1100} &
   \textcolor{RawSienna}{0}\textcolor{Orange}{1100} &
   \textcolor{RawSienna}{0}\textcolor{Orange}{1100} &
   \textcolor{RawSienna}{0}\textcolor{Orange}{1100} \\
-  \textbf{OR} &
+  $\OR$ &
   \textcolor{black}{$F$} &
   \textcolor{black}{1}\textcolor{gray}{0000} &
   \textcolor{black}{1}\textcolor{gray}{0000} &
@@ -380,7 +381,7 @@ essa operação.
   \textcolor{RawSienna}{1}\textcolor{Orange}{1100} &
   \textcolor{RawSienna}{1}\textcolor{Orange}{1100} \\
   \end{tabular}
-\caption{Operação $R \textbf{ OR } F=Q$. Os bits sentinelas de $R$ e $Q$ estão
+\caption{Operação $R \OR F = Q$. Os bits sentinelas de $R$ e $Q$ estão
 em marrom, enquanto os de $F$ são pretos. Os bits originais da chave $q$ são
 destacados em laranja. Ao final, $Q$ possui 4 blocos cada um com um bit
 sentinela 1 e uma cópia de $q$. \label{f:fusion-F-or-R}}
@@ -398,13 +399,13 @@ um bit 1.
     \item Formar um número $M$ com um bit $1$ no bit mais à direita de cada
     cópia desejada de $q$. 
     \item Fazer a multiplicação $q \times M = R$
-    \item Retornar $Q$, o resultado de $R$ \textbf{OR} uma palavra que contenha
-    bits 1 no índice dos bits sentinelas de $R$. 
+    \item Retornar $Q$, o resultado do $\OR$ entre $R$ e uma palavra que
+    contenha bits 1 no índice dos bits sentinelas de $R$. 
 \end{itemize} 
 
-%Obs: o resultado vai formar uma palavra perfeitamente, mesmo se $\len(q)+1$ não
-%é múltiplo de $w$? Na minha implementação sim, mas precisa levar em conta esses
-%blocos "irregulares" nas demais operações
+% Obs: o resultado vai formar uma palavra perfeitamente, mesmo se $\len(q)+1$ não
+% é múltiplo de $w$? Na minha implementação sim, mas precisa levar em conta esses
+% blocos "irregulares" nas demais operações
 
 \subsection{Soma Paralela}
 
@@ -419,12 +420,12 @@ mostra um exemplo disso para $q=1100$ e as chaves $0001,0101,1011$ e $1101$.
 \begin{figure}[h]
 \bf \centering
 \begin{tabular}{cccccc}
-\large{Comparação} & \textcolor{Orange}{$Q$} &
+Comparação & \textcolor{Orange}{$Q$} &
 \textcolor{RawSienna}{1}\textcolor{orange}{1100} &
 \textcolor{RawSienna}{1}\textcolor{orange}{1100} &
 \textcolor{RawSienna}{1}\textcolor{orange}{1100} &
 \textcolor{RawSienna}{1}\textcolor{orange}{1100} \\
-\large{Paralela} & \textcolor{cyan}{$X$} &
+Paralela & \textcolor{cyan}{$X$} &
 \textcolor{blue}{0}\textcolor{cyan}{0001} &
 \textcolor{blue}{0}\textcolor{cyan}{0101} &
 \textcolor{blue}{0}\textcolor{cyan}{1011} &
@@ -445,10 +446,10 @@ indicando o resultado da comparação, enquanto o restante do bloco é rosa.
 \end{figure}
 
 Queremos de alguma forma somar o número de bits sentinela iguais a 1. Essa
-quantidade, é o $\rank(q)$ em relação às chaves de $X$. Generalizando,
-ao fazer uma \parallelcompare entre 4 chaves de 4 bits, obtemos bits
-de interesse $a,b,c$ e $d$ igualmente espaçados numa palavra com todos os
-outros bits iguais a 0, como na Figura~\ref{f:fusion-generic-interesting-bits}.
+quantidade, é o $\rank(q)$ em relação às chaves de $X$. Generalizando, ao fazer
+uma \parallelcompare entre 4 chaves de 4 bits, obtemos bits de interesse $a,b,c$
+e $d$ igualmente espaçados numa palavra com todos os outros bits iguais a 0,
+como na Figura~\ref{f:fusion-generic-interesting-bits}.
 
 \begin{figure}[h]
 \bf \centering
@@ -555,10 +556,10 @@ dessas strings de bits precisa ser muito menor que o tamanho da palavra $w$, de
 forma que todas as chaves $x_i$ de um nó cabem intercaladas por um bit em uma
 palavra de tamanho $w$, para podermos realizar a \parallelcompare.
 
-$\parallelrank(q)$
+$\parallelrank(X,q)$
 
-\textbf{Entrada:} Uma palavra $X$ contendo as chaves de um nó $x_1,\dots
-x_n$ com um bit de espaço entre elas. Uma consulta $q$.
+\textbf{Entrada:} Uma palavra $X$ contendo as chaves $x_0,\dots x_{n-1}$ com um
+bit de espaço entre elas. Uma consulta $q$.
 
 \textbf{Saída:} O número de elementos no nó que é menor ou igual a $q$.
 
@@ -593,13 +594,13 @@ em uma palavra. Dividindo $w$ em clusters, se conseguirmos encontrar o primeiro
 cluster não vazio, precisamos achar o primeiro bit 1 apenas dentro desse
 cluster.
 
-Se vamos dividir $w$ em clusters de tamanho $b$, a questão é que valor de $b$
-minimiza o $\max \{b,\frac{w}{b}\}$? A resposta é $b=w^{1/2}$. Para identificar
+Se vamos dividir $w$ em $w/b$ clusters de tamanho $b$, nós queremos garantir
+poucos clusterss e clusters pequenos. O objetivo é encontrar qual valor de $b$
+minimiza o $\max \{b,\frac{w}{b}\}$. Como melhor explicado no final da
+Subseção~\ref{ss:veb-clusters}, a resposta é $b=w^{1/2}$. Para identificar
 clusters não-vazios, vamos construir uma string de bits com tamanho igual ao
 número de clusters, em que cada bit indica se aquele cluster está vazio ou não.
 Teremos uma estrutura como:
-
-\textit{[Como chegamos que $1/2$ minimiza a equação? - Falar isso na seção da vEB]}
 
 \begin{figure}[h]
 \centering
@@ -666,7 +667,6 @@ Teremos uma estrutura como:
 
 \end{tikzpicture}
 \end{figure}
-\textit{[Figura copiada da parte da vEB, pensar se vale tentar construir uma estrutura diferente depois]}
 
 Como cada cluster tem tamanho $\sqrt w$, para determinar seu bit mais
 significativo, precisamos fazer um rank dos bits daquele cluster em relação a um
@@ -732,7 +732,7 @@ de valor 1, na cor marrom, enquanto os outros estão zerados e estão em
 laranja.}\label{f:fusion-F-redefinition}
 \end{figure}
 
-A Figura~\ref{f:fusion-X-AND-F} mostra como obtemos $R_1$ de $X$ \textbf{AND} $F$.
+A Figura~\ref{f:fusion-X-AND-F} mostra como obtemos $R_1$ de $X \AND F$.
 
 \begin{figure}[h]
  \bf \centering
@@ -742,7 +742,7 @@ A Figura~\ref{f:fusion-X-AND-F} mostra como obtemos $R_1$ de $X$ \textbf{AND} $F
 \textcolor{PineGreen}{0000} &
 \textcolor{PineGreen}{1000} &
 \textcolor{PineGreen}{1101} \\
-AND & \textcolor{orange}{$F$} &
+$\AND$ & \textcolor{orange}{$F$} &
 \textcolor{RawSienna}{1}\textcolor{orange}{000} &
 \textcolor{RawSienna}{1}\textcolor{orange}{000} &
 \textcolor{RawSienna}{1}\textcolor{orange}{000} &
@@ -754,7 +754,7 @@ AND & \textcolor{orange}{$F$} &
 \textcolor{Violet}{1}\textcolor{DarkOrchid}{000} &
 \textcolor{Violet}{1}\textcolor{DarkOrchid}{000}
  \end{tabular}
-\caption{Operação \textbf{AND} entre $X$ e $F$. $F$ tem apenas os bits
+\caption{Operação $\AND$ entre $X$ e $F$. $F$ tem apenas os bits
 sentinelas de cada bloco, em marrom, setados. Assim, o resultado $R_1$ copia o
 primeiro bit de cada cluster de $X$ para seus bits sentinelas em roxo. Os demais
 bits de $R_1$ ficam zerados e são rosas. \label{f:fusion-X-AND-F}} 
@@ -764,8 +764,8 @@ Com $R_1$, conseguimos indicar pelo primeiro bit de cada bloco se o primeiro bit
 de cada cluster de $X$ está setado. 
 
 Agora vamos seguir para obtenção da informação se algum dos bits restantes dos
-clusters de $X$ estão setados. Para isso, iniciamos fazendo $X$ \textbf{XOR}
-$R_1$ obtendo $R_2$. Essa operação está na Figura~\ref{f:fusion-X-XOR-R1};
+clusters de $X$ estão setados. Para isso, iniciamos fazendo $X \XOR R_1$ obtendo
+$R_2$. Essa operação está na Figura~\ref{f:fusion-X-XOR-R1};
 
 \begin{figure}[h]
  \bf \centering
@@ -775,7 +775,7 @@ $R_1$ obtendo $R_2$. Essa operação está na Figura~\ref{f:fusion-X-XOR-R1};
 \textcolor{PineGreen}{0000} &
 \textcolor{PineGreen}{1000} &
 \textcolor{PineGreen}{1101} \\
-XOR & \textcolor{Violet}{$R_1$} &
+$\XOR$ & \textcolor{Violet}{$R_1$} &
 \textcolor{Violet}{0}\textcolor{DarkOrchid}{000} &
 \textcolor{Violet}{0}\textcolor{DarkOrchid}{000} &
 \textcolor{Violet}{1}\textcolor{DarkOrchid}{000} &
@@ -787,7 +787,7 @@ XOR & \textcolor{Violet}{$R_1$} &
 \textcolor{blue}{0}\textcolor{PineGreen}{000} &
 \textcolor{blue}{0}\textcolor{PineGreen}{101} 
  \end{tabular}
-\caption{Operação $R_2 = X \textbf{ XOR } R_1$. $R_1$ tem seus bits sentinelas
+\caption{Operação $R_2 = X \XOR R_1$. $R_1$ tem seus bits sentinelas
 roxos, e tem o mesmo valor dos primeiros bits dos clusters de $X$. O restante
 dos bits de $R_1$, na cor violeta, estão zerados, então obtemos $R_2$ com blocos
 contendo apenas os 3 últimos bits de cada cluster de $X$, na mesmo tom de verde,
@@ -802,18 +802,18 @@ obter como resultado dessa comparação, é saber se cada um dos blocos de $R_2$
 tem valor maior que 0, ou seja, se tem pelo menos um bit 1. Isso será indicado
 pelos bits sentinela, aqueles com valor 0 são dos clusters não vazios. Contudo,
 queremos indicar com um bit 1 os clusters não vazios, então simplesmente fazemos
-um \textbf{XOR} com $F$, obtendo afinal $R_3$. A
+um $\XOR$ com $F$, obtendo afinal $R_3$. A
 Figura~\ref{f:fusion-R3-process} mostra esse processo.
 
 \begin{figure}[h]
 \bf \centering
 \begin{tabular}{cccccc}
-\large{Comparação} & \textcolor{orange}{$F$} &
+Comparação & \textcolor{orange}{$F$} &
 \textcolor{RawSienna}{1}\textcolor{orange}{000} &
 \textcolor{RawSienna}{1}\textcolor{orange}{000} &
 \textcolor{RawSienna}{1}\textcolor{orange}{000} &
 \textcolor{RawSienna}{1}\textcolor{orange}{000} \\
-\large{Paralela} & \textcolor{blue}{$R_2$} &
+Paralela & \textcolor{blue}{$R_2$} &
 \textcolor{blue}{0}\textcolor{PineGreen}{101} &
 \textcolor{blue}{0}\textcolor{PineGreen}{000} &
 \textcolor{blue}{0}\textcolor{PineGreen}{000} &
@@ -824,7 +824,7 @@ Figura~\ref{f:fusion-R3-process} mostra esse processo.
 \textcolor{Purple}{1}\textcolor{CarnationPink}{000} &
 \textcolor{Purple}{1}\textcolor{CarnationPink}{000} &
 \textcolor{Purple}{0}\textcolor{CarnationPink}{000} \\
-\large{XOR} & \textcolor{orange}{$F$} &
+$\XOR$ & \textcolor{orange}{$F$} &
 \textcolor{RawSienna}{1}\textcolor{orange}{000} &
 \textcolor{RawSienna}{1}\textcolor{orange}{000} &
 \textcolor{RawSienna}{1}\textcolor{orange}{000} &
@@ -837,7 +837,7 @@ Figura~\ref{f:fusion-R3-process} mostra esse processo.
 \textcolor{Purple}{1}\textcolor{CarnationPink}{000} \\
 \end{tabular}
 \caption{A figura mostra nas primeiras linhas a \parallelcompare entre $F$ e
-$R_2$. Com o resultado obtido, fazemos um \textbf{XOR} com $F$, obtendo afinal
+$R_2$. Com o resultado obtido, fazemos um $\XOR$ com $F$, obtendo afinal
 $R_3$. $R_3$ indica com seus bits sentinelas de valor 1 se os blocos de $R_2$
 são maiores que $0$, ou seja, seus os últimos 3 bits dos clusters de $X$ não
 estão vazios. \label{f:fusion-R3-process}}
@@ -846,7 +846,7 @@ estão vazios. \label{f:fusion-R3-process}}
 Já conseguimos antes $R_1$, que tem primeiro bit de cada bloco seu nos dizendo
 se o primeiro bit daquele cluster em $X$ está setado. Já os blocos de $R_3$ nos
 dizem se pelo menos um dos bits restantes naquele cluster está. Com um simples
-\textbf{OR}, conseguimos uma string de bits $R$ que informa se cada cluster de
+$\OR$, conseguimos uma string de bits $R$ que informa se cada cluster de
 $X$ tem um bit 1 ou não. A Figura~\ref{f:fusion-R1-OR-R3}
 
 \begin{figure}[h]
@@ -857,7 +857,7 @@ $X$ tem um bit 1 ou não. A Figura~\ref{f:fusion-R1-OR-R3}
 \textcolor{Violet}{0}\textcolor{DarkOrchid}{000} &
 \textcolor{Violet}{1}\textcolor{DarkOrchid}{000} &
 \textcolor{Violet}{1}\textcolor{DarkOrchid}{000} \\
-\large{OR} & \textcolor{Purple}{$R_3$} &
+$\OR$ & \textcolor{Purple}{$R_3$} &
 \textcolor{Purple}{1}\textcolor{CarnationPink}{000} &
 \textcolor{Purple}{0}\textcolor{CarnationPink}{000} &
 \textcolor{Purple}{0}\textcolor{CarnationPink}{000} &
@@ -869,7 +869,7 @@ $X$ tem um bit 1 ou não. A Figura~\ref{f:fusion-R1-OR-R3}
 \textcolor{PineGreen}{1}\textcolor{LimeGreen}{000} &
 \textcolor{PineGreen}{1}\textcolor{LimeGreen}{000} 
 \end{tabular}
-\caption{Figura mostrando $R = R_1 \textbf{ OR } R_3$. $R_1$ informa com seus
+\caption{Figura mostrando $R = R_1 \OR R_3$. $R_1$ informa com seus
 bits sentinelas de cor violeta se o primeiro bit de cada cluster de $X$ vale 1.
 Já $R_3$ tem nos bits sentinelas roxos a informação se os bits restantes dos
 clusters de $X$ tem pelo menos um bit 1. O resultado $R$ tem os bits sentinelas
@@ -927,11 +927,12 @@ bloco da palavra. Os pontos de interrogação representam bits que não nos
 interessam e podem assumir qualquer valor. \label{f:fusion-sketch-sum}}
 \end{figure}
 
-A técnica para fazer isso se chama \textit{Sketching} e será vista mais a fundo
-na próxima seção. Por ora, podemos ter a intuição que precisamos realizar deslocamentos
-de tamanho igual ao número de bits que não nos interessam. Nesse caso, são 3
-bits, então simplesmente precisamos de uma string de bits que tenha um bit 1 na
-primeira posição e repetir um bit 1 a cada 3 bits, $M=001001001001$.
+A técnica para fazer isso se chama \emph{compressão de chaves} e será vista mais
+a fundo na próxima seção. Por ora, podemos ter a intuição que precisamos
+realizar deslocamentos de tamanho igual ao número de bits que não nos
+interessam. Nesse caso, são 3 bits, então simplesmente precisamos de uma string
+de bits que tenha um bit 1 na primeira posição e repetir um bit 1 a cada 3 bits,
+$M=001001001001$.
 
 Os bits que nos interessam estarão posicionados no cluster mais à esquerda da
 palavra original. Aplicamos uma máscara para zerar todos os outros bits e
@@ -985,19 +986,15 @@ palavra desse tamanho.
 
 Denominaremos o índice do primeiro cluster não vazio como $c$, lembrando que
 contamos os clusters da direita para a esquerda iniciando no índice 0. O rank de
-$C$ em relação a $P$ será denominado $\rank(P,C)$ e nos diz
+$C$ em relação a $P$ será denominado $\parallelrank(P,C)$ e nos diz
 objetivamente o número de potências de 2 em $P$ menores ou iguais a $C$. Para
 obter o índice $c$ então, precisamos fazer a conta:
 \[
-c=\rank(P,C)-1
+c=\parallelrank(P,C)-1
 \]
 
 É evidente que, no nosso exemplo, o rank de $C$ é 4, então podemos concluir que
 o cluster 3 de $X$ não está vazio.
-
-\textit{[Pensar numa notação para o \rank em relação a $P$ em contraste
-com a definição anterior que fiz, em que o $\rank(q)$ está atrelado
-exclusivamente às chaves de um nó]}
 
 \subsubsection{Encontrar o primeiro bit 1 no cluster}
 
@@ -1020,12 +1017,11 @@ $X$, representado como $X_3$ na Figura~\ref{f:fusion-X-3-cluster}.
 Para encontrar o primeiro bit 1, a mesma lógica se aplica. 
 
 \[
-d=\rank(P,X_3)-1
+d=\parallelrank(P,X_3)-1
 \]
 
-Computando o rank de $(X_3)$ em relação a $P$, encontramos o valor 3, e,
-portanto, $d=2$. Por fim, obtemos o índice do primeiro bit setado de $X$ fazendo
-a conta:
+Computando o rank de $X_3$ em relação a $P$, encontramos o valor 3, e, portanto,
+$d=2$. Por fim, obtemos o índice do primeiro bit setado de $X$ fazendo a conta:
 
 \[
 \msb(X) = c\sqrt{w} + d
@@ -1120,7 +1116,7 @@ $\msb(X)$
     \item Retornar $c\sqrt{w}+d$
 \end{itemize}
 
-\section{Sketching}
+\section{Compressão de chaves}
 
 Vimos diversas técnicas muito poderosas para manipulação de bits que conseguem
 resultados impressionantes para pequenas strings de bits, de tamanho muito menor
@@ -1136,8 +1132,9 @@ seria possível realizar o \parallelrank em $O(1)$, pois precisamos que todas as
 $k$ chaves caibam em um vetor de tamanho $w$, ainda separadas por um bit para a
 \parallelcompare.
 
-A solução para isso é uma técnica chamada \emph{sketching}, que busca comprimir
-uma chave para que ela seja representada por poucos bits.
+A solução para isso é uma técnica chamada \emph{compressão de chaves}, ou também
+\textit{sketching}, que busca comprimir uma chave para que ela seja representada
+por poucos bits.
 
 \subsection{Visão da trie}
 
@@ -1251,26 +1248,27 @@ embaixo.\label{f:fusion-trie}}
 \end{figure}
 
 Destacamos em vermelho os nós de ramificação, que possuem 2 filhos. Note que,
-conseguimos diferenciar as chaves $x_0,x_1,x_2,x_3$ e $x_4$ apenas pelo valor do bit
-a seguir da ramificação, circulamos os níveis com esses bits. Se tomarmos apenas
-esses valores, sublinhados nas strings de bits das folhas, obtemos o
-\textit{sketch} de cada chave, logo abaixo na figura. Vale mencionar que os
-sketches são todos distintos e preservam a ordem das chaves.
+conseguimos diferenciar as chaves $x_0,x_1,x_2,x_3$ e $x_4$ apenas pelo valor do
+bit a seguir da ramificação, circulamos os níveis com esses bits. Se tomarmos
+apenas esses valores, sublinhados nas strings de bits das folhas, obtemos a
+compressão de cada chave. Vamos denominar esse valor como $\sketch(x_i)$. Vale
+mencionar que os \textit{sketches} são todos distintos e preservam a ordem das
+chaves.
 
 De forma geral, para um nó da Fusion Tree, essa trie teria $k$ folhas e altura
 $w$, totalizando $k-1$ nós de ramificação. Como podemos ver, um mesmo nível pode
 conter mais de um nó de ramificação, então temos $\leq k-1$ níveis. Cada nível
-determina os bits que denominaremos importantes, eles são os bits que de fato
-diferenciam cada chave. Os definimos como
+determina o que chamaremos de \emph{bits importantes}, eles são os bits que de
+fato diferenciam cada chave. Os definimos como
 \[
-b_0<b_1<\dots <b_{r-1}
+b_0<b_1<\dots <b_{r-1},
 \]
 
 onde $r<k$. No pior dos casos, temos um bit importante para cada chave do nó, ou
 seja, o número total desses bits é $rk = O(w^{2/5})$. 
 
-Um \textit{sketch} perfeito de $x$ extrai apenas os bits $b_0,b_1,\dots,
-b_{r-1}$ de $x$. Dessa forma, o i-ésimo bit do \textit{sketch}$(x)$ é o bit de
+Uma compressão perfeita da chave $x$ extrai apenas os bits $b_0,b_1,\dots,
+b_{r-1}$ de $x$. Dessa forma, o i-ésimo bit do $\sketch(x)$ é o bit de
 índice $b_i$ em $x$. Por exemplo, para nosso $x_2=010011$, temos a
 Figura~\ref{f:fusion-sketch}.
 
@@ -1316,15 +1314,15 @@ Aqui, $b_0=0,b_1=1$ e $b_2=3$.
 
 Essa operação pode ser feita em tempo constante, mais tarde vamos ver como.
 
-\subsection{Desketchifying}
+\subsection{Descomprimindo chaves}
 
 Problema: dada uma consulta $q$ queremos saber onde ela se encaixa entre as
-chaves $x_i$. Apenas com o \emph{sketch} não conseguimos determinar seu
-sucessor/predecessor, pois os \emph{sketches} foram construídos para
-diferenciar apenas os $x_i$. A Figura~\ref{f:fusion-query-search} a seguir
-mostra uma trie completa para 4 bits. Os caminhos em azul com linhas mais
-grossas indicam as chaves $x_0=0000,x_1=0010,,x_2=1100$ e $x_3=1111$. Já o
-caminho verde tracejado é onde ficaria a consulta $q=0101$.
+chaves $x_i$. Apenas com as chaves comprimidas não conseguimos determinar seu
+sucessor/predecessor, pois elas foram construídas para diferenciar apenas os
+$x_i$. A Figura~\ref{f:fusion-query-search} a seguir mostra uma trie completa
+para 4 bits. Os caminhos em azul com linhas mais grossas indicam as chaves
+$x_0=0000,x_1=0010,,x_2=1100$ e $x_3=1111$. Já o caminho verde tracejado é onde
+ficaria a consulta $q=0101$.
 
 \begin{figure}[h]
 \centering
@@ -1457,22 +1455,23 @@ $x_0$ não é predecessor nem sucessor de $q$.\label{f:fusion-query-search}}
 \end{figure}
 
 Podemos visualizar que $q$ tem como predecessor $x_1$ e como sucessor $x_2$.
-Contudo, se compararmos apenas o \textit{sketch}$(q)$ com os sketches das
+Contudo, se compararmos apenas o $\sketch(q)$ com os \textit{sketches} das
 chaves, vamos encontrar que seus vizinhos são $x_0$ e $x_1$.
 
 \enlargethispage{-4\baselineskip}
 
 De forma geral, dada uma consulta $q$, vamos supor que conseguimos computar seu
-\parallelrank entre o \textit{sketch} das chaves do nó, obtendo que
-$\sketch(x_i)\leq \sketch(q) \leq \sketch(x_{i+1})$. Nós
-queremos descobrir aonde na árvore que o $q$ ``caiu'' da árvore azul, esse nó
-$n$ está marcado na Figura~\ref{f:fusion-query-search} e é o \textit{menor ancestral comum} entre a folha de $q$ e as folhas de $x_i$ e $x_{i+1}$.
+\parallelrank entre as chaves comprimidas do nó, obtendo que $\sketch(x_i)\leq
+\sketch(q) \leq \sketch(x_{i+1})$. Nós queremos descobrir aonde na árvore que o
+$q$ ``caiu'' da árvore azul, esse nó $n$ está marcado na
+Figura~\ref{f:fusion-query-search} e é o \textit{menor ancestral comum} entre a
+folha de $q$ e as folhas de $x_i$ e $x_{i+1}$.
 
 Na perspectiva dos bits, esse bit é o momento em que as strings de bits de $q$
-difere das de $x_i$ ou $x_{i+1}$. Definimos o $\lcp(a,b)$
-(\textit{longest common prefix}, ou maior prefixo comum) como o tamanho da maior string de bits igual em
-$a$ e $b$ desde o ínicio. Para o nosso exemplo, vamos comparar $q$ com $x_0$ e
-$x_{1}$ na Figura~\ref{f:fusion-lcp-query-keys}.
+difere das de $x_i$ ou $x_{i+1}$. Definimos o $\lcp(a,b)$ (\textit{longest
+common prefix}, ou maior prefixo comum) como o tamanho da maior string de bits
+igual em $a$ e $b$ desde o ínicio. Para o nosso exemplo, vamos comparar $q$ com
+$x_0$ e $x_{1}$ na Figura~\ref{f:fusion-lcp-query-keys}.
 
 \begin{figure}[!hbtp]
 \centering
@@ -1491,17 +1490,19 @@ $x_1$ &
 destacado em marrom.\label{f:fusion-lcp-query-keys}} 
 \end{figure}
 
-\textit{[talvez pensar em um exemplo que o LCP de algum $x_i$ é maior que o outro - quando isso ocorre?]}
+% TODO:
+% Talvez pensar em um exemplo que o LCP de algum $x_i$ é maior que o outro - quando isso ocorre?]}
 
 \subsubsection{Longest Common Prefix}
 
-\textit{[talvez fazer essa seção logo após o $\msb$ mesmo?]}
+% REVIEW:
+% Talvez fazer essa seção logo após o $\msb$ mesmo?]}
 
 Dadas duas palavras $a$ e $b$ de tamanho $w$, conseguimos calcular o
 $\lcp(a,b)$ em tempo constante utilizando a técnica do $\msb$
 vista anteriormente.
 
-Para isso, primeiro computamos $a$ \textbf{XOR} $b$, obtendo uma string de bits
+Para isso, primeiro computamos $a \XOR b$, obtendo uma string de bits
 $c$ em que os bits mais à esquerda são todos zeros, até que chegamos em um bit
 onde $a$ e $b$ são diferentes. A Figura~\ref{f:fusion-lcp-xor} mostra um exemplo
 disso:
@@ -1513,15 +1514,15 @@ disso:
 \begin{tabular}{cccccc}
 & $a$ &
 \textcolor{Brown}{010111001}\textcolor{Cyan}{1}\textcolor{Gray}{011001} \\
-XOR & $b$ &
+$\XOR$ & $b$ &
 \textcolor{Brown}{010111001}\textcolor{Red}{0}\textcolor{Gray}{001011}  \\
       \hline
 & $c$ &
 \textcolor{black}{000000000}\textcolor{Orange}{1}\textcolor{gray}{010010}
 \end{tabular}
-} \caption{Operação de \textbf{XOR} entre duas strings de bits $a$ e $b$. O
+} \caption{Operação de $\XOR$ entre duas strings de bits $a$ e $b$. O
 $\lcp$ entre elas está destacado em marrom, com o primeiro bit que as
-diferencia em azul e vermelho. O resultado do \textbf{XOR} é $c$, com os bits do
+diferencia em azul e vermelho. O resultado do $\XOR$ é $c$, com os bits do
 $\lcp$ em preto e o primeiro bit diferente, o 1 mais à esquerda, em
 laranja.\label{f:fusion-lcp-xor}}
 \end{figure}
@@ -1538,12 +1539,12 @@ Aqui então, $\lcp(a,b)=9$.
 
 \subsubsection{Voltando}
 
-Conseguimos calcular em $O(1)$ o $\lcp(q, x_i)$ e o $\lcp(q,
-x_{i+1})$. Vamos definir que o maior entre esses LCPs é o prefixo $p$ e seu
-tamanho é $y$. O nó $n$ corresponde ao caminho desse prefixo. A subárvore do
-filho de $n$ que contém $q$ obrigatoriamente não possui nenhuma chave nela.
-Portanto, na subárvore do outro filho de $n$, que está a chave $x_i$ ou
-$x_{i+1}$ de maior $\lcp$, temos o predecessor ou sucessor de $q$.
+Conseguimos calcular em $O(1)$ o $\lcp(q, x_i)$ e o $\lcp(q, x_{i+1})$. Vamos
+definir que o maior entre esses LCPs é o prefixo $p$ e seu tamanho é $y$. O nó
+$n$ corresponde ao caminho desse prefixo. A subárvore do filho de $n$ que contém
+$q$ obrigatoriamente não possui nenhuma chave nela. Portanto, na subárvore do
+outro filho de $n$, que está a chave $x_i$ ou $x_{i+1}$ de maior $\lcp$, temos o
+predecessor ou sucessor de $q$.
 
 Para saber se $q$ é o filho direito ou esquerdo de $n$, basta consultar o
 $y+1$-ésimo bit de $q$, que é o primeiro bit diferente do prefixo $p$. Para
@@ -1571,33 +1572,37 @@ Tree:
 
 \begin{itemize}
     \item Computamos $\sketch(q)$
-    \item Encontramos seu \parallelrank entre os \emph{sketches} das
-    chaves, obtendo o índice $i$.
+    \item Encontramos seu \parallelrank entre os \textit{sketches} das chaves,
+    obtendo o índice $i$.
     \item Encontramos $y= \max\{\lcp(q, x_i),\lcp(q, x_{i+1})\}$
     \item Computamos $e$
-    \item Encontramos o \parallelrank do $\sketch(e)$ entre os
-    \textit{sketches} das chaves.
-    \item O predecessor/sucessor do $\sketch(e)$ entre os
-    \textit{sketches} é também o predecessor/sucessor de $q$ entre as chaves.
+    \item Encontramos o \parallelrank do $\sketch(e)$ entre os \textit{sketches}
+    das chaves.
+    \item O predecessor/sucessor do $\sketch(e)$ entre os \textit{sketches} é
+    também o predecessor/sucessor de $q$ entre as chaves.
 \end{itemize}
 
 Conseguimos assim encontrar em tempo $O(1)$ qual o galho que vamos descer desse
 nó para continuar a busca pelo predecessor ou sucessor de $q$. Ou, caso já
 estejamos em uma folha, a resposta da busca.
 
-\section{Sketching Aproximado}
+\section{Compressão aproximada de chaves}
 
-A tarefa de computar um \textit{sketch} perfeito não é tão simples. Para bits
-importantes perfeitamente espaçados, como em $C$ no cálculo do $\msb$, é
+A tarefa de computar a compressão perfeita de uma chave não é tão simples. Para
+bits importantes perfeitamente espaçados, como em $C$ no cálculo do $\msb$, é
 intuitivo pensar no multiplicador adequado para obter o \textit{sketch}.
 Contudo, no caso geral, as coisas são mais complicadas, os bits importantes
 estão espalhados de forma aleatória na string de bits. A ideia será então
 espalhá-los em um padrão \emph{previsível}, independente da chave, de forma que
-o resultado final do \textit{sketch} aproximado tenha tamanho $O(w^{4/5})$. Como
-temos $k=O(w^{1/5})$ chaves, nossos sketches compactados em um único vetor
-ocuparão espaço $O(w)$, nos permitindo fazer o \parallelrank.
+o resultado final da compressão aproximada tenha tamanho $O(w^{4/5})$. Como
+temos $k=O(w^{1/5})$ chaves, nossos \textit{sketches} compactados em um único
+vetor ocuparão espaço $O(w)$, nos permitindo fazer o \parallelrank.
 
-Vamos dizer que queremos computar o \textit{sketch} aproximado de uma chave $x$.
+Vamos dizer que queremos computar a compressão aproximada de uma chave $x$. Vale
+ressaltar que na notação usada a partir de agora $x_i$ representa o i-ésimo bit
+de uma chave $x$. Anteriormente usamos $x_i$ para identificar a i-ésima chave de
+um nó da Fusion Tree.
+
 Primeiro, aplicamos uma máscara para obter apenas os bits importantes de $x$,
 colocando os numa string de bits $x'$. Suponha que temos uma string de bits $B$
 em que todo bit em índice $b_i$ é 1 e o restante é zero, isso é definido como
@@ -1609,7 +1614,7 @@ Essa string de bits pode ser obtida simplesmente comparando todas as $k$ chaves
 do nó entre si. Tomando um tempo $O(k^2)$, esse custo já está previsto no nosso
 pré-processamento polinomial.
 
-Com isso, a conta fica muito fácil, basta fazer $x \textbf{ AND } B$. A
+Com isso, a conta fica muito fácil, basta fazer $x \AND B$. A
 Figura~\ref{f:fusion-approx-sketch-and} mostra um exemplo para
 $x=10010110001110110$ em que $b_0=1,b_2=6,b_3=7,b_4=10$ e $b_5=14$.
 
@@ -1620,13 +1625,13 @@ $x=10010110001110110$ em que $b_0=1,b_2=6,b_3=7,b_4=10$ e $b_5=14$.
 \begin{tabular}{cccc}
 & \textcolor{PineGreen}{$x$} &
 \textcolor{LimeGreen}{10}\textcolor{PineGreen}{0}\textcolor{LimeGreen}{101}\textcolor{PineGreen}{1}\textcolor{LimeGreen}{00}\textcolor{PineGreen}{01}\textcolor{LimeGreen}{1101}\textcolor{PineGreen}{1}\textcolor{LimeGreen}{0}   \\
-AND & \textcolor{Red}{$B$} &
+$\AND$ & \textcolor{Red}{$B$} &
 \textcolor{Gray}{00}\textcolor{Red}{1}\textcolor{Gray}{000}\textcolor{Red}{1}\textcolor{Gray}{00}\textcolor{Red}{11}\textcolor{Gray}{0000}\textcolor{Red}{1}\textcolor{Gray}{0}  \\
       \hline
 & \textcolor{PineGreen}{$x'$} &
 \textcolor{YellowGreen}{00}\textcolor{PineGreen}{0}\textcolor{YellowGreen}{000}\textcolor{PineGreen}{1}\textcolor{YellowGreen}{00}\textcolor{PineGreen}{01}\textcolor{YellowGreen}{0000}\textcolor{PineGreen}{1}\textcolor{YellowGreen}{0}
 \end{tabular}
-} \caption{Figura representando o resultado da operação \textbf{AND} entre uma
+} \caption{Figura representando o resultado da operação $\AND$ entre uma
 chave $x$ e a string de bits $B$, que tem apenas os bits de índice $b_i$, os
 bits importantes, setados. Os bits de índice de índice $b_i$ de $x$ estão em
 verde escuro, enquanto os de $B$ estão em vermelho. O resultado, $x'$, preservou
@@ -1644,8 +1649,6 @@ x' \times m & = \left( \sum_{i=0}^{r-1} x_{b_i}2^{b_i} \right) \times \left( \su
               & =  \sum_{i=0}^{r-1}\sum_{j=0}^{r-1} x_{b_i}2^{b_i+m_j} 
 \end{align}
 
-\textit{[notação aqui é $x_i=x[i]$, o i-ésimo bit da chave $x$, mas antes usamos $x_i$ como uma das chaves do nó...]}
-
 É evidente que apenas os bits $x_{b_i}$ vão sobreviver, mas eles estarão
 deslocados $m_j$ posições do seu índice original, $b_i$.
 
@@ -1657,8 +1660,8 @@ $m_0,m_1,\dots,m_{r-1}$ de forma que:
     colisões quando somarmos os bits.
     \item $b_0+m_0<b_1+m_1<\dots<b_{r-1}+m_{r-1}$. Isso significa que a ordem
     dos bits importantes é preservada.
-    \item $(b_{r-1}+m_{r-1})-(b_0+m_0)=O(r^4)=O(w^{4/5})$. Para que o tamanho do
-    sketch aproximado seja pequeno. 
+    \item $(b_{r-1}+m_{r-1})-(b_0+m_0)=O(r^4)=O(w^{4/5})$. Para que o tamanho da
+    compressão aproximada seja pequeno. 
 \end{enumerate}
 \end{proposicao}
 
@@ -1666,9 +1669,12 @@ $m_0,m_1,\dots,m_{r-1}$ de forma que:
 
 Para o item (1), vamos fazer algo ainda mais forte. Vamos escolher
 $m_0',m_1',\dots m_{r-1}'<r^3$ tais que $b_i+m_j'$ são distintos $\mod r^3$ para
-$\forall i,j$. \textit{[Nota do Demaine diz que vale para $i\neq j$, caso $i=j$
-então podemos ter $b_i \equiv b_i' \mod r^3$ , mas ainda assim $b_i\neq b_i'$,
-como precisamos $-$ revisar isso]}
+$\forall i,j$. 
+
+% REVIEW:
+% Nota do Demaine diz que vale para $i\neq j$, caso $i=j$ então podemos ter 
+% $b_i \equiv b_i' \mod r^3$ , mas ainda assim $b_i\neq b_i'$, como precisamos
+% revisar isso
 
 Podemos provar isso por indução. Primeiro, pegamos $m_0',m_1',\dots,m_{t-1}'$
 que satisfazem a condição. Queremos escolher agora um $m_t'$ tal que $m_t'\neq
@@ -1784,11 +1790,11 @@ resultado da multiplicação já ficará dentro dos limites de uma palavra.
 
 \section{Concluindo a Fusion Tree}
 
-Com o \emph{sketching} aproximado, conseguimos obter uma string de bits de
+Com a compressão aproximada de chaves, conseguimos obter uma string de bits de
 tamanho $O(w^{4/5})$ contendo os bits importantes de uma chave $x$ em um padrão
 previsível. Um nó possui $k=O(w^{1/5})$ chaves e, portanto, conseguimos reunir
-seus sketches aproximados em um vetor de tamanho $O(w)$. Isso permite realizar o
-\parallelrank de uma consulta $q$ entre as chaves de um nó da Fusion
+seus \textit{sketches} aproximados em um vetor de tamanho $O(w)$. Isso permite
+realizar o \parallelrank de uma consulta $q$ entre as chaves de um nó da Fusion
 Tree.
 
 Com a operação do \parallelrank garantida, a busca na Fusion
@@ -1800,23 +1806,25 @@ trabalho feito em cada nó. No nosso caso, $f(b)=O(1)$ e a ordem é $b=w^{1/5}$.
 Dessa forma, uma consulta de predecessor/sucessor na Fusion Tree leva tempo
 $O(\log_w n)$.
 
-\textit{[Fazer um exemplo completo com algumas chaves e uma busca]}
+% TODO:
+% Fazer um exemplo completo com algumas chaves e uma busca
 
 \section{Resultados posteriores}
 
 \cite{An96} introduziu uma estrutura que ele chamou de \textit{Exponential
 Search Tree}, que na prática é uma melhoria da Fusion Tree com suporte a
 inserção e remoção, ou seja, resolve o problema dinâmico do predecessor. A sua
-ideia principal é usar uma Fusion Tree com o fator de ramificação dos nós
-caindo geometricamente de um nível para outro da árvore. Ele obteve nesse artigo
-o tempo amortizado de $O(\log_w n + \lg \lg n)$ para as operações de inserção e
+ideia principal é usar uma Fusion Tree com o fator de ramificação dos nós caindo
+geometricamente de um nível para outro da árvore. Ele obteve nesse artigo o
+tempo amortizado de $O(\log_w n + \lg \lg n)$ para as operações de inserção e
 remoção.
 
 \cite{Ra96} mostrou que uma versão dinâmica da Fusion Tree é possível obtendo
 inserção e remoção com tempo \emph{esperado} $O(\log_w n)$. Isso é baseado em
-realizar \textit{sketching} mais próximo de um \textit{hashing}.
+realizar a compressão de chaves mais próxima de um \textit{hashing}.
 
-%Seria bom falar de Patrascu-Thorup aqui (https://arxiv.org/pdf/1408.3045v2)
+% TODO:
+% Seria bom falar de Patrascu-Thorup aqui (https://arxiv.org/pdf/1408.3045v2)
 
 %%% Local Variables:
 %%% mode: latex
