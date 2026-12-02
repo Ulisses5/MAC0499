@@ -274,13 +274,16 @@ Computação --- Universidade de São Paulo\vspace{-15pt}}
     \begin{tikzpicture}[]
 
         % 1. Desenha o vetor A na base
-        \def\bitvals{0,0,1,1,0,1,0,1,0,0,0,1,0,0,0,0}
+        \def\bitvals{0,0,0,1,0,1,0,1,0,0,0,1,0,0,0,0}
         \foreach \val [count=\i from 0] in \bitvals {
-            \ifnum\i=11
+            \ifnum\i=7
                 \node[array cell, fill=Lavender] (A\i) at ($(0,0) + (\i*0.55, 0)$) {\val};
-            \else
-                \node[array cell] (A\i) at ($(0,0) + (\i*0.55, 0)$) {\val};
-            \fi
+              \else\ifnum\i=2 
+                  \node[array cell, fill=Cyan] (A\i) at ($(0,0) + (\i*0.55, 0)$) {\val};
+                \else
+                  \node[array cell] (A\i) at ($(0,0) + (\i*0.55, 0)$) {\val};
+                \fi
+              \fi
             \node[array index, below=of A\i] {\i};
         }
         \node[left=0.2cm of A0, font=\footnotesize] {$A$};
@@ -305,7 +308,7 @@ Computação --- Universidade de São Paulo\vspace{-15pt}}
         \path ($(A0.north)!.5!(A15.north)$) ++(-0.825, 2.0) coordinate (sum_pos);
 
         \foreach \val [count=\i from 0] in {1, 1, 1, 0} {
-            \ifnum\i=2
+            \ifnum\i=1
                 \node[array cell,  fill=Orchid] (sum\i) at ($(sum_pos) + (\i*0.55, 0)$) {\val};
             \else
                 \node[array cell] (sum\i) at ($(sum_pos) + (\i*0.55, 0)$) {\val};
@@ -315,6 +318,8 @@ Computação --- Universidade de São Paulo\vspace{-15pt}}
 
         \node[left=0.2cm of sum0, font=\footnotesize] {Sumário};
 
+        \node[left=-5.5cm of sum0, font=\footnotesize] {min = 2};        
+
         % 5. Conexões entre o Summary e os Braces
         \draw (sum0.south) -- (b0.north);
         \draw (sum1.south) -- (b1.north);
@@ -323,13 +328,13 @@ Computação --- Universidade de São Paulo\vspace{-15pt}}
 
     \end{tikzpicture}
     } 
-    \caption{Exemplo para $u=16$ e $S=\{2,3,5,7,11\}$. O elemento $x=11$ é
-    decomposto nas coordenadas $c=2$, com o cluster pintado de roxo, e $i=3$,
-    pintado de rosa. \label{poster:veb-clusters-x}}
+    \caption{Exemplo para $u=16$ e $S=\{2,3,5,7,11\}$. O elemento $x=7$ é
+    decomposto nas coordenadas $c=1$, com o cluster pintado de roxo, e $i=3$,
+    pintado de rosa. O mínimo de $S$, $2$, não é guardado na posição ciano. \label{poster:veb-clusters-x}}
     \end{figure}
 
     Além dessa estrutura recursiva, cada árvore vEB não-vazia contém campos \emph{min} e \emph{max}.
-    Por motivos técnicos que não serão apresentados aqui, o valor mínimo não é guardado nos clusters (mas o fazemos na figura por simplicidade).
+    O valor mínimo não é guardado nos clusters, o que possibilita inserções rápidas.
     %Definimos que uma vEB $V$ de tamanho de universo $u$ e
     %tamanho de palavra $w$ contém:
 
@@ -716,7 +721,7 @@ Computação --- Universidade de São Paulo\vspace{-15pt}}
 
 \end{columns}
 
-\vspace{-8pt}
+%\vspace{-8pt}
 \begin{columns}[t] % the [t] options aligns the columns content at the top
 %--the left column-------------------------------------------------------------
 \begin{column}{0.8\paperwidth}
