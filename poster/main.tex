@@ -247,11 +247,11 @@ Computação --- Universidade de São Paulo\vspace{-15pt}}
     \vskip1ex
 
     O cerne da estrutura está na divisão recursiva do universo em $\sqrt{u}$
-    clusters de tamanho $\sqrt{u}$, que serão também árvores vEB. Na base da
-    recursão, usamos vetores de bits com o tamanho atual do universo, indicando
+    clusters de tamanho $\sqrt{u}$, que serão também árvores vEB (exceto na base da
+    recursão, onde usamos vetores de bits de tamanho $w$, indicando
     com bits 0 ou 1 se cada um dos elementos daquele cluster está presente ou
-    não no conjunto $S$. Além disso, construímos estruturas de sumário, que
-    serão árvores vEB de tamanho $\sqrt{u}$ que armazenam os índices dos clusters não-vazios.
+    não no conjunto $S$). Além disso, uma árvore vEB guarda um \emph{sumário}, que
+    é uma árvore vEB de tamanho $\sqrt{u}$ que armazena os índices dos clusters não-vazios.
 
     \vskip1ex
 
