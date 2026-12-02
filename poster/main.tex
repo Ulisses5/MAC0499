@@ -46,6 +46,10 @@
 \newcommand{\Predecessor}{\operatorname{Predecessor}}
 \newcommand{\Sucessor}{\operatorname{Sucessor}}
 
+\newcommand{\OR}{\mathbin{\textup{\textsc{OR}}}}
+\newcommand{\AND}{\mathbin{\textup{\textsc{AND}}}}
+\newcommand{\XOR}{\mathbin{\textup{\textsc{XOR}}}}
+
 % Adaptado da biblioteca de estilo de pseudocódigo do CLRS, definição do \id
 %\newcommand{\var}[1]{\ensuremath{\mathop{\mathit{#1}}\nolimits}}
 \newcommand{\var}[1]{\ensuremath{\text{\fontfamily{ptm}\selectfont\textit{#1}}}}
@@ -449,7 +453,7 @@ Computação --- Universidade de São Paulo\vspace{-15pt}}
             \end{figure}
 
             Para preservar apenas os bits que nos interessam, basta fazer
-            \textit{AND} com uma palavra $F$ que tem bits ligados apenas nas
+            $\AND$ com uma palavra $F$ que tem bits ligados apenas nas
             posições de interesse.
 
             \end{block}
@@ -486,7 +490,7 @@ Computação --- Universidade de São Paulo\vspace{-15pt}}
                 \begin{tabular}{cccccc}
                 & \textcolor{Orange}{$q$} & & & &
                 \textcolor{Orange}{\phantom{0}1100} \\
-                $\times$ & \textcolor{Red}{M} &
+                $\times$ & \textcolor{Red}{$M$} &
                 \textcolor{RawSienna}{0}\textcolor{Red}{0001} &
                 \textcolor{RawSienna}{0}\textcolor{Red}{0001} &
                 \textcolor{RawSienna}{0}\textcolor{Red}{0001} &
@@ -507,7 +511,7 @@ Computação --- Universidade de São Paulo\vspace{-15pt}}
                 \textcolor{gray}{00000} & 
                 \textcolor{gray}{00000} \\
                 \hline
-                & \textcolor{RawSienna}{R} &
+                & \textcolor{RawSienna}{$R$} &
                 \textcolor{RawSienna}{0}\textcolor{Orange}{1100} &
                 \textcolor{RawSienna}{0}\textcolor{Orange}{1100} &
                 \textcolor{RawSienna}{0}\textcolor{Orange}{1100} &
@@ -517,19 +521,19 @@ Computação --- Universidade de São Paulo\vspace{-15pt}}
                 intermediárias que resultam no produto final.}
             \end{figure}
 
-            Fazer um simples \textit{OR} com a palavra $F$, que tem bits
+            Fazer um simples $\OR$ com a palavra $F$, que tem bits
             ligados apenas nos índices dos bits de espaçamento, produz o
             resultado desejado.
 
             \begin{figure}[H]
             \bf \centering
             \begin{tabular}{cccccc}
-            & \textcolor{RawSienna}{R} &
+            & \textcolor{RawSienna}{$R$} &
             \textcolor{RawSienna}{0}\textcolor{Orange}{1100} &
             \textcolor{RawSienna}{0}\textcolor{Orange}{1100} &
             \textcolor{RawSienna}{0}\textcolor{Orange}{1100} &
             \textcolor{RawSienna}{0}\textcolor{Orange}{1100} \\
-            \textbf{OR} &
+            $\OR$ &
             \textcolor{black}{$F$} &
             \textcolor{black}{1}\textcolor{gray}{0000} &
             \textcolor{black}{1}\textcolor{gray}{0000} &
@@ -542,7 +546,7 @@ Computação --- Universidade de São Paulo\vspace{-15pt}}
             \textcolor{RawSienna}{1}\textcolor{Orange}{1100} &
             \textcolor{RawSienna}{1}\textcolor{Orange}{1100} \\
             \end{tabular}
-                \caption{Operação $R \textbf{ OR } F$ para obter $Q$.}
+                \caption{Operação $R \OR F$ para obter $Q$.}
             \end{figure}
             \end{block}
 
@@ -755,7 +759,7 @@ Computação --- Universidade de São Paulo\vspace{-15pt}}
       \end{thebibliography}}
   \end{multicols}
   % \hfill{\includegraphics[height=6cm]{logo-ime.svg}}
-    \end{block}
+\end{block}
 
 % ---------------------------------------------------------------------------- %
 \end{frame}
