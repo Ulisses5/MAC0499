@@ -4,42 +4,49 @@
 
 % As palavras-chave são obrigatórias, em português e em inglês, e devem ser
 % definidas antes do resumo/abstract. Acrescente quantas forem necessárias.
-\palavraschave{Palavra-chave1, Palavra-chave2, Palavra-chave3}
+\palavraschave{estrutura de dados, modelos computacionais, word RAM, árvores de
+van Emde Boas, fusion trees}
 
-\keywords{Keyword1,Keyword2,Keyword3}
+\keywords{data structures, computational models, word RAM, van Emde Boas trees,
+fusion trees}
 
 % O resumo é obrigatório, em português e inglês. Estes comandos também
 % geram automaticamente a referência para o próprio documento, conforme
 % as normas sugeridas da USP.
 \resumo{
-Elemento obrigatório, constituído de uma sequência de frases concisas e
-objetivas, em forma de texto. Deve apresentar os objetivos, métodos empregados,
-resultados e conclusões. O resumo deve ser redigido em parágrafo único, conter
-no máximo 500 palavras e ser seguido dos termos representativos do conteúdo do
-trabalho (palavras-chave). Deve ser precedido da referência do documento.
-Texto texto texto texto texto texto texto texto texto texto texto texto texto
-texto texto texto texto texto texto texto texto texto texto texto texto texto
-texto texto texto texto texto texto texto texto texto texto texto texto texto
-texto texto texto texto texto texto texto texto texto texto texto texto texto
-texto texto texto texto texto texto texto texto texto texto texto texto texto
-texto texto texto texto texto texto texto texto.
-Texto texto texto texto texto texto texto texto texto texto texto texto texto
-texto texto texto texto texto texto texto texto texto texto texto texto texto
-texto texto texto texto texto texto texto texto texto texto texto texto texto
-texto texto texto texto texto texto texto texto texto texto texto texto texto
-texto texto.
+O problema do predecessor é um clássico da ciência da computação,
+estruturas de dados que o resolvem de forma eficiente e ocupando pouco espaço
+são buscadas constantemente, por seu valor teórico e prático. Este trabalho
+consiste no estudo de estruturas de dados no modelo computacional word RAM que
+permitem superar o limitante inferior obtido em modelos baseados em comparação
+para o problema do predecessor. Vamos primeiramente definir esse modelo e
+mostrar como ele é razoável e possui aplicações práticas claras. Depois,
+apresentaremos as árvores de van Emde Boas, uma estrutura que resolve o problema
+do predecessor dinâmico mais rápido que árvores binárias de busca balanceadas se
+o número de elementos guardados na estrutura for suficientemente grande. Por
+fim, mostraremos as Fusion Trees, que utilizam truques de bits em nível de
+palavra para também superar os limites do modelo clássico. 
 }
 
+%Elemento obrigatório, constituído de uma sequência de frases concisas e
+%objetivas, em forma de texto. Deve apresentar os objetivos, métodos empregados,
+%resultados e conclusões. O resumo deve ser redigido em parágrafo único, conter
+%no máximo 500 palavras e ser seguido dos termos representativos do conteúdo do
+%trabalho (palavras-chave). Deve ser precedido da referência do documento.
+
+%Elemento obrigatório, elaborado com as mesmas características do resumo em
+%língua portuguesa. De acordo com o Regimento da Pós-Graduação da USP (Artigo
+%99), deve ser redigido em inglês para fins de divulgação. É uma boa ideia usar
+%o sítio \url{www.grammarly.com} na preparação de textos em inglês.
 \abstract{
-Elemento obrigatório, elaborado com as mesmas características do resumo em
-língua portuguesa. De acordo com o Regimento da Pós-Graduação da USP (Artigo
-99), deve ser redigido em inglês para fins de divulgação. É uma boa ideia usar
-o sítio \url{www.grammarly.com} na preparação de textos em inglês.
-Text text text text text text text text text text text text text text text text
-text text text text text text text text text text text text text text text text
-text text text text text text text text text text text text text text text text
-text text text text text text text text text text text text.
-Text text text text text text text text text text text text text text text text
-text text text text text text text text text text text text text text text text
-text text text.
+The predecessor problem is a classic on computer science, data structures that
+solve it efficiently without occupying much space are constantly searched for.
+This work consists of the study of data structures on the word RAM computational
+model that allow us to overcome the lower bounds obtained on comparison based
+models to the predecessor problem. First, we will define this model and show how
+it is reasonable and has clear practical applications. Later, we will talk about
+van Emde Boas trees, a structure that solves the dynamic predecessor problem
+faster than balanced binary search trees if the number of elements kept on the
+structures is large enough. At last, we will show the Fusion Trees, that use
+word-level bit tricks to also overcome the boundaries of the classical model.
 }

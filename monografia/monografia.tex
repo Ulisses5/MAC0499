@@ -242,11 +242,53 @@
 
 \fichacatalografica{
 
-\noindent Para gerar a ficha catalográfica, acesse \url{https://fc.ime.usp.br},
-          preencha o formulário e escolha a opção ``Gerar Código \LaTeX''.
-          Basta copiar e colar o resultado dentro do comando \Verb
-          |\fichacatalografica| (substituindo este texto explicativo).
-          \vspace{5\baselineskip}
+% Este codigo depende das packages calc, setspace e ragged2e
+% (ja incluidas no modelo LaTeX do IME-USP)
+\begingroup\centering\singlespacing\small
+\hyphenrules{nohyphenation}\hbadness=10000
+Ficha catalográfica elaborada com dados inseridos pelo(a) autor(a)\\
+Biblioteca Carlos Benjamin de Lyra\\
+Instituto de Matemática, Estatística e Ciência da Computação\\
+Universidade de São Paulo\par
+\vspace{2\baselineskip}\hrule\vspace{.8\baselineskip}
+\RaggedRightRightskip 0pt plus 30pt minus 0pt\relax
+\RaggedRightParfillskip 20pt plus 40pt minus 10pt\relax
+\ttfamily\hspace{2em}\begin{minipage}[t]{125mm}
+\RaggedRight\sloppy\setlength{\parindent}{\widthof{123}}
+
+\noindent Cordeiro, Ulisses Paixão
+
+Estruturas de dados no modelo word RAM / Ulisses Paixão Cordeiro; orientador, Maurício de Lemos Rodrigues Collares Neto. - São Paulo, 2026.
+
+59 p.: il.
+
+\vspace{1\baselineskip}
+
+
+\vspace{1\baselineskip}
+
+
+Trabalho de Conclusão de Curso (Graduação) - Ciência da Computação / Instituto de Matemática, Estatística e Ciência da Computação / Universidade de São Paulo.
+
+Bibliografia
+
+
+
+\vspace{1\baselineskip}
+
+
+\vspace{1\baselineskip}
+
+
+1. TEORIA DA COMPUTAÇÃO. 2. ESTRUTURAS DE DADOS. 3. ORDENAÇÃO E BUSCA. I. de Lemos Rodrigues Collares Neto, Maurício. II. Título.
+
+\end{minipage}\par
+\vspace{1\baselineskip}\hrule\vspace{.5\baselineskip}\rmfamily
+Bibliotecárias do Serviço de Informação e Biblioteca\\
+Carlos Benjamin de Lyra do IME-USP, responsáveis pela\\
+estrutura de catalogação da publicação de acordo com a AACR2:\\
+Maria Lúcia Ribeiro CRB-8/2766; Stela do Nascimento Madruga CRB 8/7534.
+\par\endgroup
 
 }
 
@@ -328,29 +370,29 @@ texto texto texto texto. Texto opcional.
 %%%%% Listas criadas manualmente
 
 %\chapter*{Lista de abreviaturas}
-\disablenewpage{\chapter*{Lista de abreviaturas}}
+%\disablenewpage{\chapter*{Lista de abreviaturas}}
 
-\begin{tabular}{rl}
-   CFT & Transformada contínua de Fourier (\emph{Continuous Fourier Transform})\\
-   DFT & Transformada discreta de Fourier (\emph{Discrete Fourier Transform})\\
-  EIIP & Potencial de interação elétron-íon (\emph{Electron-Ion Interaction Potentials})\\
-  ABNT & Associação Brasileira de Normas Técnicas\\
-   URL & Localizador Uniforme de Recursos (\emph{Uniform Resource Locator})\\
-   IME & Instituto de Matemática, Estatística e Ciência da Computação\\
-   USP & Universidade de São Paulo
-\end{tabular}
+%\begin{tabular}{rl}
+%   CFT & Transformada contínua de Fourier (\emph{Continuous Fourier Transform})\\
+%   DFT & Transformada discreta de Fourier (\emph{Discrete Fourier Transform})\\
+%  EIIP & Potencial de interação elétron-íon (\emph{Electron-Ion Interaction Potentials})\\
+%  ABNT & Associação Brasileira de Normas Técnicas\\
+%   URL & Localizador Uniforme de Recursos (\emph{Uniform Resource Locator})\\
+%   IME & Instituto de Matemática, Estatística e Ciência da Computação\\
+%   USP & Universidade de São Paulo
+%\end{tabular}
 
 %\chapter*{Lista de símbolos}
-\disablenewpage{\chapter*{Lista de símbolos}}
-
-\begin{tabular}{rl}
-  $\omega$ & Frequência angular\\
-    $\psi$ & Função de análise \emph{wavelet}\\
-    $\Psi$ & Transformada de Fourier de $\psi$\\
-\end{tabular}
+%\disablenewpage{\chapter*{Lista de símbolos}}
+%
+%\begin{tabular}{rl}
+%  $\omega$ & Frequência angular\\
+%    $\psi$ & Função de análise \emph{wavelet}\\
+%    $\Psi$ & Transformada de Fourier de $\psi$\\
+%\end{tabular}
 
 % Quebra de página manual
-\clearpage
+%\clearpage
 
 %%%%% Listas criadas automaticamente
 
@@ -493,7 +535,8 @@ texto texto texto texto. Texto opcional.
  heading=bibintoc, % Inclui a bibliografia no sumário
 ]
 
-\printindex % imprime o índice remissivo no documento (opcional)
+% TODO:
+%\printindex % imprime o índice remissivo no documento (opcional)
 
 \end{document}
 
