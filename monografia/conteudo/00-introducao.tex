@@ -6,7 +6,7 @@
 
 Neste capítulo, vamos introduzir o conceito de modelos computacionais, focando
 no modelo escolhido para esse trabalho, o \textbf{word RAM}. Ademais, vamos
-caracterizar o problema do predecessor e a barreira teórica da informação. 
+caracterizar o problema do predecessor e a barreira da teoria da informação. 
 
 \section{Modelos computacionais}
 
@@ -111,21 +111,22 @@ No modelo clássico baseado em comparações, as únicas operações entre os va
 dos elementos são de comparação (como $\geq$, $=$ e $\leq$). Nesse modelo, uma
 Árvore Binária de Busca Balanceada (ABBB) consegue resolver o problema dinâmico
 com custo $\Theta (\lg n)$ para as operações e ocupando espaço $\Theta (n)$
-bits. Aqui, uma ABBB é assintoticamente ótima. Também vale notar que uma ABBB é
+palavras. Aqui, uma ABBB é assintoticamente ótima. Também vale notar que uma ABBB é
 capaz de ordenar $n$ chaves em tempo $O(n \lg n)$, que também é ótimo nesse
 modelo.
-
-% TODO (acho que resolvemos):
-%(Mauricio): Aqui você já está supondo Word RAM, visto que está considerando que
-%os ponteiros de uma AABB têm tamanho O(1) cada.
 
 Com o modelo \textbf{word RAM}, conseguimos obter tempos mais interessantes para
 esse problema. Usando a àrvore de van Emde Boas, descrita no
 Capítulo~\ref{cap:veb}, conseguimos fazer todas as quatro operações em tempo
 $O(\lg \lg u)$. O espaço ocupado pela estrutura descrita em detalhes será de
 $\Theta(u)$, um pouco além do que gostaríamos, mas ao final vamos descrever
-técnicas que podem reduzir seu tamanho para $\Theta(n)$ \emph{palavras}. No
-Capítulo~\ref{cap:fusion} apresentaremos as Fusion Trees, que resolvem o
-problema do predecessor estático com custo $O(\log_w n)$ e um consumo de memória
-de $O(n)$.
+técnicas que podem reduzir seu tamanho para $\Theta(n)$ palavras.
+%(Mauricio): Vai dar tempo de descrever a técnica de redução? No momento acho que só falamos "hashing perfeito dinâmico" e "indireção", mas se esse for o nível de detalhes que iremos incluir, é melhor falar aqui direto (por mais que a gente repita no capítulo seguinte).
+No Capítulo~\ref{cap:fusion} apresentaremos as Fusion Trees, que resolvem o
+problema do predecessor estático com custo $O(\log_w n)$ e um consumo de memória de $O(n)$.
+%(Mauricio): O(n) bits ou O(n) palavras?
 
+%%% Local Variables:
+%%% mode: latex
+%%% TeX-master: "../monografia"
+%%% End:
