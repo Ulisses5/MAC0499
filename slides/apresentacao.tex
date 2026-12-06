@@ -1,0 +1,643 @@
+\documentclass[11pt,t,aspectratio=169]{beamer}
+\setbeamersize{text margin left=1em,text margin right=1em}
+\usetheme{sussexdark} % options: [footlogo=false] hides the footer logo
+\usepackage{hyperref}
+\usepackage{physics}
+\usepackage{multicol}
+\usepackage{listings}
+
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{lmodern}
+\usepackage{multicol}
+\usepackage{tikz}
+\usepackage{xspace}
+\usepackage[dvipsnames]{xcolor}
+\usetikzlibrary{calc, positioning, decorations.pathreplacing, arrows.meta, shapes.geometric, fit}
+\usefonttheme{professionalfonts}
+
+
+\newcommand{\len}{\operatorname{len}}
+\newcommand{\Predecessor}{\operatorname{Predecessor}}
+\newcommand{\Sucessor}{\operatorname{Sucessor}}
+\newcommand{\Insercao}{\operatorname{Inserção}}
+\newcommand{\Remocao}{\operatorname{Remoção}}
+
+\newcommand{\OR}{\mathbin{\textup{\textsc{OR}}}}
+\newcommand{\AND}{\mathbin{\textup{\textsc{AND}}}}
+\newcommand{\XOR}{\mathbin{\textup{\textsc{XOR}}}}
+
+\renewcommand{\var}[1]{\ensuremath{\text{\fontfamily{ptm}\selectfont\textit{#1}}}}
+\newcommand{\attrib}[2]{\ensuremath{#1.\mkern1.5mu\var{#2}}}
+\newcommand{\sketch}{\textsc{Sketch}\xspace}
+
+% --- BIBLIOTECA DE ESTILOS DE ESTRUTURAS DE DADOS ---
+\tikzset{
+    % Nós e Arrays
+    min node/.style={
+        ellipse, draw, inner sep=3pt, minimum width=0.22cm,
+        minimum height=0.7cm, minimum size=5.5mm, font=\footnotesize\sffamily
+    },
+    array cell/.style={
+        draw, minimum width=0.55cm, minimum height=0.55cm,
+        inner sep=0pt, font=\footnotesize\sffamily, outer sep=0pt
+    },
+    array index/.style={
+        font=\scriptsize\sffamily, node distance=0.15cm
+    },
+    % Destaque de caminhos
+    path arrow/.style={
+        ->, >={Stealth[scale=0.7]}, line width=2pt, draw=red!70,
+        shorten >=1pt, shorten <=1pt 
+    },
+    % Divisórias espessas de clusters
+    cluster split/.style={
+        line width=2pt, draw=black
+    },
+    % Chaves (braces)
+    cluster brace/.style={
+        decorate, decoration={brace, amplitude=4pt, raise=2pt}
+    }
+}
+
+% --- MACRO PARA GERAR VETORES ---
+% #1: Nome base dos nós, #2: Lista de valores, #3: Posição (opcional/coordenada)
+\newcommand{\drawBitArray}[3][A]{
+    \foreach \val [count=\i from 0] in {#2} {
+        \node[array cell] (#1\i) at ($(#3) + (\i*0.55, 0)$) {\val};
+        \node[array index, below=of #1\i] {\i};
+    }
+    \node[left=0.2cm of #10] {$#1$};
+}
+
+% code listings in Sussex colours
+\lstset{
+    basicstyle=\ttfamily,
+    keywordstyle=\color{usalbionblue}\bfseries,
+    commentstyle=\color{usditchlinggreen}\itshape,
+    stringstyle=\color{uspavilionpurple},
+    columns=fullflexible,
+    keepspaces=true,
+    showstringspaces=false,
+    aboveskip=2pt,
+    belowskip=0pt,
+}
+
+% Delete this, if you do not want the table of contents to pop up at the beginning of each subsection:
+\newcommand{\sectiondivider}{%
+    \begingroup
+        \setbeamertemplate{background canvas}[vertical shading][bottom=usgreen,top=usgreen]
+        \setbeamertemplate{footline}[sectionfootline]
+        \setbeamertemplate{section page}[mysection]
+        \frame[c]{
+        \sectionpage
+        }
+    \endgroup
+}
+\AtBeginSection[\sectiondivider]{\sectiondivider}
+
+\title{Estruturas de dados no modelo word RAM}
+\subtitle{MAC0499 - Trabalho de Formatura Supervisionado}
+\author{Ulisses Paixão Cordeiro}
+\institute{Orientador: Maurício Collares}
+\date{}
+
+%titlepage logo
+%\titlegraphic{\includegraphics[height=0.95in]{logos/IME_Vertical.pdf}}
+
+% colour swatch for the palette slide
+\newcommand{\swatch}[3]{%
+    \begin{minipage}[t]{0.118\textwidth}\centering
+        {\color{#1}\rule{\linewidth}{0.3cm}}\par\vspace{1pt}
+        {\tiny\sussexsemibold #2\par}
+        {\fontsize{4.5}{5}\selectfont\texttt{#1}\par \#{}#3\par}
+    \end{minipage}\hfill}
+
+\begin{document}
+
+\begin{frame}
+    \titlepage
+\end{frame}
+
+\begin{frame}[c]{Cronograma}
+    \tableofcontents
+\end{frame}
+
+\section{Modelos computacionais}
+\begin{frame}[c]
+\frametitle{Introdução}
+        Para a teoria da complexidade, um modelo computacional define como
+        podemos responder às perguntas de quanto tempo e espaço será necessário
+        para realizar uma computação.
+
+        \vskip1ex
+
+        \begin{block}{Modelo tradicional}    
+            \begin{itemize}
+                \item Baseado em comparações;
+                \item Apenas operações que comparam elementos são consideradas;
+                \item Para ordenar $n$ chaves, o custo ótimo é $\Theta(n \lg n)$.
+                \end{itemize}
+        \end{block}
+\end{frame}
+
+\begin{frame}[c]
+\frametitle{Modelo word RAM}
+    \begin{itemize}
+        \item Todos os elementos são inteiros de $w$ bits (palavras);
+        \item Operações aritméticas e lógicas entre palavras levam tempo
+        constante: 
+        \[+, -, *, /, \%, \&, \mid, \oplus, \gg, \ll, >, <, =\]
+        \item O problema tem universo finito $U = \{0, 1, \cdots, u-1\}$, com $u
+        = 2^w$
+        \item Além disso, $w \geq \lg n$.
+        \end{itemize}
+\end{frame}
+
+\section{Problema do predecessor}
+\begin{frame}[c]
+    \frametitle{Problema do predecessor}
+    Objetivo é manter um conjunto $S$ de $n$ elementos de um universo $U$ sujeito às
+    seguintes operações:
+    \begin{align*}
+        \Predecessor(x) & = \max \{y \in S \mid y < x \} \\
+        \Sucessor(x) & = \min \{y \in S \mid y > x \}
+    \end{align*}
+    No problema do predecessor dinâmico, também são suportadas as operações de
+    $\Insercao$, para $x \in U$, e $\Remocao$, para $x \in S$.
+\end{frame}
+\begin{frame}[c]
+    \frametitle{Problema do predecessor}
+    \framesubtitle{No modelo baseado em comparações}
+    No modelo computacional clássico baseado em comparações, uma Árvore Binária
+    de Busca Balanceada (ABBB) consegue resolver o problema dinâmico com custo
+    $\Theta(\lg n)$ para as operações e ocupando espaço $\Theta (n)$ palavras.
+    Aqui, uma ABBB é assintoticamente ótima.
+
+    \vskip1ex
+    \textit{[inserir imagem de uma árvore rubro-negra esquerdista]}
+
+\end{frame}
+\begin{frame}[c]
+    \frametitle{Problema do predecessor}
+    \framesubtitle{No modelo word RAM}
+    Utilizando o modelo word RAM, conseguimos obter tempos mais interessantes.
+
+    Vamos apresentar duas estruturas de dados avançadas para isso.
+
+    \begin{block}{Árvore de van Emde Boas}
+        \begin{itemize}
+            \item Todas as quatro operações em tempo $O(\lg \lg u)$;
+            \item Espaço $\Theta(u)$ palavras.
+        \end{itemize}
+    \end{block}
+
+    \begin{block}{Fusion Tree}
+        \begin{itemize}
+            \item Resolve o problema estático com custo $O(\log_w n)$;
+            \item Espaço $\Theta(n)$ palavras.
+        \end{itemize}
+    \end{block}
+\end{frame}
+
+\section{Árvore de van Emde Boas}
+\begin{frame}[c]
+    \frametitle{Árvore de van Emde Boas}
+    Em 1975, um time liderado por Peter van Emde Boas escreveu um artigo
+    definindo o que chamamos hoje de \emph{árvore de van Emde Boas} (ou
+    \emph{árvore vEB}). 
+
+    \vskip1ex
+    
+    Em 1977, Donald Knuth produziu uma outra versão da estrutura, que se
+    popularizou e é usada como base aqui.
+
+    \vskip1ex
+
+    Uma árvore vEB resolve o problema do predecessor dinâmico em tempo $O(\lg
+    \lg u)$, mais rápido que ABBBs se o número de elementos guardados na
+    estrutura for suficientemente grande.
+\end{frame}
+\begin{frame}[c]
+    \frametitle{Ideia geral}
+    \begin{itemize}
+        \item Divisão recursiva do universo em $\sqrt{u}$ clusters de tamanho
+        $\sqrt{u}$, que serão também árvores vEB;
+        \item Na base da recursão, vetores de bits de tamanho no máximo $w$, com
+        bits 0 ou 1 para cada um dos elementos daquela árvore presentes ou não
+        no conjunto $S$;
+        \item Estrutura de \emph{sumário}, que é uma árvore vEB de tamanho
+        $\sqrt{u}$ que guarda informação sobre quais clusters contêm elementos.
+        \item Para encontrar o cluster do elemento $x$ facilmente, o escrevemos como
+        $x=c\sqrt{u}+i$, onde $c$ é o índice do seu cluster e $i$ é o índice do
+        elemento dentro daquele cluster.
+    \end{itemize}
+\end{frame}
+\begin{frame}[c]
+    \frametitle{Representação simplificada da estrutura}
+
+    \begin{multicols}{2}       
+        \begin{itemize}
+            \item Universo pequeno, $u=16$ para $w=4$;
+            \item Vetores de bits da base recursiva estão reunidos em $A$;
+            \item Sumário representada por um vetor de bits, e não uma vEB;
+            \item Temos $S=\{2,3,5,7,13\}$. O elemento $x=13$ é decomposto nas
+            coordenadas $c=3$, em roxo, e $i=1$, em rosa;
+            \item O mínimo de $S$, $2$, não é guardado na posição ciano.
+        \end{itemize}
+        
+        % o nível final da recursão em que os clusters se tornam vetores de bits
+        % ocorre logo na primeira divisão.
+
+        %Exemplo para $u=16$ e $S=\{2,3,5,7,11\}$. 
+    \end{multicols}
+        
+    \begin{figure}[h]
+    \centering
+    \resizebox{0.65\linewidth}{!}{%
+    \begin{tikzpicture}[]
+
+        % 1. Desenha o vetor A na base
+        \def\bitvals{0,0,0,1,0,1,0,1,0,0,0,0,0,1,0,0}
+        \foreach \val [count=\i from 0] in \bitvals {
+            \ifnum\i=13
+                \node[array cell, fill=Lavender] (A\i) at ($(0,0) + (\i*0.55, 0)$) {\val};
+            \else\ifnum\i=2 
+                \node[array cell, fill=Cyan] (A\i) at ($(0,0) + (\i*0.55, 0)$) {\val};
+                \else
+                \node[array cell] (A\i) at ($(0,0) + (\i*0.55, 0)$) {\val};
+                \fi
+            \fi
+            \node[array index, below=of A\i] {\i};
+        }
+        \node[left=0.2cm of A0, font=\footnotesize] {$A$};
+
+        % 2. Linhas verticais grossas de divisão de Clusters (a cada 4 elementos)
+        \foreach \x in {3, 7, 11} {
+            \draw[cluster split] ($(A\x.north east)+(0, 0.1)$) -- ($(A\x.south east)-(0, 0.1)$);
+        }
+
+        % 3. Braces (chaves) sobre os clusters
+        \draw[cluster brace] (A0.north west) -- (A3.north east) 
+            node[midway, above=4pt] (b0) {};
+        \draw[cluster brace] (A4.north west) -- (A7.north east) 
+            node[midway, above=4pt] (b1) {};
+        \draw[cluster brace] (A8.north west) -- (A11.north east) 
+            node[midway, above=4pt] (b2) {};
+        \draw[cluster brace] (A12.north west) -- (A15.north east) 
+            node[midway, above=4pt] (b3) {};
+
+        % 4. Array de Summary
+        % Posicionado acima do ponto médio do vetor A
+        \path ($(A0.north)!.5!(A15.north)$) ++(-0.825, 2.0) coordinate (sum_pos);
+
+        \foreach \val [count=\i from 0] in {1, 1, 0, 1} {
+            \ifnum\i=3
+                \node[array cell,  fill=Orchid] (sum\i) at ($(sum_pos) + (\i*0.55, 0)$) {\val};
+            \else
+                \node[array cell] (sum\i) at ($(sum_pos) + (\i*0.55, 0)$) {\val};
+            \fi
+            \node[array index, above=of sum\i] {\i};
+        }
+
+        \node[left=0.2cm of sum0, font=\footnotesize] {Sumário};
+
+        \node[min node, left=-6cm of sum0, font=\footnotesize] {min = 2};        
+
+        % 5. Conexões entre o Summary e os Braces
+        \draw (sum0.south) -- (b0.north);
+        \draw (sum1.south) -- (b1.north);
+        \draw (sum2.south) -- (b2.north);
+        \draw (sum3.south) -- (b3.north);
+
+    \end{tikzpicture}
+    } 
+    \end{figure}
+
+\end{frame}
+\begin{frame}[c]
+    \frametitle{Encontrando o predecessor}
+
+    No nosso exemplo, $\Predecessor(13)=7$, com sua decomposição em vermelho.
+
+    Procedimento para encontrar o predecessor, com apenas uma chamada recursiva:
+    \begin{multicols}{2}       
+        \begin{itemize}
+            \item No caso especial, ele é o \emph{min}, que está fora da estrutura;
+            \item No outro caso, ou ele está no cluster $c$, ou é o máximo do cluster
+            $\Predecessor(c)$, que encontramos por meio da estrutura de sumário.
+        \end{itemize}
+        
+    \end{multicols}
+        
+    \begin{figure}[h]
+    \centering
+    \resizebox{0.65\linewidth}{!}{%
+    \begin{tikzpicture}[]
+
+        % 1. Desenha o vetor A na base
+        \def\bitvals{0,0,0,1,0,1,0,1,0,0,0,0,0,1,0,0}
+        \foreach \val [count=\i from 0] in \bitvals {
+            \ifnum\i=7
+                \node[array cell, fill=Red] (A\i) at ($(0,0) + (\i*0.55, 0)$) {\val};
+            \else\ifnum\i=13
+                \node[array cell, fill=Lavender] (A\i) at ($(0,0) + (\i*0.55, 0)$) {\val};
+            %\else\ifnum\i=2 
+            %    \node[array cell, fill=Cyan] (A\i) at ($(0,0) + (\i*0.55, 0)$) {\val};
+            \else
+                \node[array cell] (A\i) at ($(0,0) + (\i*0.55, 0)$) {\val};
+            \fi\fi
+            \node[array index, below=of A\i] {\i};
+        }
+        \node[left=0.2cm of A0, font=\footnotesize] {$A$};
+
+        % 2. Linhas verticais grossas de divisão de Clusters (a cada 4 elementos)
+        \foreach \x in {3, 7, 11} {
+            \draw[cluster split] ($(A\x.north east)+(0, 0.1)$) -- ($(A\x.south east)-(0, 0.1)$);
+        }
+
+        % 3. Braces (chaves) sobre os clusters
+        \draw[cluster brace] (A0.north west) -- (A3.north east) 
+            node[midway, above=4pt] (b0) {};
+        \draw[cluster brace] (A4.north west) -- (A7.north east) 
+            node[midway, above=4pt] (b1) {};
+        \draw[cluster brace] (A8.north west) -- (A11.north east) 
+            node[midway, above=4pt] (b2) {};
+        \draw[cluster brace] (A12.north west) -- (A15.north east) 
+            node[midway, above=4pt] (b3) {};
+
+        % 4. Array de Summary
+        % Posicionado acima do ponto médio do vetor A
+        \path ($(A0.north)!.5!(A15.north)$) ++(-0.825, 2.0) coordinate (sum_pos);
+
+        \foreach \val [count=\i from 0] in {1, 1, 0, 1} {
+            \ifnum\i=1
+                \node[array cell,  fill=Red] (sum\i) at ($(sum_pos) + (\i*0.55, 0)$) {\val};
+            \else\ifnum\i=3
+               \node[array cell,  fill=Orchid] (sum\i) at ($(sum_pos) + (\i*0.55, 0)$) {\val};
+            \else
+                \node[array cell] (sum\i) at ($(sum_pos) + (\i*0.55, 0)$) {\val};
+            \fi\fi
+            \node[array index, above=of sum\i] {\i};
+        }
+
+        \node[left=0.2cm of sum0, font=\footnotesize] {Sumário};
+
+        \node[min node, left=-6cm of sum0, font=\footnotesize] {min = 2};        
+
+        % 5. Conexões entre o Summary e os Braces
+        \draw (sum0.south) -- (b0.north);
+        \draw (sum1.south) -- (b1.north);
+        \draw (sum2.south) -- (b2.north);
+        \draw (sum3.south) -- (b3.north);
+
+    \end{tikzpicture}
+    } 
+    \end{figure}
+
+\end{frame}
+%\begin{frame}[c]
+%    \frametitle{Composição da estrutura}
+%    A estrutura final de uma árvore vEB denominada $V$ com
+%    tamanho de universo $u$ e com tamanho de palavra $w$ contém:
+%
+%    \begin{itemize}
+%    \item $\attrib{V}{min}$: \emph{Palavra} armazenada pela árvore em si.
+%    \item $\attrib{V}{clusters}$: Vetor de $\sqrt u$ Árvores vEBs de tamanho $\sqrt
+%    u$ com chaves de tamanho $\frac{w}{2}$. 
+%    \item $\attrib{V}{summary}$: Árvore vEB de tamanho $\sqrt{u}$ com chaves de
+%    tamanho $\frac{w}{2}$
+%    \item $\attrib{V}{max}$: Cópia do elemento máximo da árvore
+%    \end{itemize}
+%\end{frame}
+
+\section{Fusion Trees}
+\begin{frame}[c]
+    \frametitle{Introdução}
+    Fredman e Willard inventaram as Fusion Trees em 1990, estruturas que
+    utilizam diversas técnicas de manipulação de bits para obter uma
+    complexidade de $O(\log_w n)$ no problema do predecessor estático. O espaço
+    é de $O(n)$ palavras.
+
+    \vskip1ex
+
+    \begin{block}{Ideia central}
+        \begin{itemize}
+            \item Árvore B com ordem igual a $w^{1/5}$;
+            \item Isso nos dá nós com $k=O(w^{1/5})$ chaves;
+            \item Rank de uma consulta $q$ em relação às chaves de um nó em
+            tempo constante;
+            \item Portanto, tempo para fazer uma busca proporcional apenas à
+            altura da árvore, $O(\log_w n)$.
+        \end{itemize}
+    \end{block}
+
+\end{frame}
+
+\subsection{Paralelismo em nível de palavra}
+\begin{frame}[c]
+    \frametitle{Paralelismo em nível de palavra}
+    
+    Chamamos de \emph{paralelismo em nível de palavra} técnicas legais de
+    manipulação de bits que podemos fazer em tempo constante graças ao modelo
+    word RAM:
+
+    \begin{multicols}{2}
+    \begin{itemize}
+        \item Comparação Paralela
+        \item Replicação Periódica
+        \item Soma Paralela
+        \item Rank Paralelo
+        \item Bit ligado mais signifcativo (MSB)
+        \item Maior prefixo comum (LCP)
+    \end{itemize}
+    \end{multicols}
+
+    Para nosso exemplo, vamos supor que as chaves têm tamanho $s=4$, muito menor
+    que o tamanho de palavra $w=20$.
+\end{frame}
+\begin{frame}
+    \frametitle{Paralelismo em nível de palavra}
+    \framesubtitle{Comparação Paralela}
+   
+    \begin{exampleblock}{Ideia}
+        Podemos comparar duas chaves $x$ e $y$ com uma subtração. Para
+        determinar se $x\geq y$, concatenamos um bit 1 ao início de $x$ e um 0
+        no início de $y$. Ao fazer a subtração desses valores, o bit mais
+        significativo do resultado será 1 se $x \geq y$ e 0 caso contrário.
+
+        \vskip1ex
+
+        Conseguimos estender essa ideia para comparar múltiplas strings de bits
+        simultaneamente. No resultado, os bits que precedem $a_i-b_i$ indicam se
+        $a_i\geq b_i$.
+    \end{exampleblock}
+
+    \begin{figure}[H]
+        \bf \centering
+        \begin{tabular}{cccccc}
+        & \textcolor{Orange}{$A$} &
+        \textcolor{RawSienna}{1}\textcolor{orange}{0100} &
+        \textcolor{RawSienna}{1}\textcolor{orange}{1010} &
+        \textcolor{RawSienna}{1}\textcolor{orange}{0101} & 
+        \textcolor{RawSienna}{1}\textcolor{orange}{0010} \\
+        $-$ & \textcolor{cyan}{$B$} &
+        \textcolor{blue}{0}\textcolor{cyan}{0010} &
+        \textcolor{blue}{0}\textcolor{cyan}{0100} &
+        \textcolor{blue}{0}\textcolor{cyan}{1000} &
+        \textcolor{blue}{0}\textcolor{cyan}{0001} \\
+        \hline
+        & \textcolor{CarnationPink}{} &
+        \textcolor{Purple}{1}\textcolor{CarnationPink}{0010} &
+        \textcolor{Purple}{1}\textcolor{CarnationPink}{0110} &
+        \textcolor{Purple}{0}\textcolor{CarnationPink}{1101} &
+        \textcolor{Purple}{1}\textcolor{CarnationPink}{0001} 
+        \end{tabular}
+    \end{figure}
+\end{frame}
+
+\subsection{Compressão de chaves}
+\begin{frame}[c]
+    \frametitle{Compressão de chaves}
+
+    \begin{itemize}
+        \item Técnica também chamada de \textit{sketching}
+        \item Objetivo: representar as $k$ chaves de um nó, que tem $w$ bits, em
+        uma mesma palavra de $w$ bits;
+        \item Ideia: Manter apenas os \emph{bits importantes} das chaves, que
+        são os que diferenciam uma da outra;
+        \item Assim, conseguimos usar as técnicas de Paralelismo em nível de palavra
+        que pressupõem chaves pequenas.
+    \end{itemize}
+\end{frame}
+\begin{frame}[c]
+    \frametitle{Compressão de chaves}
+    \framesubtitle{Exemplo}
+
+    \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.3\textwidth}   
+        \begin{exampleblock}
+        \small
+        Trie binária com as chaves $x_0,x_1,x_2,x_3$ e $x_4$. Os nós de
+        ramificação e os níveis dos bits importantes estão destacados em
+        vermelho e circulados; as chaves e seus \textit{sketches} aparecem
+        abaixo das folhas.
+        \end{exampleblock}
+    \end{column}
+    \begin{column}{0.67\textwidth}
+        \begin{figure}
+            \centering
+            \begin{tikzpicture}[x=0.012cm,y=0.012cm]
+                \path[use as bounding box] (0,0) rectangle (726,514);
+                \tikzset{
+                    trie dot/.style={circle,fill=black,inner sep=0pt,minimum size=1.2mm},
+                    trie important/.style={trie dot,fill=red},
+                    trie edge/.style={draw=black,line width=0.7pt},
+                    trie bit/.style={font=\fontsize{8}{9}\selectfont,inner sep=1pt}
+                }
+
+                \draw[black,line width=0.8pt] (463,331) ellipse [x radius=138,y radius=23];
+                \draw[black,line width=0.8pt] (400,204) ellipse [x radius=250,y radius=23];
+                \draw[black,line width=0.8pt] (400,140) ellipse [x radius=307,y radius=23];
+
+                \draw[trie edge] (463,490) -- (376,427);
+                \draw[trie edge] (376,427) -- (463,363);
+                \draw[trie edge] (463,363) -- (333,300);
+                \draw[trie edge] (463,363) -- (593,300);
+                \draw[trie edge] (333,300) -- (275,236);
+                \draw[trie edge] (593,300) -- (524,236);
+                \draw[trie edge] (275,236) -- (235,172);
+                \draw[trie edge] (275,236) -- (316,172);
+                \draw[trie edge] (524,236) -- (483,172);
+                \draw[trie edge] (524,236) -- (564,172);
+                \draw[trie edge] (235,172) -- (195,109);
+                \draw[trie edge] (235,172) -- (276,109);
+                \draw[trie edge] (316,172) -- (356,109);
+                \draw[trie edge] (483,172) -- (443,109);
+                \draw[trie edge] (564,172) -- (604,109);
+
+                \node[trie bit] at (397,459) {0};
+                \node[trie bit] at (438,395) {1};
+                \node[trie bit] at (365,330) {0};
+                \node[trie bit] at (560,330) {1};
+                \node[trie bit] at (286,266) {0};
+                \node[trie bit] at (540,266) {0};
+                \node[trie bit] at (236,202) {0};
+                \node[trie bit] at (313,202) {1};
+                \node[trie bit] at (480,202) {0};
+                \node[trie bit] at (561,202) {1};
+                \node[trie bit] at (195,139) {0};
+                \node[trie bit] at (276,139) {1};
+                \node[trie bit] at (350,139) {1};
+                \node[trie bit] at (443,139) {0};
+                \node[trie bit] at (604,139) {1};
+
+                \node[trie dot] at (463,490) {};
+                \node[trie dot] at (376,427) {};
+                \node[trie important] at (463,363) {};
+                \node[trie dot] at (333,300) {};
+                \node[trie dot] at (593,300) {};
+                \node[trie important] at (275,236) {};
+                \node[trie important] at (524,236) {};
+                \node[trie important] at (235,172) {};
+                \node[trie dot] at (316,172) {};
+                \node[trie dot] at (483,172) {};
+                \node[trie dot] at (564,172) {};
+                \node[trie dot] at (195,109) {};
+                \node[trie dot] at (276,109) {};
+                \node[trie dot] at (356,109) {};
+                \node[trie dot] at (443,109) {};
+                \node[trie dot] at (604,109) {};
+
+                \node[font=\fontsize{7}{8}\selectfont] at (195,76)
+                    {$01\underline{0}0\underline{0}\underline{0}$};
+                \node[font=\fontsize{7}{8}\selectfont] at (276,76)
+                    {$01\underline{0}0\underline{0}\underline{1}$};
+                \node[font=\fontsize{7}{8}\selectfont] at (356,76)
+                    {$01\underline{0}0\underline{1}\underline{1}$};
+                \node[font=\fontsize{7}{8}\selectfont] at (443,76)
+                    {$01\underline{1}0\underline{0}\underline{0}$};
+                \node[font=\fontsize{7}{8}\selectfont] at (604,76)
+                    {$01\underline{1}0\underline{1}\underline{1}$};
+
+                \node[font=\fontsize{8}{9}\selectfont] at (195,24) {$000$};
+                \node[font=\fontsize{8}{9}\selectfont] at (276,24) {$001$};
+                \node[font=\fontsize{8}{9}\selectfont] at (356,24) {$011$};
+                \node[font=\fontsize{8}{9}\selectfont] at (443,24) {$100$};
+                \node[font=\fontsize{8}{9}\selectfont] at (604,24) {$111$};
+                \node[anchor=east,font=\fontsize{8}{9}\selectfont] at (88,76) {$x_i$:};
+                \node[anchor=east,font=\fontsize{8}{9}\selectfont] at (130,24) {$\sketch(x_i)$:};
+            \end{tikzpicture}
+        \end{figure}
+    \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[c]
+    \frametitle{Fusion Trees}
+    \framesubtitle{Conclusão}
+
+    Com alguns truques (chamados de \emph{descompressão de chaves}), é possível
+    usar os \emph{sketches} combinados à operação de Rank Paralelo para achar o
+    rank de uma consulta $q$ em tempo constante. 
+    
+    \vskip1ex
+
+    Assim, conseguimos responder a consultas de predecessor/sucessor em tempo
+    $O(\log_w n)$.
+
+    \vskip1ex
+
+    A versão dinâmica, chamada \emph{Exponential search tree} permite fazer
+    ordenação de $n$ chaves em tempo $O(n \log_w n + n \lg \lg n)$
+
+\end{frame}
+
+\section*{Obrigado!}
+
+\end{document}
