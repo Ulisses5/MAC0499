@@ -60,9 +60,9 @@ $f(b)$ denotar o custo por nó, o custo total de tais operações é $O(f(b) \lo
 n)$.
 
 O custo por nó pode ser entendido explorando a seguinte propriedade de árvores
-B: se as chaves de um nó interno são $x_1, \ldots, x_j$, então, para $0 \leq i
+B: se as chaves de um nó interno são $x_0, \ldots, x_j$, então, para $-1 \leq i
 \leq j$, a subárvore do $i$-ésimo filho desse nó contém apenas chaves entre
-$x_{i}$ e $x_{i+1}$, onde convencionamos que $x_0 = -\infty$ e $x_{j+1} =
+$x_{i}$ e $x_{i+1}$, onde convencionamos que $x_-1 = -\infty$ e $x_{j+1} =
 +\infty$. Assim, numa busca por um valor $q$, devemos começar na raiz e, ao
 chegar em um nó, ir para o $i$-ésimo filho dele, onde $i$ é o número de chaves
 naquele nó que são menores ou iguais que $q$. Denotaremos tal quantidade por
@@ -151,9 +151,9 @@ os $b_i$ com um espaço em branco para melhor visualização.
 & $b_0$ & $b_1$ & $b_2$ & $b_3$ \\
 \cline{2-5}
 \textcolor{cyan}{$B$} = &
-\multicolumn{1}{|c}{\textcolor{cyan}{1111}} &
-\textcolor{cyan}{0111} &
-\textcolor{cyan}{0011} &
+\multicolumn{1}{|c}{\textcolor{cyan}{0010}} &
+\textcolor{cyan}{0100} &
+\textcolor{cyan}{1101} &
 \multicolumn{1}{c|}{\textcolor{cyan}{0001}} \\
 \cline{2-5}
 \end{tabular}
@@ -1117,6 +1117,9 @@ $\msb(X)$
 \end{itemize}
 
 \section{Compressão de chaves}
+
+% REVIEW:
+% Sketching X Compressão de chaves
 
 Vimos diversas técnicas muito poderosas para manipulação de bits que conseguem
 resultados impressionantes para pequenas strings de bits, de tamanho muito menor
