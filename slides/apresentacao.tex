@@ -447,8 +447,7 @@
         \begin{itemize}
             \item Árvore B com ordem igual a $w^{1/5}$;
             \item Isso nos dá nós com $k=O(w^{1/5})$ chaves;
-            \item Rank de uma consulta $q$ em relação às chaves de um nó em
-            tempo constante;
+            \item Rank de uma consulta $q$ em relação às chaves de um nó (isto é, número de chaves menores ou iguais a $q$) em tempo constante;
             \item Portanto, tempo para fazer uma busca proporcional apenas à
             altura da árvore, $O(\log_w n)$.
         \end{itemize}
@@ -551,7 +550,7 @@
                     \node[btree leaf key] at ({\x+0.28},-1.4) {\c};
                 }
                 \node<3>[btree leaf key,fill=yellow!45,text=red]
-                    at (-1.425,-1.4) {\bfseries 35};
+                    at (-1.705,-1.4) {\bfseries 35};
                 \node<3>[font=\tiny] at (-1.425,-1.82) {$q=35$};
             }
         \end{tikzpicture}
@@ -573,7 +572,7 @@
         \item Replicação Periódica
         \item Soma Paralela
         \item Rank Paralelo
-        \item Bit ligado mais signifcativo (MSB)
+        \item Bit ligado mais significativo (MSB)
         \item Maior prefixo comum (LCP)
     \end{itemize}
     \end{multicols}
@@ -585,7 +584,7 @@
 \subsection{Comparação Paralela}
 \begin{frame}[t]
     \frametitle{Comparação Paralela}
-    Suponha que temos chaves quatro chaves de $4$ bits reunidas em uma palavra
+    Suponha que temos quatro chaves de $4$ bits reunidas em uma palavra
     $A$ e queremos compará-las com as chaves de uma palavra $B$. Queremos
     determinar se $a_i \geq b_i$.
     
@@ -606,7 +605,7 @@
     \textcolor{cyan}{$B$} = &
     \multicolumn{1}{|c}{\textcolor{cyan}{0010}} &
     \textcolor{cyan}{0100} &
-    \textcolor{cyan}{1101} &
+    \textcolor{cyan}{1000} &
     \multicolumn{1}{c|}{\textcolor{cyan}{0001}} \\
     \cline{2-5}
     \end{tabular}
@@ -1034,7 +1033,7 @@
     \frametitle{Soma Paralela}
     
     Suponha que obtemos $Q$ a partir da consulta $q=1100$ e temos uma palavra
-    $X$ que reune as chaves de tamanho $s=4$ de um nó espaçadas por bits 0.
+    $X$ que reúne as chaves de tamanho $s=4$ de um nó espaçadas por bits 0.
     Podemos fazer a Comparação Paralela de $X$ e $Q$:
     
     \begin{figure}[h]
@@ -1060,11 +1059,11 @@
     \end{figure}
 
     Com a técnica chamada \emph{Soma Paralela}, somamos os bits de interesse da
-    Comparação Paralela, obtendo o número de chaves de $X$ menores que $q$. Isso
+    Comparação Paralela, obtendo o número de chaves de $X$ menores ou iguais a $q$. Isso
     é feito em tempo $O(1)$.    
 \end{frame}
 \subsection{Rank Paralelo}
-\begin{frame}{c}
+\begin{frame}[c]
     \frametitle{Rank Paralelo}
     Dessa forma, definimos a operação para obter o rank de $q$ em relação às
     chaves de um nó:
@@ -1074,7 +1073,7 @@
         \item Dada uma consulta $q$ de tamanho $s$, fazemos sua Replicação
         Periódica obtendo a palavra $Q$.
         \item Dado $X$ como definido antes, fazemos a Comparação
-        Paralela entre $Q$ e $X$, resultando em $R$
+        Paralela entre $Q$ e $X$, resultando em $R$.
         \item Aplicamos a Soma Paralela em $R$, obtendo o número de chaves de
         $X$ que são menores ou iguais a $q$.
     \end{itemize}
@@ -1093,7 +1092,7 @@
     \vskip1ex
 
     Com uma técnica chamada \emph{Compressão de chaves} conseguimos representar
-    todas $k$ chaves de um nó em uma mesma palavra de $w$ bits.
+    todas as $k$ chaves de um nó em uma mesma palavra de $w$ bits.
      
     %\vskip1ex
     %A ideia é manter apenas os \emph{bits importantes} das chaves, que são os
