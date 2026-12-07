@@ -178,6 +178,28 @@
     \end{align*}
     No problema do predecessor dinâmico, também são suportadas as operações de
     $\Insercao$, para $x \in U$, e $\Remocao$, para $x \in S$.
+
+    \vskip1ex 
+
+    Exemplo: $S=\{3,5,7,13\}$, o $\Predecessor(13)$ é 7, em vermelho.
+    
+    \begin{figure}[h]
+        \begin{tikzpicture}
+            \def\bitvals{0,0,0,1,0,1,0,1,0,0,0,0,0,1,0,0}
+            \foreach \val [count=\i from 0] in \bitvals {
+                \ifnum\i=7
+                \node[array cell, fill=Red] (A\i) at ($(0,0) + (\i*0.55, 0)$) {\val};
+                \else\ifnum\i=13
+                \node[array cell, fill=Lavender] (A\i) at ($(0,0) + (\i*0.55, 0)$) {\val};
+                %\else\ifnum\i=2 
+                %    \node[array cell, fill=Cyan] (A\i) at ($(0,0) + (\i*0.55, 0)$) {\val};
+                \else
+                \node[array cell] (A\i) at ($(0,0) + (\i*0.55, 0)$) {\val};
+                \fi\fi
+                \node[array index, below=of A\i] {\i};
+                }
+            \end{tikzpicture}
+    \end{figure}
 \end{frame}
 \begin{frame}[c]
     \frametitle{Problema do predecessor}
