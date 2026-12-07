@@ -17,9 +17,14 @@
 \usepackage{multicol}
 \usepackage{tikz}
 \usepackage{xspace}
+\usepackage{comment}
 \usepackage[dvipsnames]{xcolor}
 \usetikzlibrary{calc, positioning, decorations.pathreplacing, arrows.meta, shapes.geometric, fit}
 \usefonttheme{professionalfonts}
+
+\newcommand{\serifit}[1]{{\fontfamily{lmr}\fontseries{m}\fontshape{it}\selectfont #1}}
+\renewcommand{\emph}{\serifit}
+\DeclareTextFontCommand{\textit}{\fontfamily{lmr}\fontseries{m}\fontshape{it}\selectfont}
 
 
 \newcommand{\len}{\operatorname{len}}
@@ -148,6 +153,9 @@
 
 \begin{frame}[c]
 \frametitle{Modelo word RAM}
+    O modelo word RAM (\textit{Random-Access machine}) usado no trabalho é
+    definido da seguinte forma:
+
     \begin{itemize}
         \item Todos os elementos são inteiros de $w$ bits (palavras);
         \item Operações aritméticas e lógicas entre palavras levam tempo
@@ -180,7 +188,13 @@
     Aqui, uma ABBB é assintoticamente ótima.
 
     \vskip1ex
-    \textit{[inserir imagem de uma árvore rubro-negra esquerdista]}
+
+    \begin{figure}[h]
+    \centering
+    \includegraphics[scale=0.3]{RedBlack.png}
+    \caption{Árvore rubro-negra esquerdista é um exemplo de ABBB. Imagem
+    retirada do livro \textit{Algorithms 4th edition} de Sedgewick e Wayne.}
+    \end{figure}
 
 \end{frame}
 \begin{frame}[c]
@@ -188,7 +202,8 @@
     \framesubtitle{No modelo word RAM}
     Utilizando o modelo word RAM, conseguimos obter tempos mais interessantes.
 
-    Vamos apresentar duas estruturas de dados avançadas para isso.
+    Meu trabalho consistiu no estudo e implementação de duas estruturas de dados
+    avançadas que se aproveitam disso.
 
     \begin{block}{Árvore de van Emde Boas}
         \begin{itemize}
@@ -205,6 +220,7 @@
     \end{block}
 \end{frame}
 
+\begin{comment}
 \section{Árvore de van Emde Boas}
 \begin{frame}[c]
     \frametitle{Árvore de van Emde Boas}
@@ -415,14 +431,15 @@
 %    \item $\attrib{V}{max}$: Cópia do elemento máximo da árvore
 %    \end{itemize}
 %\end{frame}
+\end{comment}
 
 \section{Fusion Trees}
-\begin{frame}[c]
+\begin{frame}[t]
     \frametitle{Introdução}
     Fredman e Willard inventaram as Fusion Trees em 1990, estruturas que
     utilizam diversas técnicas de manipulação de bits para obter uma
     complexidade de $O(\log_w n)$ no problema do predecessor estático. O espaço
-    é de $O(n)$ palavras.
+    ocupado é de $O(n)$ palavras.
 
     \vskip1ex
 
@@ -436,6 +453,109 @@
             altura da árvore, $O(\log_w n)$.
         \end{itemize}
     \end{block}
+
+\end{frame}
+
+\begin{frame}[c]
+    \frametitle{Relembrando árvores B}
+    \framesubtitle{Exemplo}
+    \begin{minipage}[t][1.9cm][t]{\textwidth}
+        \begin{block}{}
+            \begin{itemize}
+                \only<1>{\item Árvore B de ordem 4 em que todos seus nós têm
+                três chaves.}
+
+                \only<2>{\item Para fazer uma busca, precisamos obter o rank da
+                consulta $q$ entre as chaves de um nó. Com a Fusion Tree isso é
+                feito em tempo constante.}
+
+                \only<3>{\item A busca percorre a árvore em tempo proporcional à
+                sua altura, $O(\log_w n)$.}
+            \end{itemize}
+        \end{block}
+    \end{minipage}
+
+    \begin{minipage}[t][4.5cm][t]{\textwidth}
+        \centering
+        \begin{tikzpicture}
+            \path[use as bounding box] (-7.65,-2.0) rectangle (7.65,1.8);
+            \tikzset{
+                btree key/.style={
+                    draw, minimum width=0.4cm, minimum height=0.36cm,
+                    inner sep=0pt, font=\tiny
+                },
+                btree leaf key/.style={
+                    draw, minimum width=0.28cm, minimum height=0.48cm,
+                    inner sep=0pt, font=\fontsize{6}{7}\selectfont
+                }
+            }
+
+            \only<1,3>{
+                \draw[black] (-0.6,0.99) -- (-5.7,0.18);
+                \draw[black] (-0.2,0.99) -- (-1.9,0.18);
+                \draw[black] (0.2,0.99) -- (1.9,0.18);
+                \draw[black] (0.6,0.99) -- (5.7,0.18);
+
+                \foreach \p/\a/\b/\c/\d in {
+                    -5.7/-7.125/-6.175/-5.225/-4.275,
+                    -1.9/-3.325/-2.375/-1.425/-0.475,
+                    1.9/0.475/1.425/2.375/3.325,
+                    5.7/4.275/5.225/6.175/7.125
+                } {
+                    \draw[black] ({\p-0.6},-0.18) -- (\a,-1.19);
+                    \draw[black] ({\p-0.2},-0.18) -- (\b,-1.19);
+                    \draw[black] ({\p+0.2},-0.18) -- (\c,-1.19);
+                    \draw[black] ({\p+0.6},-0.18) -- (\d,-1.19);
+                }
+            }
+            \only<3>{
+                \draw[red,line width=1.2pt] (-0.2,0.99) -- (-1.9,0.18);
+                \draw[red,line width=1.2pt] (-1.7,-0.18) -- (-1.425,-1.19);
+                \fill[orange!30] (-2.5,-0.18) rectangle (-1.3,0.18);
+            }
+
+            \only<2>{
+                \node at (0,1.65) {$q=35$};
+                \node[align=center] at (0,-0.55)
+                    {$\operatorname{rank}_{\mathrm{raiz}}(q)=1$};
+            }
+
+            \foreach \x/\key in {-0.4/24,0/49,0.4/74} {
+                \node[btree key] at (\x,1.2) {\key};
+            }
+
+            \only<1,3>{
+                \foreach \x/\a/\b/\c in {
+                    -6.1/6/12/18,
+                    -2.3/29/34/39,
+                    1.5/54/59/64,
+                    5.3/79/84/89
+                } {
+                    \node[btree key] at (\x,0) {\a};
+                    \node[btree key] at ({\x+0.4},0) {\b};
+                    \node[btree key] at ({\x+0.8},0) {\c};
+                }
+
+                \foreach \x/\a/\b/\c in {
+                    -7.125/0/2/4, -6.175/7/9/11,
+                    -5.225/13/15/17, -4.275/19/21/23,
+                    -3.325/25/27/28, -2.375/30/32/33,
+                    -1.425/35/37/38, -0.475/40/43/46,
+                    0.475/50/52/53, 1.425/55/57/58,
+                    2.375/60/62/63, 3.325/65/68/71,
+                    4.275/75/77/78, 5.225/80/82/83,
+                    6.175/85/87/88, 7.125/90/94/99
+                } {
+                    \node[btree leaf key] at ({\x-0.28},-1.4) {\a};
+                    \node[btree leaf key] at (\x,-1.4) {\b};
+                    \node[btree leaf key] at ({\x+0.28},-1.4) {\c};
+                }
+                \node<3>[btree leaf key,fill=yellow!45,text=red]
+                    at (-1.425,-1.4) {\bfseries 35};
+                \node<3>[font=\tiny] at (-1.425,-1.82) {$q=35$};
+            }
+        \end{tikzpicture}
+    \end{minipage}
 
 \end{frame}
 
@@ -458,49 +578,340 @@
     \end{itemize}
     \end{multicols}
 
-    Para nosso exemplo, vamos supor que as chaves têm tamanho $s=4$, muito menor
-    que o tamanho de palavra $w=20$.
+    Para nossos exemplos, vamos fixar o tamanho de palavra em $w=20$ bits e
+    vamos supor que as chaves têm um tamanho muito menor, $s=4$ bits.
+\end{frame}
+
+\section{Comparação Paralela}
+\begin{frame}[t]
+    \frametitle{Comparação Paralela}
+    Suponha que temos chaves quatro chaves de $4$ bits reunidas em uma palavra
+    $A$ e queremos compará-las com as chaves de uma palavra $B$. Queremos
+    determinar se $a_i \geq b_i$.
+    
+    \begin{figure}[h]
+    \bf \centering
+    \begin{tabular}{ccccc}
+    & $a_0$ & $a_1$ & $a_2$ & $a_3$ \\
+    \cline{2-5}
+    \textcolor{Orange}{$A$} = &
+    \multicolumn{1}{|c}{\textcolor{orange}{0100}} &
+    \textcolor{orange}{1010} &
+    \textcolor{orange}{0101} &
+    \multicolumn{1}{c|}{\textcolor{orange}{0010}} \\
+    \cline{2-5} 
+    \hfill \\
+    & $b_0$ & $b_1$ & $b_2$ & $b_3$ \\
+    \cline{2-5}
+    \textcolor{cyan}{$B$} = &
+    \multicolumn{1}{|c}{\textcolor{cyan}{0010}} &
+    \textcolor{cyan}{0100} &
+    \textcolor{cyan}{1101} &
+    \multicolumn{1}{c|}{\textcolor{cyan}{0001}} \\
+    \cline{2-5}
+    \end{tabular}
+    \end{figure}
+
 \end{frame}
 \begin{frame}
-    \frametitle{Paralelismo em nível de palavra}
-    \framesubtitle{Comparação Paralela}
+    \frametitle{Comparação Paralela}
    
     \begin{exampleblock}{Ideia}
-        Podemos comparar duas chaves $x$ e $y$ com uma subtração. Para
-        determinar se $x\geq y$, concatenamos um bit 1 ao início de $x$ e um 0
-        no início de $y$. Ao fazer a subtração desses valores, o bit mais
-        significativo do resultado será 1 se $x \geq y$ e 0 caso contrário.
-
-        \vskip1ex
-
-        Conseguimos estender essa ideia para comparar múltiplas strings de bits
-        simultaneamente. No resultado, os bits que precedem $a_i-b_i$ indicam se
-        $a_i\geq b_i$.
+       \begin{itemize}
+        \item Podemos comparar todas as chaves $a_i$ e $b_i$ em tempo constante
+        com uma subtração;
+        
+        \onslide<2->{\item Para determinar se $a_i\geq b_i$, concatenamos um bit 1
+        ao início de $a_i$ e um 0 no início de $b_i$;} 
+        
+        \onslide<3->{\item Ao fazer a subtração desses valores, o bit mais
+        significativo do resultado será 1 se $x \geq y$ e 0 caso contrário;}
+        
+        \onslide<4->{\item Fazemos um $\AND$ com uma máscara $F$ que tem apenas
+        os bits de interesses ligados, zerando os demais bits do resultado.}
+    \end{itemize} 
     \end{exampleblock}
 
+    \vspace{-0.3cm}
+    \begin{minipage}[t][2.5cm][t]{\textwidth}
+    \centering
+    \only<1>{
+    \begin{figure}[h]
+        \bf \centering
+        \begin{tabular}{cccccc}
+        & \textcolor{Orange}{$A$} &
+        \textcolor{orange}{0100} &
+        \textcolor{orange}{1010} &
+        \textcolor{orange}{0101} &
+        \textcolor{orange}{0010} \\
+        & \textcolor{cyan}{$B$} &
+        \textcolor{cyan}{0010} &
+        \textcolor{cyan}{0100} &
+        \textcolor{cyan}{1000} &
+        \textcolor{cyan}{0001} \\
+        \end{tabular}
+    \end{figure}
+    }
+    \only<2>{
+    \begin{figure}[h]
+        \bf \centering
+        \begin{tabular}{cccccc}
+        & \textcolor{Orange}{$A$} &
+        \textcolor{RawSienna}{1}\textcolor{orange}{0100} &
+        \textcolor{RawSienna}{1}\textcolor{orange}{1010} &
+        \textcolor{RawSienna}{1}\textcolor{orange}{0101} &
+        \textcolor{RawSienna}{1}\textcolor{orange}{0010} \\
+        & \textcolor{cyan}{$B$} &
+        \textcolor{blue}{0}\textcolor{cyan}{0010} &
+        \textcolor{blue}{0}\textcolor{cyan}{0100} &
+        \textcolor{blue}{0}\textcolor{cyan}{1000} &
+        \textcolor{blue}{0}\textcolor{cyan}{0001}
+        \end{tabular}
+    \end{figure}
+    }
+    \only<3>{
     \begin{figure}[H]
         \bf \centering
         \begin{tabular}{cccccc}
         & \textcolor{Orange}{$A$} &
-        \onslide<2->{\textcolor{RawSienna}{1}}\textcolor{orange}{0100} &
-        \onslide<2->{\textcolor{RawSienna}{1}}\textcolor{orange}{1010} &
-        \onslide<2->{\textcolor{RawSienna}{1}}\textcolor{orange}{0101} & 
-        \onslide<2->{\textcolor{RawSienna}{1}}\textcolor{orange}{0010} \\
+        \textcolor{RawSienna}{1}\textcolor{orange}{0100} &
+        \textcolor{RawSienna}{1}\textcolor{orange}{1010} &
+        \textcolor{RawSienna}{1}\textcolor{orange}{0101} &
+        \textcolor{RawSienna}{1}\textcolor{orange}{0010} \\
         $-$ & \textcolor{cyan}{$B$} &
-        \onslide<2->{\textcolor{blue}{0}}\textcolor{cyan}{0010} &
-        \onslide<2->{\textcolor{blue}{0}}\textcolor{cyan}{0100} &
-        \onslide<2->{\textcolor{blue}{0}}\textcolor{cyan}{1000} &
-        \onslide<2->{\textcolor{blue}{0}}\textcolor{cyan}{0001} \\
+        \textcolor{blue}{0}\textcolor{cyan}{0010} &
+        \textcolor{blue}{0}\textcolor{cyan}{0100} &
+        \textcolor{blue}{0}\textcolor{cyan}{1000} &
+        \textcolor{blue}{0}\textcolor{cyan}{0001} \\
         \hline
-        & \onslide<3-4>{\textcolor{CarnationPink}{}} &
-        \onslide<3-4>{\textcolor{Purple}{1}\onslide<3>{\textcolor{CarnationPink}{0010}}} &
-        \onslide<3-4>{\textcolor{Purple}{1}\onslide<3>{\textcolor{CarnationPink}{0110}}} &
-        \onslide<3-4>{\textcolor{Purple}{0}\onslide<3>{\textcolor{CarnationPink}{1101}}} &
-        \onslide<3-4>{\textcolor{Purple}{1}\onslide<3>{\textcolor{CarnationPink}{0001}}} 
+        & &
+        \textcolor{Purple}{1}\textcolor{CarnationPink}{0010} &
+        \textcolor{Purple}{1}\textcolor{CarnationPink}{0110} &
+        \textcolor{Purple}{0}\textcolor{CarnationPink}{1101} &
+        \textcolor{Purple}{1}\textcolor{CarnationPink}{0001}
+        \end{tabular}
+    \end{figure}
+    }
+    \only<4>{
+    \begin{figure}[H]
+        \bf \centering
+        \begin{tabular}{cccccc}
+        & \textcolor{Orange}{$A$} &
+        \textcolor{RawSienna}{1}\textcolor{orange}{0100} &
+        \textcolor{RawSienna}{1}\textcolor{orange}{1010} &
+        \textcolor{RawSienna}{1}\textcolor{orange}{0101} &
+        \textcolor{RawSienna}{1}\textcolor{orange}{0010} \\
+        $-$ & \textcolor{cyan}{$B$} &
+        \textcolor{blue}{0}\textcolor{cyan}{0010} &
+        \textcolor{blue}{0}\textcolor{cyan}{0100} &
+        \textcolor{blue}{0}\textcolor{cyan}{1000} &
+        \textcolor{blue}{0}\textcolor{cyan}{0001} \\
+        \hline
+        & &
+        \textcolor{Purple}{1}\textcolor{CarnationPink}{0010} &
+        \textcolor{Purple}{1}\textcolor{CarnationPink}{0110} &
+        \textcolor{Purple}{0}\textcolor{CarnationPink}{1101} &
+        \textcolor{Purple}{1}\textcolor{CarnationPink}{0001} \\
+        $\AND$ & \textcolor{black}{$F$} &
+        \textcolor{black}{1}\textcolor{gray}{0000} &
+        \textcolor{black}{1}\textcolor{gray}{0000} &
+        \textcolor{black}{1}\textcolor{gray}{0000} &
+        \textcolor{black}{1}\textcolor{gray}{0000} \\
+        \hline
+        & &
+        \textcolor{Purple}{1}\textcolor{gray}{0000} &
+        \textcolor{Purple}{1}\textcolor{gray}{0000} &
+        \textcolor{Purple}{0}\textcolor{gray}{0000} &
+        \textcolor{Purple}{1}\textcolor{gray}{0000}
+        \end{tabular}
+    \end{figure}
+    }
+    \end{minipage}
+\end{frame}
+
+\section{Replicação Periódica}
+\begin{frame}[t]
+    \frametitle{Replicação Periódica}
+
+    Suponha que temos uma consulta $q=1100$ e queremos obter uma palavra com
+    múltiplas cópias de $q$ espaçadas por bits 1.
+
+    \begin{figure}[H]
+        \bf \centering
+        \begin{tabular}{c|cccc|}
+        \cline{2-5}
+        \textcolor{Orange}{$Q$} = &
+        \textcolor{RawSienna}{1}\textcolor{Orange}{1100} &
+        \textcolor{RawSienna}{1}\textcolor{Orange}{1100} &
+        \textcolor{RawSienna}{1}\textcolor{Orange}{1100} &
+        \textcolor{RawSienna}{1}\textcolor{Orange}{1100} \\
+        \cline{2-5}
         \end{tabular}
     \end{figure}
 \end{frame}
+\begin{frame}
+    \frametitle{Replicação Periódica}
 
+    \begin{exampleblock}{Ideia}
+    \begin{itemize}
+        \onslide<1->{\item Para replicar $q$ precisamos usar um multiplicador
+        adequado $M$}
+        
+        \onslide<2->{\item Cada parcela desloca $q$ em $s+1=5$ bits, incluindo o bit
+        de espaçamento} 
+        
+        \onslide<4->{\item Somamos as parcelas intermediárias para
+        formar $R=q \times M$} 
+        
+        \onslide<6->{\item Fazemos $\OR$ com $F$, que tem bits ligados apenas
+        nas posições de espaçamento}
+    \end{itemize}
+    \end{exampleblock}
+
+    \begin{minipage}[t][4.2cm][t]{\textwidth}
+    \centering
+    \only<1>{
+        \begin{figure}[H]
+            \bf \centering
+            \begin{tabular}{cccccc}
+            & \textcolor{Orange}{$q$} & & & &
+            \textcolor{Orange}{\phantom{0}1100} \\
+            $\times$ & \textcolor{Red}{$M$} &
+            \textcolor{RawSienna}{0}\textcolor{Red}{0001} &
+            \textcolor{RawSienna}{0}\textcolor{Red}{0001} &
+            \textcolor{RawSienna}{0}\textcolor{Red}{0001} &
+            \textcolor{RawSienna}{0}\textcolor{Red}{0001} \\
+            \hline
+            \end{tabular}
+        \end{figure}
+    }
+    \only<2>{
+        \begin{figure}[H]
+            \bf \centering
+            \begin{tabular}{cccccc}
+            & \textcolor{Orange}{$q$} & & & &
+            \textcolor{Orange}{\phantom{0}1100} \\
+            $\times$ & \textcolor{Red}{$M$} &
+            \textcolor{RawSienna}{0}\textcolor{Red}{0001} &
+            \textcolor{RawSienna}{0}\textcolor{Red}{0001} &
+            \textcolor{RawSienna}{0}\textcolor{Red}{0001} &
+            \textcolor{RawSienna}{0}\textcolor{Red}{0001} \\
+            \hline
+            $+$ & & & & &
+            \textcolor{RawSienna}{0}\textcolor{Orange}{1100} \\
+            \end{tabular}
+        \end{figure}
+    }
+    \only<3>{
+        \begin{figure}[H]
+            \bf \centering
+            \begin{tabular}{cccccc}
+            & \textcolor{Orange}{$q$} & & & &
+            \textcolor{Orange}{\phantom{0}1100} \\
+            $\times$ & \textcolor{Red}{$M$} &
+            \textcolor{RawSienna}{0}\textcolor{Red}{0001} &
+            \textcolor{RawSienna}{0}\textcolor{Red}{0001} &
+            \textcolor{RawSienna}{0}\textcolor{Red}{0001} &
+            \textcolor{RawSienna}{0}\textcolor{Red}{0001} \\
+            \hline
+            & & & & &
+            \textcolor{RawSienna}{0}\textcolor{Orange}{1100} \\
+            $+$ & & & &
+            \textcolor{RawSienna}{0}\textcolor{Orange}{1100} &
+            \textcolor{gray}{00000} \\
+            \end{tabular}
+        \end{figure}
+    }
+    \only<4>{
+        \begin{figure}[H]
+            \bf \centering
+            \begin{tabular}{cccccc}
+            & \textcolor{Orange}{$q$} & & & &
+            \textcolor{Orange}{\phantom{0}1100} \\
+            $\times$ & \textcolor{Red}{$M$} &
+            \textcolor{RawSienna}{0}\textcolor{Red}{0001} &
+            \textcolor{RawSienna}{0}\textcolor{Red}{0001} &
+            \textcolor{RawSienna}{0}\textcolor{Red}{0001} &
+            \textcolor{RawSienna}{0}\textcolor{Red}{0001} \\
+            \hline
+            & & & & &
+            \textcolor{RawSienna}{0}\textcolor{Orange}{1100} \\
+            & & & &
+            \textcolor{RawSienna}{0}\textcolor{Orange}{1100} &
+            \textcolor{gray}{00000} \\
+            & & &
+            \textcolor{RawSienna}{0}\textcolor{Orange}{1100} &
+            \textcolor{gray}{00000} &
+            \textcolor{gray}{00000} \\
+            $+$ & &
+            \textcolor{RawSienna}{0}\textcolor{Orange}{1100} &
+            \textcolor{gray}{00000} &
+            \textcolor{gray}{00000} &
+            \textcolor{gray}{00000} \\
+            \hline
+            & \textcolor{RawSienna}{$R$} &
+            \textcolor{RawSienna}{0}\textcolor{Orange}{1100} &
+            \textcolor{RawSienna}{0}\textcolor{Orange}{1100} &
+            \textcolor{RawSienna}{0}\textcolor{Orange}{1100} &
+            \textcolor{RawSienna}{0}\textcolor{Orange}{1100} \\
+            \end{tabular}
+        \end{figure}
+    }
+    \only<5>{
+        \begin{figure}[H]
+            \bf \centering
+            \begin{tabular}{cccccc}
+            & \textcolor{Orange}{$q$} & & & &
+            \textcolor{Orange}{\phantom{0}1100} \\
+            $\times$ & \textcolor{Red}{$M$} &
+            \textcolor{RawSienna}{0}\textcolor{Red}{0001} &
+            \textcolor{RawSienna}{0}\textcolor{Red}{0001} &
+            \textcolor{RawSienna}{0}\textcolor{Red}{0001} &
+            \textcolor{RawSienna}{0}\textcolor{Red}{0001} \\
+            \hline
+            & \textcolor{RawSienna}{$R$} &
+            \textcolor{RawSienna}{0}\textcolor{Orange}{1100} &
+            \textcolor{RawSienna}{0}\textcolor{Orange}{1100} &
+            \textcolor{RawSienna}{0}\textcolor{Orange}{1100} &
+            \textcolor{RawSienna}{0}\textcolor{Orange}{1100} 
+            \end{tabular}
+        \end{figure}
+    }
+    \only<6>{
+        \begin{figure}[H]
+            \bf \centering
+            \begin{tabular}{cccccc}
+            & \textcolor{Orange}{$q$} & & & &
+            \textcolor{Orange}{\phantom{0}1100} \\
+            $\times$ & \textcolor{Red}{$M$} &
+            \textcolor{RawSienna}{0}\textcolor{Red}{0001} &
+            \textcolor{RawSienna}{0}\textcolor{Red}{0001} &
+            \textcolor{RawSienna}{0}\textcolor{Red}{0001} &
+            \textcolor{RawSienna}{0}\textcolor{Red}{0001} \\
+            \hline
+            & \textcolor{RawSienna}{$R$} &
+            \textcolor{RawSienna}{0}\textcolor{Orange}{1100} &
+            \textcolor{RawSienna}{0}\textcolor{Orange}{1100} &
+            \textcolor{RawSienna}{0}\textcolor{Orange}{1100} &
+            \textcolor{RawSienna}{0}\textcolor{Orange}{1100} \\
+            $\OR$ & \textcolor{black}{$F$} &
+            \textcolor{black}{1}\textcolor{gray}{0000} &
+            \textcolor{black}{1}\textcolor{gray}{0000} &
+            \textcolor{black}{1}\textcolor{gray}{0000} &
+            \textcolor{black}{1}\textcolor{gray}{0000} \\
+            \hline
+            & \textcolor{Orange}{$Q$} &
+            \textcolor{RawSienna}{1}\textcolor{Orange}{1100} &
+            \textcolor{RawSienna}{1}\textcolor{Orange}{1100} &
+            \textcolor{RawSienna}{1}\textcolor{Orange}{1100} &
+            \textcolor{RawSienna}{1}\textcolor{Orange}{1100} \\
+            \end{tabular}
+        \end{figure}
+    }
+    \end{minipage}
+
+\end{frame}
+\begin{comment}
 \subsection{Compressão de chaves}
 \begin{frame}[c]
     \frametitle{Compressão de chaves}
@@ -617,24 +1028,89 @@
     \end{column}
     \end{columns}
 \end{frame}
+\end{comment}
+\section{Rank Paralelo}
+\begin{frame}[c]
+    \frametitle{Soma Paralela}
+    
+    Suponha que obtemos $Q$ a partir da consulta $q=1100$ e temos uma palavra
+    $X$ que reune as chaves de tamanho $s=4$ de um nó espaçadas por bits 0.
+    Podemos fazer a Comparação Paralela de $X$ e $Q$:
+    
+    \begin{figure}[h]
+        \bf \centering
+        \begin{tabular}{cccccc}
+        Comparação & \textcolor{Orange}{$Q$} &
+        \textcolor{RawSienna}{1}\textcolor{orange}{1100} &
+        \textcolor{RawSienna}{1}\textcolor{orange}{1100} &
+        \textcolor{RawSienna}{1}\textcolor{orange}{1100} &
+        \textcolor{RawSienna}{1}\textcolor{orange}{1100} \\
+        Paralela & \textcolor{cyan}{$X$} &
+        \textcolor{blue}{0}\textcolor{cyan}{0001} &
+        \textcolor{blue}{0}\textcolor{cyan}{0101} &
+        \textcolor{blue}{0}\textcolor{cyan}{1011} &
+        \textcolor{blue}{0}\textcolor{cyan}{1101} \\
+        \hline
+        & \textcolor{CarnationPink}{$R$} & 
+        \textcolor{Purple}{1}\textcolor{CarnationPink}{0000} &
+        \textcolor{Purple}{1}\textcolor{CarnationPink}{0000} &
+        \textcolor{Purple}{1}\textcolor{CarnationPink}{0000} &
+        \textcolor{Purple}{0}\textcolor{CarnationPink}{0000} 
+        \end{tabular}
+    \end{figure}
 
+    Com a Soma Paralela, somamos bits de interesse da Comparação Paralela,
+    obtendo o número de chaves de $X$ menores que $q$. Isso é feito em tempo
+    $O(1)$.    
+\end{frame}
+
+\begin{frame}{c}
+    \frametitle{Rank Paralelo}
+    Dessa forma, definimos a operação para obter o rank de $q$ em relação às
+    chaves de um nó:
+
+    \begin{block}{Rank Paralelo}
+    \begin{itemize}
+        \item Dada uma consulta $q$ de tamanho $s$, fazemos sua Replicação
+        Periódica obtendo a palavra $Q$.
+        \item Dado $X$ como definido antes, fazemos a Comparação
+        Paralela entre $Q$ e $X$, resultando em $R$
+        \item Aplicamos a Soma Paralela em $R$, obtendo o número de chaves de
+        $X$ que são menores ou iguais a $q$.
+    \end{itemize}
+    \end{block}
+\end{frame}
 \begin{frame}[c]
     \frametitle{Fusion Trees}
     \framesubtitle{Conclusão}
 
-    Com alguns truques (chamados de \emph{descompressão de chaves}), é possível
-    usar os \emph{sketches} combinados à operação de Rank Paralelo para achar o
-    rank de uma consulta $q$ em tempo constante. 
+    Até agora, precisávamos que as chaves fossem de tamanho $s=4$ muito menor
+    que $w=20$ para os truques funcionarem. 
+
+    \vskip1ex
+
+    Com uma técnica chamada \emph{Compressão de chaves} conseguimos representar
+    todas $k$ chaves de um nó em uma mesma palavra de $w$ bits.
+     
+    %\vskip1ex
+    %A ideia é manter apenas os \emph{bits importantes} das chaves, que são os
+    %que diferenciam uma da outra;
+      
+    \vskip1ex
+
+    Assim, com alguns outros truques, conseguimos usar a operação de Rank
+    Paralelo para chaves reais, que são palavras de $w$ bits, em tempo
+    constante.
     
     \vskip1ex
 
-    Assim, conseguimos responder a consultas de predecessor/sucessor em tempo
-    $O(\log_w n)$.
+    Dessa forma, conseguimos responder a consultas de predecessor/sucessor em
+    tempo $O(\log_w n)$.
 
-    \vskip1ex
+    %\vskip1ex
 
-    A versão dinâmica, chamada \emph{Exponential search tree} permite fazer
-    ordenação de $n$ chaves em tempo $O(n \log_w n + n \lg \lg n)$
+    %A versão dinâmica, chamada \emph{Exponential search tree} permite fazer
+    %ordenação de $n$ chaves em tempo $O(n \log_w n + n \lg \lg n)$
 
 \end{frame}
 
