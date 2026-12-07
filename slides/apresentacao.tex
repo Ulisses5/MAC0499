@@ -559,7 +559,7 @@
 
 \end{frame}
 
-\subsection{Paralelismo em nível de palavra}
+\section{Paralelismo em nível de palavra}
 \begin{frame}[c]
     \frametitle{Paralelismo em nível de palavra}
     
@@ -582,7 +582,7 @@
     vamos supor que as chaves têm um tamanho muito menor, $s=4$ bits.
 \end{frame}
 
-\section{Comparação Paralela}
+\subsection{Comparação Paralela}
 \begin{frame}[t]
     \frametitle{Comparação Paralela}
     Suponha que temos chaves quatro chaves de $4$ bits reunidas em uma palavra
@@ -625,7 +625,7 @@
         ao início de $a_i$ e um 0 no início de $b_i$;} 
         
         \onslide<3->{\item Ao fazer a subtração desses valores, o bit mais
-        significativo do resultado será 1 se $x \geq y$ e 0 caso contrário;}
+        significativo do resultado será 1 se $a_i \geq b_i$ e 0 caso contrário;}
         
         \onslide<4->{\item Fazemos um $\AND$ com uma máscara $F$ que tem apenas
         os bits de interesses ligados, zerando os demais bits do resultado.}
@@ -729,7 +729,7 @@
     \end{minipage}
 \end{frame}
 
-\section{Replicação Periódica}
+\subsection{Replicação Periódica}
 \begin{frame}[t]
     \frametitle{Replicação Periódica}
 
@@ -1029,7 +1029,7 @@
     \end{columns}
 \end{frame}
 \end{comment}
-\section{Rank Paralelo}
+%\subsection{Soma Paralela}
 \begin{frame}[c]
     \frametitle{Soma Paralela}
     
@@ -1059,11 +1059,11 @@
         \end{tabular}
     \end{figure}
 
-    Com a Soma Paralela, somamos bits de interesse da Comparação Paralela,
-    obtendo o número de chaves de $X$ menores que $q$. Isso é feito em tempo
-    $O(1)$.    
+    Com a técnica chamada \emph{Soma Paralela}, somamos os bits de interesse da
+    Comparação Paralela, obtendo o número de chaves de $X$ menores que $q$. Isso
+    é feito em tempo $O(1)$.    
 \end{frame}
-
+\subsection{Rank Paralelo}
 \begin{frame}{c}
     \frametitle{Rank Paralelo}
     Dessa forma, definimos a operação para obter o rank de $q$ em relação às
@@ -1080,6 +1080,9 @@
     \end{itemize}
     \end{block}
 \end{frame}
+
+\begingroup
+\renewcommand{\insertsectionhead}{Fusion Trees}
 \begin{frame}[c]
     \frametitle{Fusion Trees}
     \framesubtitle{Conclusão}
@@ -1113,6 +1116,7 @@
     %ordenação de $n$ chaves em tempo $O(n \log_w n + n \lg \lg n)$
 
 \end{frame}
+\endgroup
 
 \section*{Obrigado!}
 
