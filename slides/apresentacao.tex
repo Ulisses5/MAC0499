@@ -910,10 +910,102 @@
     \end{minipage}
 
 \end{frame}
-\begin{comment}
-\subsection{Compressão de chaves}
+
+%\subsection{Soma Paralela}
 \begin{frame}[c]
-    \frametitle{Compressão de chaves}
+    \frametitle{Soma Paralela}
+    
+    Suponha que obtemos $Q$ a partir da consulta $q=1100$ e temos uma palavra
+    $X$ que reúne as chaves de tamanho $s=4$ de um nó espaçadas por bits 0.
+    Podemos fazer a Comparação Paralela de $X$ e $Q$:
+    
+    \begin{figure}[h]
+        \bf \centering
+        \begin{tabular}{cccccc}
+        Comparação & \textcolor{Orange}{$Q$} &
+        \textcolor{RawSienna}{1}\textcolor{orange}{1100} &
+        \textcolor{RawSienna}{1}\textcolor{orange}{1100} &
+        \textcolor{RawSienna}{1}\textcolor{orange}{1100} &
+        \textcolor{RawSienna}{1}\textcolor{orange}{1100} \\
+        Paralela & \textcolor{cyan}{$X$} &
+        \textcolor{blue}{0}\textcolor{cyan}{0001} &
+        \textcolor{blue}{0}\textcolor{cyan}{0101} &
+        \textcolor{blue}{0}\textcolor{cyan}{1011} &
+        \textcolor{blue}{0}\textcolor{cyan}{1101} \\
+        \hline
+        & \textcolor{CarnationPink}{$R$} & 
+        \textcolor{Purple}{1}\textcolor{CarnationPink}{0000} &
+        \textcolor{Purple}{1}\textcolor{CarnationPink}{0000} &
+        \textcolor{Purple}{1}\textcolor{CarnationPink}{0000} &
+        \textcolor{Purple}{0}\textcolor{CarnationPink}{0000} 
+        \end{tabular}
+    \end{figure}
+
+    Com a técnica chamada \emph{Soma Paralela}, somamos os bits de interesse da
+    Comparação Paralela, obtendo o número de chaves de $X$ menores ou iguais a $q$. Isso
+    é feito em tempo $O(1)$.    
+\end{frame}
+\subsection{Rank Paralelo}
+\begin{frame}[c]
+    \frametitle{Rank Paralelo}
+    Dessa forma, definimos a operação para obter o rank de $q$ em relação às
+    chaves de um nó:
+
+    \begin{block}{Rank Paralelo}
+    \begin{itemize}
+        \item Dada uma consulta $q$ de tamanho $s$, fazemos sua Replicação
+        Periódica obtendo a palavra $Q$.
+        \item Dado $X$ como definido antes, fazemos a Comparação
+        Paralela entre $Q$ e $X$, resultando em $R$.
+        \item Aplicamos a Soma Paralela em $R$, obtendo o número de chaves de
+        $X$ que são menores ou iguais a $q$.
+    \end{itemize}
+    \end{block}
+\end{frame}
+
+\begingroup
+\renewcommand{\insertsectionhead}{Fusion Trees}
+\begin{frame}[c]
+    \frametitle{Fusion Trees}
+    \framesubtitle{Conclusão}
+
+    Até agora, precisávamos que as chaves fossem de tamanho $s=4$ muito menor
+    que $w=20$ para os truques funcionarem. 
+
+    \vskip1ex
+
+    Com uma técnica chamada \emph{Compressão de chaves} conseguimos representar
+    todas as $k$ chaves de um nó em uma mesma palavra de $w$ bits.
+     
+    %\vskip1ex
+    %A ideia é manter apenas os \emph{bits importantes} das chaves, que são os
+    %que diferenciam uma da outra;
+      
+    \vskip1ex
+
+    Assim, com alguns outros truques, conseguimos usar a operação de Rank
+    Paralelo para chaves reais, que são palavras de $w$ bits, em tempo
+    constante.
+    
+    \vskip1ex
+
+    Dessa forma, conseguimos responder a consultas de predecessor/sucessor em
+    tempo $O(\log_w n)$.
+
+    %\vskip1ex
+
+    %A versão dinâmica, chamada \emph{Exponential search tree} permite fazer
+    %ordenação de $n$ chaves em tempo $O(n \log_w n + n \lg \lg n)$
+
+\end{frame}
+\endgroup
+
+\section*{Obrigado!}
+
+\section*{EXTRA: Compressão de chaves}
+\begin{frame}[c]
+    \frametitle{EXTRA}
+    \framesubtitle{Compressão de chaves}
 
     \begin{itemize}
         \item Técnica também chamada de \textit{sketching}
@@ -926,8 +1018,8 @@
     \end{itemize}
 \end{frame}
 \begin{frame}[c]
-    \frametitle{Compressão de chaves}
-    \framesubtitle{Exemplo}
+    \frametitle{EXTRA}
+    \framesubtitle{Compressão de chaves - Exemplo}
 
     \begin{columns}[T,onlytextwidth]
     \begin{column}{0.3\textwidth}   
@@ -1027,96 +1119,5 @@
     \end{column}
     \end{columns}
 \end{frame}
-\end{comment}
-%\subsection{Soma Paralela}
-\begin{frame}[c]
-    \frametitle{Soma Paralela}
-    
-    Suponha que obtemos $Q$ a partir da consulta $q=1100$ e temos uma palavra
-    $X$ que reúne as chaves de tamanho $s=4$ de um nó espaçadas por bits 0.
-    Podemos fazer a Comparação Paralela de $X$ e $Q$:
-    
-    \begin{figure}[h]
-        \bf \centering
-        \begin{tabular}{cccccc}
-        Comparação & \textcolor{Orange}{$Q$} &
-        \textcolor{RawSienna}{1}\textcolor{orange}{1100} &
-        \textcolor{RawSienna}{1}\textcolor{orange}{1100} &
-        \textcolor{RawSienna}{1}\textcolor{orange}{1100} &
-        \textcolor{RawSienna}{1}\textcolor{orange}{1100} \\
-        Paralela & \textcolor{cyan}{$X$} &
-        \textcolor{blue}{0}\textcolor{cyan}{0001} &
-        \textcolor{blue}{0}\textcolor{cyan}{0101} &
-        \textcolor{blue}{0}\textcolor{cyan}{1011} &
-        \textcolor{blue}{0}\textcolor{cyan}{1101} \\
-        \hline
-        & \textcolor{CarnationPink}{$R$} & 
-        \textcolor{Purple}{1}\textcolor{CarnationPink}{0000} &
-        \textcolor{Purple}{1}\textcolor{CarnationPink}{0000} &
-        \textcolor{Purple}{1}\textcolor{CarnationPink}{0000} &
-        \textcolor{Purple}{0}\textcolor{CarnationPink}{0000} 
-        \end{tabular}
-    \end{figure}
-
-    Com a técnica chamada \emph{Soma Paralela}, somamos os bits de interesse da
-    Comparação Paralela, obtendo o número de chaves de $X$ menores ou iguais a $q$. Isso
-    é feito em tempo $O(1)$.    
-\end{frame}
-\subsection{Rank Paralelo}
-\begin{frame}[c]
-    \frametitle{Rank Paralelo}
-    Dessa forma, definimos a operação para obter o rank de $q$ em relação às
-    chaves de um nó:
-
-    \begin{block}{Rank Paralelo}
-    \begin{itemize}
-        \item Dada uma consulta $q$ de tamanho $s$, fazemos sua Replicação
-        Periódica obtendo a palavra $Q$.
-        \item Dado $X$ como definido antes, fazemos a Comparação
-        Paralela entre $Q$ e $X$, resultando em $R$.
-        \item Aplicamos a Soma Paralela em $R$, obtendo o número de chaves de
-        $X$ que são menores ou iguais a $q$.
-    \end{itemize}
-    \end{block}
-\end{frame}
-
-\begingroup
-\renewcommand{\insertsectionhead}{Fusion Trees}
-\begin{frame}[c]
-    \frametitle{Fusion Trees}
-    \framesubtitle{Conclusão}
-
-    Até agora, precisávamos que as chaves fossem de tamanho $s=4$ muito menor
-    que $w=20$ para os truques funcionarem. 
-
-    \vskip1ex
-
-    Com uma técnica chamada \emph{Compressão de chaves} conseguimos representar
-    todas as $k$ chaves de um nó em uma mesma palavra de $w$ bits.
-     
-    %\vskip1ex
-    %A ideia é manter apenas os \emph{bits importantes} das chaves, que são os
-    %que diferenciam uma da outra;
-      
-    \vskip1ex
-
-    Assim, com alguns outros truques, conseguimos usar a operação de Rank
-    Paralelo para chaves reais, que são palavras de $w$ bits, em tempo
-    constante.
-    
-    \vskip1ex
-
-    Dessa forma, conseguimos responder a consultas de predecessor/sucessor em
-    tempo $O(\log_w n)$.
-
-    %\vskip1ex
-
-    %A versão dinâmica, chamada \emph{Exponential search tree} permite fazer
-    %ordenação de $n$ chaves em tempo $O(n \log_w n + n \lg \lg n)$
-
-\end{frame}
-\endgroup
-
-\section*{Obrigado!}
 
 \end{document}
