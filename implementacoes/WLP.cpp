@@ -300,6 +300,12 @@ int WLP::MostSignificantBit(unsigned int X){
     if (DebugWLP)
         cout << "\nBIT MAIS SIGNIFICATIVO\n";
 
+    if (X == 0){
+        if (DebugWLP)
+        cout << "Não há bits ligados nessa palavra" << "\n"; 
+        return -1;
+    }
+
     // Dividiremos X em clusters de tamanho sqrt(W)
     // então agora vamos passar a usar s = sqrt(W),
     // independente de qual k foi escolhido antes
