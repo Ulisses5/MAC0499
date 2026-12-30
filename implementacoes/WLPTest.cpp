@@ -6,13 +6,15 @@
 #include <bits/stdc++.h>
 #include "WLP.hpp"
 
+using boost::multiprecision::uint128_t; 
+
 using namespace std;
 
-class WLPTest {
+class WLPTest : private WLP{
 private:
 
-    // Classe com as técnicas de Word Level Parallelism
-    WLP* wlp;
+    // Tamanho da palavra
+    int W;
 
     // Tamanho da chave
     int k;
@@ -28,8 +30,8 @@ private:
     // onde X é 0 ou 1 ou um espaço, ' '. 
     // Os espaços serão substituídos por 0 por padrão, a flag desabilita isso.
     // Output: O inteiro que aquela bitstring representa
-    unsigned int BitStringToInt(const string& s, bool flag=true){
-        unsigned int ret = 0;
+    uint128_t BitStringToInt(const string& s, bool flag=true){
+        uint128_t ret = 0;
         for (char c : s) {
             if (c == ' '){ // caso tenha um espaço entre os bits
                 if (flag) c = '0'; // tratar como um 0
@@ -43,14 +45,14 @@ private:
 public:
 
     WLPTest(){
-        wlp = new WLP();
+        W = WLP::GetWordSize();
         k = sqrt(W);
-        TestDebug = (wlp->GetDebugLevel() == 0);
+        TestDebug = (WLP::GetDebugLevel() == 0);
         
         cout << "Inicializado teste do Word Level Parallelism\n";
         cout << "O tamanho de palavra é: " << W << "\n";
         cout << "O tamanho das chaves k é: " << k << "\n";
-        cout << "O nível de debug é: " << wlp->GetDebugLevel() << "\n";
+        cout << "O nível de debug é: " << WLP::GetDebugLevel() << "\n";
         cout << "\n";
     }
 
@@ -71,7 +73,7 @@ public:
     void TestChangeDebugLevel(int new_debug=0){
         if (new_debug){
             TestDebug = (new_debug == 0);
-            wlp->ChangeDebugLevel(new_debug);
+            WLP::ChangeDebugLevel(new_debug);
             return;
         }
         cout << "\n";
@@ -84,7 +86,7 @@ public:
         cin >> new_debug;
 
         TestDebug = (new_debug == 0);
-        wlp->ChangeDebugLevel(new_debug);
+        WLP::ChangeDebugLevel(new_debug);
     }
     
     // Prepara o teste de Comparação Paralela
@@ -105,11 +107,11 @@ public:
         cout << "Input B: ";
         string B; getline(cin, B);
         
-        unsigned int R = wlp->ParallelComparison(BitStringToInt(A), BitStringToInt(B), k);
+        uint128_t R = WLP::ParallelComparison(BitStringToInt(A), BitStringToInt(B), k);
         
         if (TestDebug){
             cout << "R: ";
-            wlp->PrintWord(bitset<W>(R),k+1);
+            WLP::PrintWord(R,k+1);
         }
     }
 
@@ -126,11 +128,11 @@ public:
         cout << "Input q: ";
         string q; getline(cin, q);
                 
-        unsigned int Q = wlp->ParallelTile(BitStringToInt(q), k);
+        uint128_t Q = WLP::ParallelTile(BitStringToInt(q), k);
 
         if (TestDebug){
             cout << "Q: ";
-            wlp->PrintWord(bitset<W>(Q),k+1);
+            WLP::PrintWord(Q,k+1);
         }
     }
 
@@ -149,7 +151,7 @@ public:
         cout << "Input R: ";
         string R; getline(cin, R);
                 
-        int sum = wlp->ParallelSum(BitStringToInt(R,false), k);
+        int sum = WLP::ParallelSum(BitStringToInt(R,false), k);
         
         if (TestDebug)
             cout << "Sum: " << sum << "\n";
@@ -178,7 +180,7 @@ public:
         cout << "Input q: ";
         string q; getline(cin, q);
                 
-        int rank = wlp->ParallelRank(BitStringToInt(X), BitStringToInt(q), k);
+        int rank = WLP::ParallelRank(BitStringToInt(X), BitStringToInt(q), k);
         
         if (TestDebug)
             cout << "Rank: " << rank << "\n";
@@ -207,7 +209,7 @@ public:
         cout << "Input X: ";
         string X; getline(cin, X);
                 
-        int old_debug = wlp->GetDebugLevel();
+        int old_debug = WLP::GetDebugLevel();
         cout << "O nível de debug padrão para MSB é apenas suas operações.\n"
             << "Aperte enter para continuar ou qualquer outro input para o prompt de troca: ";
         string new_debug;
@@ -216,7 +218,7 @@ public:
         if (new_debug.empty()) TestChangeDebugLevel(1);
         else TestChangeDebugLevel();
         
-        int MSB = wlp->MostSignificantBit(BitStringToInt(X,false));
+        int MSB = WLP::MostSignificantBit(BitStringToInt(X,false));
         
         TestChangeDebugLevel(old_debug);
         
@@ -269,11 +271,11 @@ public:
             cout << "Input A: " << A << "\n";
             cout << "Input B: " << B << "\n";
 
-            unsigned int R_AB = wlp->ParallelComparison(BitStringToInt(A), BitStringToInt(B), k);
+            uint128_t R_AB = WLP::ParallelComparison(BitStringToInt(A), BitStringToInt(B), k);
 
             if (TestDebug){
                 cout << "R: ";
-                wlp->PrintWord(bitset<W>(R_AB),k+1);
+                WLP::PrintWord(R_AB,k+1);
             }
         }
         if (test == 2 || test == 6){
@@ -284,11 +286,11 @@ public:
 
             cout << "Input q: " << q << "\n";
 
-            unsigned int Q = wlp->ParallelTile(BitStringToInt(q), k);
+            uint128_t Q = WLP::ParallelTile(BitStringToInt(q), k);
 
             if (TestDebug){
                 cout << "Q: ";
-                wlp->PrintWord(bitset<W>(Q),k+1);
+                WLP::PrintWord(Q,k+1);
             }
         }
         if (test == 3 || test == 6){
@@ -299,7 +301,7 @@ public:
 
             cout << "Input R: " << R << "\n";
             
-            int sum = wlp->ParallelSum(BitStringToInt(R,false), k);
+            int sum = WLP::ParallelSum(BitStringToInt(R,false), k);
             
             if (TestDebug)
                 cout << "Sum: " << sum << "\n";
@@ -315,7 +317,7 @@ public:
             cout << "Input X: " << X << "\n";
             cout << "Input q: " << query << "\n";
         
-            int rank = wlp->ParallelRank(BitStringToInt(X), BitStringToInt(query), k);
+            int rank = WLP::ParallelRank(BitStringToInt(X), BitStringToInt(query), k);
         
             if (TestDebug)
                 cout << "Rank: " << rank << "\n";
@@ -329,7 +331,7 @@ public:
 
             cout << "Input X: " << MSB_X << "\n";
         
-            int old_debug = wlp->GetDebugLevel();
+            int old_debug = WLP::GetDebugLevel();
             cout << "O nível de debug padrão para MSB é apenas suas operações.\n"
                 << "Aperte enter para continuar ou qualquer outro input para o prompt de troca: ";
             cin.get(); // ignorar o \n após o test
@@ -338,7 +340,7 @@ public:
             if (new_debug.empty()) TestChangeDebugLevel(1);
             else TestChangeDebugLevel();
             
-            int MSB = wlp->MostSignificantBit(BitStringToInt(MSB_X,false));
+            int MSB = WLP::MostSignificantBit(BitStringToInt(MSB_X,false));
             
             TestChangeDebugLevel(old_debug);
             

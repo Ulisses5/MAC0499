@@ -7,61 +7,84 @@
 #include <bits/stdc++.h>
 #include "WLP.hpp"
 
+using boost::multiprecision::uint128_t; 
+
 using namespace std;
 
 class FusionNode{
 public:
-    unsigned int* keys;
-    unsigned int* sketches;
+    // Vetor com as chaves de um nó
+    vector<uint128_t> keys;
 
-    unsigned int min;
-    unsigned int max;
-
+    // Número de chaves no nó, k.
     int num_keys;
 
-    FusionNode** children;
+    // Vetor que contém os índices dos bits importantes de um nó, que diferenciam suas chaves.
+    vector<int> important_bits;
 
+    // Número de bits importantes de um nó, r.
+    int num_important_bits;
+
+    // B: bitstring em que todo bit de índice b_i vale 1 e o restante vale zero
+    // b_0, b_1, ... , b_{r-1} são os índices dos bits importantes das chaves do nó n, que as diferenciam
+    // salvamos esse índices no vetor important_bits
+    uint128_t B;
+
+    // Vetor com os sketches aproximados de cada chave de um nó
+    vector<uint128_t> sketches;
+
+    // Palavra contendo todos os sketches de um nó espaçados por um bit 0
+    uint128_t sketches_word;
+
+    // Tamanho do sketch aproximado, será O(r^4)
+    int sketch_size;
+
+    // Vetor que aponta para os filhos do nó
+    vector<FusionNode*> children;
+
+    // Diz se o nó é uma folha ou não
     bool isLeaf;
 
     FusionNode(int max_keys) {
-        keys = new unsigned int [max_keys]; 
-        sketches = new unsigned int [max_keys];
-        children = new FusionNode* [max_keys + 1];
+        keys.resize(max_keys); 
+        sketches.resize(max_keys);
+
+        // Pode existir um filho "entre" cada par de chaves,
+        // portanto alocamos k + 1 espaços para filhos.
+        children.resize(max_keys + 1);
+        
+        // O número máximo de chaves em um nó é k = max_keys.
+        // O número de bits importantes, que diferenciam as chaves do nó, é r < k. 
+        // Portanto, vamos alocar k - 1 posições.
+        important_bits.resize(max_keys - 1);
+
         num_keys = 0;
         isLeaf = true;
     }
-
-    int NodeKeyRank(unsigned int X){
-        // binary search rank
-    }
-
 };
 
 class FusionTree {
 private:
 
+    // Tamanho da palavra
+    int W;
     // Número max de chaves
     int k;
     // Nível de debug
     int debug;
 
+    // Debug das etapas de sketching
+    int SketchDebug;
+    // Classe com as técnicas de Word-Level Parallelism
     WLP* wlp;
-
+    // Raiz da Fusion Tree
     FusionNode* root;
-
-    // Vetor que contém os índices dos bits importantes de um nó, que diferenciam suas chaves.
-    // É usado múltiplas vezes, tendo seus valores mudados durante o processo de compressão 
-    // de chaves de cada um dos nós.
-    int* important_bits;
-
-    // Salva o número de bits importantes de um nó, r.
-    int num_important_bits;
 
     // Vetor pré-calculado de forma que bit_set_in[idx] é uma bitstring em que apenas o bit
     // de índice idx está setado.
-    int* bit_set_in = new int[W];
+    vector<uint128_t> bit_set_in;
 
-    // Dado um nó b, seu i-ésimo filho a está com a capacidade máxima de chaves,
+    // Dado um nó "b", seu i-ésimo filho "a" está com a capacidade máxima de chaves,
     // então o dividimos em dois.
     //     b            b
     //    /            / \
@@ -85,7 +108,7 @@ private:
         int t = floor((k+1)/2);
 
         // c terá também a mesma quantidade nova de chaves de a, t-1.
-        // A exceção é caso em que k é par, então um deles precisa ter uma chave a mais.
+        // A exceção é o caso em que k é par, então um deles precisa ter uma chave a mais.
         // Arbitrariamente decidimos por c ter mais chaves.
         c->num_keys = (k%2 == 0)? t : t-1;
 
@@ -132,7 +155,8 @@ private:
         }
     }
 
-    void InsertNonFull(FusionNode* n, unsigned int X){
+    // Função recursiva para inserção de X em um nó n que não está cheio
+    void InsertNonFull(FusionNode* n, uint128_t X){
         // i servirá como índice auxiliar para descobrirmos onde X se encaixa no nó
         int i = n->num_keys-1; 
 
@@ -168,7 +192,8 @@ private:
 
     }
 
-    void Insert(FusionNode* n, unsigned int X){
+    // Tenta inserir na raiz da Fusion Tree n a chave X 
+    void Insert(FusionNode* n, uint128_t X){
         // se o nó n está com a quantidade máxima de chaves, precisamos dividí-lo
         // criamos um pai s para n, e fazemos a rotina de split 
         if (n->num_keys == k){
@@ -184,11 +209,18 @@ private:
         else InsertNonFull(n,X);
     }
 
-    // Calcula o sketch aproximado de uma chave X
-    unsigned int ApproxSketching(unsigned int B, unsigned int X){
+    // Calcula o sketch aproximado de uma chave X contida no nó n
+    uint128_t ApproxSketching(FusionNode* n, uint128_t X){
         // X': bitstring que preserva apenas os bits importantes de X,
         // os de índice b_i. Portanto, fazemos B AND X.
-        unsigned int X_ = B & X;
+        uint128_t X_ = n->B & X;
+        if (SketchDebug){
+            cout << "\nAPPROXIMATE SKETCHING\n";
+            cout << "x: ";
+            wlp->PrintWord(X,n->sketch_size);
+            cout << "x': ";
+            wlp->PrintWord(X_,n->sketch_size);
+        }
 
         // Agora vamos usar um multiplicador M para espalhar os bits importantes de X
         // de forma previsível, fazendo x' vezes M.
@@ -199,20 +231,20 @@ private:
         // (1) b_i + m_j são distintos mod r^3 para qualquer i e j
         // (2) b_0 + m_0 < b_1 + m_1 < ... < b_{r-1} + m_{r-1}, preservando a ordem dos bits importantes
         // (3) (b_{r-1} + m_{r-1}) - (b_0 + m_0) = O(r^4) = O(W^(4/5)), para que o tamanho da compressão seja pequeno
-        int* m_indices = new int [num_important_bits];
+        int* m_indices = new int [n->num_important_bits];
 
         // pré-calculamos r^3
-        int num_important_bits_cubed = num_important_bits * num_important_bits * num_important_bits;
+        int r_3rd_power = n->num_important_bits * n->num_important_bits * n->num_important_bits;
 
         // a bitstring forbidden tem bits setados nas posições que não podemos usar como m_j,
         // pois causariam colisões com os outros b_i e m_j, para qualquer i,j
-        unsigned int forbidden = 0;
+        uint128_t forbidden = 0;
 
         // Para cada bit importante b_i
-        for (int i = 0; i < num_important_bits; i++){
+        for (int i = 0; i < n->num_important_bits; i++){
             // vamos escolher seu par m_i
             // para isso, vamos percorrer forbidden buscando um bit que não dê conflitos
-            for (int idx = 0; idx < num_important_bits_cubed; idx++){
+            for (int idx = 0; idx < r_3rd_power; idx++){
                 // se encontramos um posição que não vai dar colisão, vamos usá-la
                 if (!(forbidden & bit_set_in[idx])){
                     // setamos então m_i como idx
@@ -222,11 +254,11 @@ private:
                     // Ou seja, para quaisquer j,k,l temos que garantir que b_j + m_i != b_k + m_l 
                     // Vamos dizer que essa posição proibida m_l se chama p, então precisamos garantir que
                     // p != b_j + m_i - b_k para todo j,k (lembrando que i está fixo aqui, m_i = idx)
-                    for (int j = 0; j < num_important_bits; j++){
-                        for (int k = 0; k < num_important_bits; k++){
+                    for (int j = 0; j < n->num_important_bits; j++){
+                        for (int k = 0; k < n->num_important_bits; k++){
                             // pegamos apenas os índices positivos
-                            if ((important_bits[j] + idx - important_bits[k]) >= 0)
-                                forbidden = forbidden | bit_set_in[important_bits[j] + idx - important_bits[k]];
+                            if ((n->important_bits[j] + idx - n->important_bits[k]) >= 0)
+                                forbidden = forbidden | bit_set_in[n->important_bits[j] + idx - n->important_bits[k]];
                         }
                     }
 
@@ -244,48 +276,53 @@ private:
         // Contudo, essa soma a mais pode nos deslocar além do intervalo desejado, então arredondamos
         // para baixo para o múltiplo mais próximo de r^3 (ou seja, pegamos o piso da divisão por r^3 e
         // em seguida multiplicamos por r^3)
-        for (int i = 0; i < num_important_bits; i++){
-            m_indices[i] = m_indices[i] + floor((W - important_bits[i] + i*num_important_bits_cubed)/num_important_bits_cubed)*num_important_bits_cubed;
+        for (int i = 0; i < n->num_important_bits; i++){
+            m_indices[i] = m_indices[i] + floor((W - n->important_bits[i] + i*r_3rd_power)/r_3rd_power)*r_3rd_power;
         }
 
         // Para formar M de fato, nos adiantamos em fazer um shift para direita de m_0 bits,
         // evitando que a multiplicação de x' por M ultrapasse o tamanho da palavra, mantendo
         // o resultado apenas nos bits de 0 até O(r^4)
-        unsigned int M = 0;
-        for (int i = 0; i < num_important_bits; i++){
+        uint128_t M = 0;
+        for (int i = 0; i < n->num_important_bits; i++){
             M = M | (1 << (m_indices[i] - m_indices[0]));
         }
 
         // Também para evitar essa ultrapassagem, fazemo um shift em x' de b_0 bits
-        X_ = X_ >> important_bits[0];
+        X_ = X_ >> n->important_bits[0];
 
         // Por fim, podemos de fato fazer a multiplicação que nos dará b_i+m_i espaçados como gostaríamos
-        unsigned int sketch = M * X_;
+        uint128_t sketch = M * X_;
 
         // Queremos uma máscara que preserva apenas os bits que nos interessam, lembrando do shift em b_0 + m_0
-        unsigned int SketchMask = 0;
-        for (int i = 0; i < num_important_bits; i++){
-            SketchMask = SketchMask | (1 << (important_bits[i] + m_indices[i] - (important_bits[0] + m_indices[0])));
+        uint128_t SketchMask = 0;
+        for (int i = 0; i < n->num_important_bits; i++){
+            SketchMask = SketchMask | (1 << (n->important_bits[i] + m_indices[i] - (n->important_bits[0] + m_indices[0])));
         }
 
-        if (debug){ 
+        if (SketchDebug){ 
             cout << "SktchMask: ";
-            wlp->PrintWord(bitset<W>(SketchMask),k);
+            wlp->PrintWord(SketchMask,n->sketch_size);
         }
 
         // Por fim, aplicamos essa máscara no nosso resultado
         // Esse é o sketch aproximado da chave X
         sketch = sketch & SketchMask;
 
+        if (SketchDebug){
+            cout << "Sketch(x): ";
+            wlp->PrintWord(sketch,n->sketch_size);
+        }
+
         return sketch;
     }
 
-    // Rotina para o cálculo de B e preenchimento do vetor important_bits em relação ao nó n
+    // Rotina para o cálculo de B e preenchimento do vetor important_bits em relação ao nó n.
     // B é uma palavra que tem apenas os bits importantes, que diferenciam as chaves do nó n,
     // setados. Os índices desses bits são salvos no vetor important_bits
     // Esse pré-processamento leva tempo O(k^2).
-    unsigned int CalculateB(FusionNode* n){
-        unsigned int B = 0;
+    uint128_t CalculateB(FusionNode* n){
+        uint128_t B = 0;
 
         // para cada chave de n, vamos buscar o primeiro bit, mais à esquerda
         // que a diferencia das outras chaves
@@ -311,18 +348,18 @@ private:
         // Salvamos por fim o índice dos bit importantes, os b_i
         // Isso tomará tempo proporcional ao número de bits importantes, r.
         // Ou seja, será O(k) pois r < k
-        num_important_bits = 0;
-        for (int i = 0; i < n->num_keys; i++){
+        n->num_important_bits = 0;
+        for (int i = 0; i < W; i++){
             // se o bit está setado, salvamos seu índice
             if (B & bit_set_in[i]){
-                important_bits[num_important_bits] = i; 
-                num_important_bits++;
+                n->important_bits[n->num_important_bits] = i; 
+                n->num_important_bits++;
             }
         }
 
-        if (debug){
+        if (SketchDebug){
             cout << "B: ";
-            wlp->PrintWord(bitset<W>(B),k);
+            wlp->PrintWord(B,k);
         }
 
         return B;
@@ -331,35 +368,51 @@ private:
     // Calcula o sketch aproximado de todas as chaves de um nó
     // Se chama recursivamente para percorrermos todos os nós
     void Sketching(FusionNode* n){
-        if (debug){
+        if (SketchDebug){
             cout << "Chaves do nó" << "\n";
             for (int i=0; i < n->num_keys; i++){
                 cout << i << ": ";
-                wlp->PrintWord(bitset<W>(n->keys[i]),k);
+                wlp->PrintWord(n->keys[i],k);
             }
         }
 
-        // B: bitstring em que todo bit de índice b_i vale 1 e o restante vale zero
-        // b_0, b_1, ... , b_{r-1} são os índices dos bits importantes das chaves do nó n, que as diferenciam
-        // salvamos esse índices no vetor important_bits
-        unsigned int B = CalculateB(n);
+        // Caso especial: nó com apenas uma chave
+        // Fingimos que seu sketch é de apenas um bit, 0.
+        if (n->num_keys == 1){
+            n->B = 1;
+            n->num_important_bits = 1;
+            n->sketch_size = 1;
+            n->sketches[0] = 0;
+            n->sketches_word = 0;
+            return;
+        }
+
+        // Calculamos B e preenchemos o vetor important_bits
+        n->B = CalculateB(n);
+
+        // Um sketch aproximado tem O(r^4) bits
+        n->sketch_size = n->num_important_bits * n->num_important_bits * n->num_important_bits * n->num_important_bits;
         
         // Para cada chave X, vamos calcular seu sketch aproximado
         for (int i=0; i < n->num_keys; i++){
-            if (debug){
-                cout << "x: ";
-                wlp->PrintWord(bitset<W>(n->keys[i]),k);
-            }
-
-            n->sketches[i] = ApproxSketching(B, n->keys[i]);
-
-            if (debug){
-                cout << "Sketch(x): ";
-                wlp->PrintWord(bitset<W>(n->sketches[i]),k);
-            }
+            // Calculamos o sketching aproximado de cada chave
+            n->sketches[i] = ApproxSketching(n, n->keys[i]);
         }
-        
-        // Seguimos para os filhos de n
+
+        // Queremos comprimir todos os sketches daquele nó em uma única palavra sketches_word
+        // Essa palavra precisa ter um bit 0 espaçando cada um dos sketches, para o rank paralelo funcionar.
+        // Os sketches tem O(r^4) bits, então fazemos um shift nessa quantidade, +1 bit para o espaçamento.
+        // Note que nossa computação mantém a ordem dos sketches na palavra, o sketch(x_0) é o mais à esquerda.
+        n->sketches_word = 0;
+        for (int i = 0; i < n->num_keys; i++){
+            n->sketches_word = n->sketches[i] | (n->sketches_word << (n->sketch_size+1));
+        }
+        if (SketchDebug){
+            cout << "Sketches Word: ";
+            wlp->PrintWord(n->sketches_word,n->sketch_size+1);
+        }
+
+        // Seguimos para os filhos de n, caso não seja uma folha
         if (n->isLeaf)
             return;
         for (int i = 0; i < n->num_keys+1; i++)
@@ -367,6 +420,213 @@ private:
 
     }
 
+    // Cálculo do rank de uma consulta q entre as chaves de um nó n
+    int FusionNodeRank(FusionNode* n, uint128_t q){
+        // Calculamos o Sketch(q)
+        uint128_t sketch_q = ApproxSketching(n, q);
+
+        // Mudamos o tamanho da palavra para ser adequado ao tamanho dos sketches e ao número de sketches que temos
+        int old_w = wlp->GetWordSize();
+        wlp->ChangeWordSize(n->num_keys * (n->sketch_size+1));
+        wlp->ChangeDebugLevel(1);
+
+        // Fazemos o rank de sketch(q) entre os sketches das chaves, obtendo o número de sketches menores ou iguais a sketch(q)
+        // O índice i é dado pelo rank(sketch(q)) - 1, sendo o índice do sketch mais próximo de q.
+        int i = max(wlp->ParallelRank(n->sketches_word, sketch_q, n->sketch_size) - 1, 0);
+        if (debug)
+            cout << "i: " << i << "\n";
+
+        // Os sketches foram computados nos bits importantes das chaves do nó,
+        // então ao buscar pelo Sketch(q) podemos não cair no rank verdadeiro de q.
+        // Por isso, fazemos o processo de descompressão de chaves para descobrir em
+        // que momento o que encontramos diferiu do verdadeiro pred/succ de q
+
+        // Na perspectiva da trie, queremos encontrar o LCA entre q e x_i (ou q e x_{i+1})
+        // pois é ele que nos diz aonde a nossa busca caiu para o lado errado.
+
+        // Na perspectiva dos bits, queremos o LCP.
+        // Calculamos l = max {LCP(q,x_i), LCP(q,x_{i+1}).
+        // Dizemos que p é esse prefixo de tamanho l e que o índice em que ele termina é y
+        wlp->ChangeWordSize(old_w);
+        int lcp_i = wlp->LCP(q,n->keys[i]);
+
+        // índice mais próximo de i
+        int nxt_i = i + ((i == n->num_keys-1) ? -1 : 1);
+        int lcp_nxt_i = wlp->LCP(q,n->keys[nxt_i]);
+
+        int l = max(lcp_i,lcp_nxt_i);
+        int y = W - l;    
+        uint128_t p = (q >> y) << y;
+
+        if (debug){
+            cout << "p: ";
+            wlp->PrintWord(p,n->sketch_size);
+        }
+
+        // Caso q seja igual a uma das chaves, ou seja W = l e portanto y = 0,
+        // nossa busca pelo sketch(q) já funcionou e não precisamos fazer o resto das operações.
+        // O índice da chave de maior lcp que obtemos antes já nos dá o índice da chave mais próxima de q.
+        // Como é esperado que seja retornado o rank, somamos um.
+        if (y == 0){
+            if (lcp_i > lcp_nxt_i) return i+1;
+            else return nxt_i+1;
+        }
+
+        // Descobrimos o valor do y-1-ésimo bit de q, o primeiro após o fim do prefixo p
+        uint128_t y_minus_1 = q & bit_set_in[y-1];
+
+        uint128_t e = 0;
+        // Se o y-1-ésimo bit de q é 1, então a chave mais próxima de q está na subárvore
+        // do filho esquerdo do lca, sendo o maior elemento dela.
+        // Dessa forma, buscamos por e = p011...1, encontrando o predecessor de q
+        if (y_minus_1){
+            e << 1; // primeiro 0 após o p
+            for (int i = 0; i < y-1; i++){
+                e = 1 | (e << 1);
+            }
+        }
+        // Se o y-1-ésimo bit de q é 0, então a chave mais próxima de q está na subárvore
+        // do filho direito do lca, sendo o menor elemento dela.
+        // Dessa forma, buscamos por e = p100...0, encontrando o sucessor de q
+        else {
+            e = 1; // primeiro 1 após o p
+            for (int i = 0; i < y-1; i++){
+                e = 0 | (e << 1);
+            }
+        }
+        // Para entender a conta, tome um exemplo com W = 6 e um prefixo p de tamanho l = 3, portanto y = 2.
+        // Nesse momento, e = 000011 ou e = 000000, então um simples OR com o prefix = p_00, 
+        // onde _ é o valor do y-1-ésimo bit de q, nos dá o e desejado
+        e = e | p;
+        if (debug){
+            cout << "e: ";
+            wlp->PrintWord(e,n->sketch_size);
+        }
+
+        uint128_t sketch_e = ApproxSketching(n, e);
+        if (debug){
+            cout << "sketch(e): ";
+            wlp->PrintWord(sketch_e,n->sketch_size);
+        }
+        
+        wlp->ChangeWordSize(n->num_keys * (n->sketch_size + 1));
+        // Obtemos então o rank do sketch(e) entre os sketches das chaves,
+        // o número de sketches menores ou iguais ao sketch(e)
+        int e_rank = wlp->ParallelRank(n->sketches_word, sketch_e, n->sketch_size);
+
+        // Caso especial em que e = p100...0 é menor ou igual uma das chaves do nó.
+        // Isso significa que keys[e_rank-1] >= e é maior que q (lembrando que q = p0...),
+        // mas o rank(sketch(e)) contabilizou essa chave.
+        // Então o rank(q) que é o que queremos devolver na verdade está uma chave atrás
+        if (!y_minus_1 && e_rank > 0 && n->keys[e_rank - 1] >= e) e_rank--;
+
+        wlp->ChangeWordSize(old_w);
+
+        return e_rank;
+    }
+
+    // Busca pelo predecessor de q na árvore enraizada em n. 
+    // Aqui tomamos a decisão de qual subárvore devemos descer,
+    // ou descobrimos qual a chave desse nó que corresponde à nossa busca.
+    // O processo de busca envolve a técnica de descompressão de chaves
+    int PredecessorRec(FusionNode* n, uint128_t q){
+        // Caso especial: nó com apenas uma chave 
+        // Não temos um sketch de verdade então fazemos a comparação diretamente
+        if (n->num_keys == 1){
+            int key = static_cast<int64_t>(n->keys[0]);
+            // Se a consulta é menor que a única chave do nó, devolvemos o valor especial
+            if (q <= key) return -1;
+            else return key;
+        }
+
+        int q_rank = FusionNodeRank(n, q);
+
+        if (debug) {
+            cout << "rank(q): " << q_rank << "\n";   
+        }
+
+        // Primeiro caso: a chave q foi encontrada neste nó:
+        if (q_rank > 0 && n->keys[q_rank-1] == q){
+            // Se não estamos em uma folha, seguimos a busca na subárvore esquerda
+            if (!n->isLeaf) return PredecessorRec(n->children[q_rank-1],q);
+            // Se estamos em uma folha, mas q é menor que todas as outras chaves,
+            // devolvemos o valor especial -1
+            if (q_rank-1 == 0) return -1;
+            // Por fim, o caso em que o predecessor é a chave anterior da folha
+            return static_cast<int64_t>(n->keys[q_rank-2]);
+        }
+
+        // Segundo caso: a chave não está no nó atual
+        // O candidato a predecessor é a chave de índice rank(q)-1
+        int candidate;
+        if (q_rank == 0) candidate = -1;
+        else candidate = static_cast<int64_t>(n->keys[q_rank-1]);
+
+        // Se é uma folha, o candidato já é nossa resposta
+        if (n->isLeaf)
+            return candidate;
+
+        // Se não, descemos para a subárvore correspondente
+        int ans = PredecessorRec(n->children[q_rank], q);
+
+        // Se veio um valor especial, não há chaves menores que q na subárvore
+        // Então usamos o candidato aqui desse nó
+        if (ans == -1) ans = candidate;
+
+        return ans;
+    }
+
+    // Busca pelo sucessor de q na árvore enraizada em n. 
+    // Aqui tomamos a decisão de qual subárvore devemos descer,
+    // ou descobrimos qual a chave desse nó que corresponde à nossa busca.
+    // O processo de busca envolve a técnica de descompressão de chaves
+    int SucessorRec(FusionNode* n, uint128_t q){
+        // Caso especial: nó com apenas uma chave
+        if (n->num_keys == 1){
+            int key = static_cast<int64_t>(n->keys[0]);
+            // Se a consulta é maior que a única chave do nó, devolvemos o valor especial
+            if (q >= key) return -1;
+            else return key;
+        }
+
+        int q_rank = FusionNodeRank(n, q);
+
+        if (debug) {
+            cout << "rank(q): " << q_rank << "\n";   
+        }
+
+        // Primeiro caso: a chave q foi encontrada neste nó:
+        if (q_rank < n->num_keys && n->keys[q_rank] == q){
+            // Se não estamos em uma folha, seguimos a busca na subárvore
+            if (!n->isLeaf) return SucessorRec(n->children[q_rank+1],q);
+            // Se estamos em uma folha, mas q é maior que todas as chaves,
+            // devolvemos o valor especial -1
+            if (q_rank == n->num_keys) return -1;
+            // Por fim, o caso em que o sucessor é uma das chaves da folha
+            return static_cast<int64_t>(n->keys[q_rank+1]);
+        }
+
+        // Segundo caso: a chave não está no nó atual
+        // O candidato a sucessor é a chave de índice rank(q)
+        int candidate;
+        if (q_rank == n->num_keys) candidate = -1;
+        else candidate = static_cast<int64_t>(n->keys[q_rank]);
+
+        // Se é uma folha, o candidato já é nossa resposta
+        if (n->isLeaf)
+            return candidate;
+
+        // Se não, descemos para a subárvore correspondente
+        int ans = SucessorRec(n->children[q_rank], q);
+
+        // Se veio um valor especial, não há chaves maiores que q na subárvore
+        // Então usamos o candidato aqui desse nó
+        if (ans == -1) ans = candidate;
+
+        return ans;
+    }
+
+    // Imprime as chaves de um nó com a indentação determinada
     void PrintNode(FusionNode* n, const std::string& indent = ""){
         cout << indent;
         for (int i = 0; i < n->num_keys; i++)
@@ -374,6 +634,7 @@ private:
         cout << "\n";
     }
 
+    // Função recursiva para impressão de nós com a indentação determinada
     void PrintRec(FusionNode* n, const std::string& indent){
         if (n->isLeaf){
             PrintNode(n, indent);
@@ -390,13 +651,25 @@ private:
     }
 
 public:
-    FusionTree(vector<unsigned int>& chaves){
+    FusionTree(vector<uint128_t>& chaves){
         wlp = new WLP();
+        W = wlp->GetWordSize();
         wlp->ChangeDebugLevel(0);
 
-        // Fixamos k = W^(1/5)
-       // k = pow(W, 1/5);
-        k = 4;
+        bit_set_in.resize(W+1);
+
+        //k = pow(W, 1.0/5.0);
+        
+        // Na teoria, deveríamos usar k = W^(1/5), mas para inteiros até mesmo de 128 bits 
+        // isso ainda nos daria apenas 2 chaves por nó. 
+        // A operação SplitChild da B-Tree requer um nó com pelo menos 3 chaves.
+        // Então, decidi fixar k = 3. Com isso, um nó pode ter no máximo r < k = 2 bits importantes.
+        // um sketch aproximado ocupa O(r^4) bits, ou seja, no máximo 16 bits.
+        // Um sketch_word, contendo os sketches aproximados de todas as chaves de um nó espaçados por um bit,
+        // ocupa k(r^4+1), no máximo 51 bits. 
+        // Dessa forma, um W = 64 é suficiente para nossas operações, além de ser um quadrado perfeito. 
+        // Para evitar overflow nas multiplicações, usamos o tipo uint128_t nas variáveis que representam chaves.
+        k = 3;
         cout << "Número max de chaves por nó: " << k << "\n";
 
         debug = 1;
@@ -405,27 +678,23 @@ public:
         for (int i=0; i < chaves.size(); i++)
             Insert(root, chaves[i]);
 
-        // Cada nó tem no máximo k chaves.
-        // Se o número de chaves em um nó é num_keys, o número de bits importantes r será r < num_keys. 
-        // Mas para simplificar vamos alocar k posições e utilizar o mesmo vetor para todos os nós
-        important_bits = new int [k];
-
         // Pré-calculamos o vetor que contém para cada índice uma bitstring
         // que tem apenas o bit daquele índice setado. 
-        // Ex: bit_set_in[5] = 10000
-        for (int i=0; i < W; i++)
-            bit_set_in[i] = (1 << i); 
+        // Ex: bit_set_in[4] = 10000
+        for (int i=0; i <= W; i++)
+            bit_set_in[i] = (uint128_t{1} << i); 
 
+        // Pré-cálculo dos sketches de todas as chaves de todos os nós
         Sketching(root);
 
     }
 
-    int Predecessor(unsigned int X){
-        return X;
+    int Predecessor(uint128_t q){
+        return PredecessorRec(root, q);
     }
 
-    int Sucessor(unsigned int X){
-        return X;
+    int Sucessor(uint128_t q){
+        return SucessorRec(root, q);
     }
 
     void Print(){
@@ -450,7 +719,10 @@ void FTPrintPrompt(){
     cout << "Input operação: ";
 }
 
-vector<unsigned int> InitializePrompt(){
+vector<uint128_t> InitializePrompt(){
+   // WLP* wlp = new WLP();
+//  int W = wlp->GetWordSize();
+    int W = 64;
     cout << "--------- Fusion Tree ----------\n";
     cout << "O W atual é " << W << ". Altere seu valor em WLP.hpp\n";
     cout << "0: Teste padrão com conjunto pré-definido\n";
@@ -459,7 +731,7 @@ vector<unsigned int> InitializePrompt(){
 
     int op; cin >> op;
 
-    vector<unsigned int> chaves;
+    vector<uint128_t> chaves;
     
     if (op == 0){
         chaves = {5,2,4,11,7,15,13,1,3};
@@ -475,6 +747,8 @@ vector<unsigned int> InitializePrompt(){
         }
     }
 
+    //delete wlp;
+
     return chaves;
 }
 
@@ -484,10 +758,10 @@ int main(int argc, char** argv){
 
     int op;
 
-    unsigned int X;
+    uint128_t X;
     bool exit = false;
 
-    vector<unsigned int> chaves = InitializePrompt();
+    vector<uint128_t> chaves = InitializePrompt();
     
     cout << "S = {";
     for (int i = 0; i < chaves.size()-1; i++)
@@ -495,6 +769,8 @@ int main(int argc, char** argv){
     cout << chaves[chaves.size()-1] << "}\n";
 
     FTPrintPrompt();
+
+    int pred, succ;
 
     while(!exit && cin >> op){
         switch (op)
@@ -504,11 +780,13 @@ int main(int argc, char** argv){
             break;
         case 2:
             cin >> X;
-            cout << FT->Predecessor(X) << endl;
+            pred = FT->Predecessor(X);
+            cout << ((pred == -1) ? "-inf" : to_string(pred)) << endl;
             break;
         case 3:
             cin >> X;
-            cout << FT->Sucessor(X) << endl;
+            succ = FT->Sucessor(X);
+            cout << ((succ == -1) ? "+inf" : to_string(succ)) << endl;
             break;
         case 4:
             FT->Print();
