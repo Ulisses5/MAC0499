@@ -1,5 +1,5 @@
 // Ulisses Paixão Cordeiro
-// Versão Inicial - Word Level Parallelism
+// Word Level Parallelism
 
 // A classe WLP reúne diferentes técnicas de manipulação
 // de bits para obter resultados interessantes em tempo constante

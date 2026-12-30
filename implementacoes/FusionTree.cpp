@@ -1,8 +1,8 @@
 // Ulisses Paixão Cordeiro
-// Versão Inicial - Word Level Parallelism
+// Fusion Tree
 
-// A classe WLP reúne diferentes técnicas de manipulação
-// de bits para obter resultados interessantes em tempo constante
+// A classe FusionTree implementa uma FusionTree baseada em uma B-Tree,
+// utilizando das técnicas da classe WLP para manipulação de bits
 
 #include <bits/stdc++.h>
 #include "WLP.hpp"
@@ -61,6 +61,14 @@ public:
         num_keys = 0;
         isLeaf = true;
     }
+
+    // Imprime as chaves de um nó com a indentação determinada
+    void PrintNode(const std::string& indent = ""){
+        cout << indent;
+        for (int i = 0; i < this->num_keys; i++)
+            cout << this->keys[i] << " ";
+        cout << "\n";
+    }
 };
 
 class FusionTree {
@@ -70,9 +78,10 @@ private:
     int W;
     // Número max de chaves
     int k;
-    // Nível de debug
-    int debug;
-
+    // Debug das etapas de inicialização da B-Tree
+    int BTreeDebug;
+    // Debug das etapas de predecessor/sucessor
+    int SearchDebug;
     // Debug das etapas de sketching
     int SketchDebug;
     // Classe com as técnicas de Word-Level Parallelism
@@ -93,11 +102,12 @@ private:
         FusionNode* c = new FusionNode(k);
         FusionNode* a = b->children[i];
 
-        if (debug > 2){
+        if (BTreeDebug){
+            cout << "SPLIT CHIL\n";
             cout << "b: ";
-            PrintNode(b);
+            b->PrintNode();
             cout << "a: ";
-            PrintNode(a);
+            a->PrintNode();
         }
 
         c->isLeaf = a->isLeaf;
@@ -145,13 +155,13 @@ private:
 
         b->num_keys++;
 
-        if (debug > 2){
+        if (BTreeDebug){
             cout << "a: ";
-            PrintNode(a);
+            a->PrintNode();
             cout << "b: ";
-            PrintNode(b);
+            b->PrintNode();
             cout << "c: ";
-            PrintNode(c);
+            c->PrintNode();
         }
     }
 
@@ -169,6 +179,10 @@ private:
             }
             n->keys[i+1] = X;
             n->num_keys++;
+            if (BTreeDebug){
+                cout << "A chave " << X << " foi inserida no nó: ";
+                n->PrintNode();
+            }
         }
         // se não é uma folha, vamos seguir a busca por uma folha
         else {
@@ -422,18 +436,21 @@ private:
 
     // Cálculo do rank de uma consulta q entre as chaves de um nó n
     int FusionNodeRank(FusionNode* n, uint128_t q){
+        if (SearchDebug){
+            cout << "Calculando o rank de " << q << " no nó: ";
+            n->PrintNode();
+        }
         // Calculamos o Sketch(q)
         uint128_t sketch_q = ApproxSketching(n, q);
 
         // Mudamos o tamanho da palavra para ser adequado ao tamanho dos sketches e ao número de sketches que temos
         int old_w = wlp->GetWordSize();
         wlp->ChangeWordSize(n->num_keys * (n->sketch_size+1));
-        wlp->ChangeDebugLevel(1);
 
         // Fazemos o rank de sketch(q) entre os sketches das chaves, obtendo o número de sketches menores ou iguais a sketch(q)
         // O índice i é dado pelo rank(sketch(q)) - 1, sendo o índice do sketch mais próximo de q.
         int i = max(wlp->ParallelRank(n->sketches_word, sketch_q, n->sketch_size) - 1, 0);
-        if (debug)
+        if (SearchDebug)
             cout << "i: " << i << "\n";
 
         // Os sketches foram computados nos bits importantes das chaves do nó,
@@ -458,7 +475,7 @@ private:
         int y = W - l;    
         uint128_t p = (q >> y) << y;
 
-        if (debug){
+        if (SearchDebug){
             cout << "p: ";
             wlp->PrintWord(p,n->sketch_size);
         }
@@ -498,13 +515,13 @@ private:
         // Nesse momento, e = 000011 ou e = 000000, então um simples OR com o prefix = p_00, 
         // onde _ é o valor do y-1-ésimo bit de q, nos dá o e desejado
         e = e | p;
-        if (debug){
+        if (SearchDebug){
             cout << "e: ";
             wlp->PrintWord(e,n->sketch_size);
         }
 
         uint128_t sketch_e = ApproxSketching(n, e);
-        if (debug){
+        if (SearchDebug){
             cout << "sketch(e): ";
             wlp->PrintWord(sketch_e,n->sketch_size);
         }
@@ -541,7 +558,7 @@ private:
 
         int q_rank = FusionNodeRank(n, q);
 
-        if (debug) {
+        if (SearchDebug) {
             cout << "rank(q): " << q_rank << "\n";   
         }
 
@@ -591,7 +608,7 @@ private:
 
         int q_rank = FusionNodeRank(n, q);
 
-        if (debug) {
+        if (SearchDebug) {
             cout << "rank(q): " << q_rank << "\n";   
         }
 
@@ -626,35 +643,32 @@ private:
         return ans;
     }
 
-    // Imprime as chaves de um nó com a indentação determinada
-    void PrintNode(FusionNode* n, const std::string& indent = ""){
-        cout << indent;
-        for (int i = 0; i < n->num_keys; i++)
-            cout << n->keys[i] << " ";
-        cout << "\n";
-    }
-
     // Função recursiva para impressão de nós com a indentação determinada
     void PrintRec(FusionNode* n, const std::string& indent){
         if (n->isLeaf){
-            PrintNode(n, indent);
+            n->PrintNode(indent);
             return;
         }
         int t = (n->num_keys+1)/2;
         for (int i = t; i < k+1; i++){
             PrintRec(n->children[i], indent + "   ");
         }
-        PrintNode(n, indent);
+        n->PrintNode(indent);
         for (int i = 0; i < t; i++){
             PrintRec(n->children[i], indent + "   ");
         }
     }
 
 public:
-    FusionTree(vector<uint128_t>& chaves){
+    FusionTree(vector<uint128_t>& chaves, vector<int> debugs, int WordSize){
         wlp = new WLP();
-        W = wlp->GetWordSize();
-        wlp->ChangeDebugLevel(0);
+        W = WordSize;
+        wlp->ChangeWordSize(W);
+
+        BTreeDebug = debugs[0];
+        SketchDebug = debugs[1];
+        SearchDebug = debugs[2];
+        wlp->ChangeDebugLevel(debugs[3]);
 
         bit_set_in.resize(W+1);
 
@@ -672,8 +686,6 @@ public:
         k = 3;
         cout << "Número max de chaves por nó: " << k << "\n";
 
-        debug = 1;
-
         root = new FusionNode(k);
         for (int i=0; i < chaves.size(); i++)
             Insert(root, chaves[i]);
@@ -687,6 +699,8 @@ public:
         // Pré-cálculo dos sketches de todas as chaves de todos os nós
         Sketching(root);
 
+        cout << "Fusion Tree inicializada\n";
+        Print();
     }
 
     int Predecessor(uint128_t q){
@@ -697,12 +711,36 @@ public:
         return SucessorRec(root, q);
     }
 
+    void ChangeDebugLevel(){
+        cout << "\n";
+        cout << "Insira o novo nível de debug do sketching\n";
+        cout << "0: Nenhum debug\n";
+        cout << "1: Ativado\n";
+        cout << "Input debug: ";
+        cin >> SketchDebug;
+
+        cout << "Insira o novo nível de debug das operações de predecessor/sucessor\n";
+        cout << "0: Nenhum debug\n";
+        cout << "1: Ativado\n";
+        cout << "Input debug: ";
+        cin >> SearchDebug;
+
+        cout << "Insira o novo nível de debug das operações de WLP\n";
+        cout << "0: Nenhum debug\n";
+        cout << "1: Debug apenas do MSB\n";
+        cout << "2: Debug de todas as operações\n";
+        cout << "Input debug: ";
+        int WLPDebug; cin >> WLPDebug;
+
+        wlp->ChangeDebugLevel(WLPDebug);
+    }
+
     void Print(){
         int t = (root->num_keys+1)/2;
         for (int i = t; i < root->num_keys+1; i++){
             PrintRec(root->children[i], "   ");
         }
-        PrintNode(root);
+        root->PrintNode();
         for (int i = 0; i < t; i++){
             PrintRec(root->children[i], "   ");
         }
@@ -711,20 +749,17 @@ public:
 
 void FTPrintPrompt(){
     cout << "--------------------------------\n";
-    cout << "1: Inicializar a Fusion Tree\n";
+    cout << "1: Deletar a Fusion Tree atual e inicalizar uma nova\n";
     cout << "2 X: Consultar o prededecessor de X\n";
     cout << "3 X: Consultar o sucessor de X\n";
     cout << "4: Imprimir a àrvore\n";
-    cout << "5: Sair\n";
+    cout << "5: Alterar o nível de debug\n";
+    cout << "6: Sair\n";
     cout << "Input operação: ";
 }
 
-vector<uint128_t> InitializePrompt(){
-   // WLP* wlp = new WLP();
-//  int W = wlp->GetWordSize();
-    int W = 64;
-    cout << "--------- Fusion Tree ----------\n";
-    cout << "O W atual é " << W << ". Altere seu valor em WLP.hpp\n";
+vector<uint128_t> InitializePrompt(int W){
+    cout << "INICIALIZAÇÃO DA FUSION TREE\n";
     cout << "0: Teste padrão com conjunto pré-definido\n";
     cout << "1: Teste personalizado, insira os inteiros do conjunto um a um\n";
     cout << "Input operação: ";
@@ -738,7 +773,7 @@ vector<uint128_t> InitializePrompt(){
     }
     else if (op == 1) {
         cout << "Insira um conjunto de inteiros de 0 até " << pow(2,W) << ".\n";
-        cout << "Insira o inteiro desejado e envie com enter. Insira -1 para parar.\n";
+        cout << "Digite o inteiro desejado e envie com enter. Insira -1 para parar.\n";
 
         int X;
         while(cin >> X){
@@ -747,12 +782,52 @@ vector<uint128_t> InitializePrompt(){
         }
     }
 
-    //delete wlp;
-
     return chaves;
 }
 
+vector<int> InitializeDebugsPrompt(){
+    cout << "\n";
+    cout << "Insira o nível de debug da inicalização da BTree\n";
+    cout << "0: Nenhum debug\n";
+    cout << "1: Ativado\n";
+    cout << "Input debug: ";
+    int BTreeDebug; cin >> BTreeDebug;
+
+    cout << "Insira o nível de debug para o sketching\n";
+    cout << "0: Nenhum debug\n";
+    cout << "1: Ativado\n";
+    cout << "Input debug: ";
+    int SketchDebug; cin >> SketchDebug;
+
+    cout << "Insira o nível de debug das operações de predecessor/sucessor\n";
+    cout << "0: Nenhum debug\n";
+    cout << "1: Ativado\n";
+    cout << "Input debug: ";
+    int SearchDebug; cin >> SearchDebug;
+
+    cout << "Insira o nível de debug das operações de WLP\n";
+    cout << "0: Nenhum debug\n";
+    cout << "1: Debug apenas do MSB\n";
+    cout << "2: Debug de todas as operações\n";
+    cout << "Input debug: ";
+    int WLPDebug; cin >> WLPDebug;
+
+    vector<int> debugs = {BTreeDebug, SketchDebug, SearchDebug, WLPDebug};
+
+    return debugs;
+}
+
 int main(int argc, char** argv){
+
+    WLP* wlp = new WLP();
+    int W = wlp->GetWordSize();
+    cout << "--------- Fusion Tree ----------\n";
+    cout << "O W atual é " << W << ". Insira um novo W para alterar seu valor ou 0 para mantê-lo.\n";
+    cout << "O W máximo é 64 e é recomendado que seja um quadrado perfeito.\n";
+    cout << "Input W: ";
+
+    int new_w; cin >> new_w;
+    if (new_w) W = new_w;
 
     FusionTree* FT;
 
@@ -761,12 +836,16 @@ int main(int argc, char** argv){
     uint128_t X;
     bool exit = false;
 
-    vector<uint128_t> chaves = InitializePrompt();
+    vector<uint128_t> chaves = InitializePrompt(W);
     
     cout << "S = {";
     for (int i = 0; i < chaves.size()-1; i++)
         cout << chaves[i] << ",";
     cout << chaves[chaves.size()-1] << "}\n";
+
+    vector<int> debugs = InitializeDebugsPrompt();
+
+    FT = new FusionTree(chaves, debugs, W);
 
     FTPrintPrompt();
 
@@ -776,7 +855,9 @@ int main(int argc, char** argv){
         switch (op)
         {
         case 1:
-            FT = new FusionTree(chaves);
+            chaves = InitializePrompt(W);
+            debugs = InitializeDebugsPrompt();
+            FT = new FusionTree(chaves, debugs, W);
             break;
         case 2:
             cin >> X;
@@ -792,6 +873,9 @@ int main(int argc, char** argv){
             FT->Print();
             break;
         case 5:
+            FT->ChangeDebugLevel();
+            break;
+        case 6:
             exit = true;
             break;    
         }  

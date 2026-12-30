@@ -1,5 +1,5 @@
 // Ulisses Paixão Cordeiro
-// Versão Inicial - Teste do Word Level Parallelism
+// Teste do Word Level Parallelism
 
 // A classe WLPTest testa as técnicas definidas na classe WLP 
 
@@ -56,6 +56,18 @@ public:
         cout << "\n";
     }
 
+    // Muda o tamanho da palavra para os testes
+    void ChangeWordSize(){
+        cout << "\n";
+        cout << "Insira o novo tamanho W da palavra\n";
+        cout << "Input W: ";
+        
+        int new_size; cin >> new_size;
+
+        W = new_size;
+        WLP::ChangeWordSize(W);
+    }
+
     // Muda o tamanho da chave esperado para os testes
     void ChangeKeySize(){
         cout << "\n";
@@ -68,6 +80,7 @@ public:
 
         k = new_size;
     }
+
 
     // Muda o nível de debug das variáveis DebugWLP e TestDebug
     void TestChangeDebugLevel(int new_debug=0){
@@ -232,8 +245,7 @@ public:
         cout << "\n";
         cout << "TESTE PADRÃO WLP\n";
 
-        cout << "Obs: Para o teste padrão do MSB, W precisa ser 16. Para os demais testes, W precisa ser 20.\n";
-        cout << "O W atual é " << W << ". Altere seu valor em WLP.hpp\n";
+        cout << "Obs: Para o teste padrão do MSB, W é 16. Para os demais testes, W é 20.\n";
         cout << "1: Comparação Paralela\n";
         cout << "2: Parallel Tile\n";
         cout << "3: Soma Paralela\n";
@@ -248,15 +260,15 @@ public:
         if (test == 7)
             return;
 
+        int curr_w = W;
+
         if (test == 1 || test == 2 || test == 3 || test == 4 || test == 6 && W != 20){
-            cout << "O teste padrão para esse(s) teste(s) é W = 20, mas o W atual é " << W << "\n";
-            cout << "Altere seu valor em WLP.hpp para prosseguir\n";
-            return;
+            W = 20;
+            WLP::ChangeWordSize(20);
         }
         if (test == 5 && W != 16){
-            cout << "O teste padrão para o teste do MSB é W = 16, mas o W atual é " << W << "\n";
-            cout << "Altere seu valor em WLP.hpp para prosseguir\n";
-            return;
+            W = 16;
+            WLP::ChangeWordSize(16);
         }
 
         int k = 4;
@@ -347,6 +359,9 @@ public:
             if (TestDebug)
                 cout << "MSB(X): " << MSB << "\n";
         }
+
+        W = curr_w;
+        WLP::ChangeWordSize(W);
     }
 
     void PrintPrompt(){
@@ -357,9 +372,10 @@ public:
         cout << "4: Rank Paralelo\n";
         cout << "5: Bit Mais Significativo\n";
         cout << "6: Teste padrão\n";
-        cout << "7: Mudar o tamanho das chaves k\n";
-        cout << "8: Mudar o nível de debug\n";
-        cout << "9: Sair\n";
+        cout << "7: Mudar o tamanho da palavra W\n";
+        cout << "8: Mudar o tamanho das chaves k\n";
+        cout << "9: Mudar o nível de debug\n";
+        cout << "10: Sair\n";
         cout << "Input operação: ";
     }
 
@@ -397,12 +413,15 @@ int main(int argc, char** argv){
             test->PrepareDefaultTest();
             break;
         case 7:
-            test->ChangeKeySize();
+            test->ChangeWordSize();
             break;
         case 8:
-            test->TestChangeDebugLevel();
+            test->ChangeKeySize();
             break;
         case 9:
+            test->TestChangeDebugLevel();
+            break;
+        case 10:
             exit = true;
             break;    
         }  
