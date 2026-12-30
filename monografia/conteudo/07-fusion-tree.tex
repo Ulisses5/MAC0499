@@ -62,7 +62,7 @@ n)$.
 O custo por nó pode ser entendido explorando a seguinte propriedade de árvores
 B: se as chaves de um nó interno são $x_0, \ldots, x_j$, então, para $-1 \leq i
 \leq j$, a subárvore do $i$-ésimo filho desse nó contém apenas chaves entre
-$x_{i}$ e $x_{i+1}$, onde convencionamos que $x_-1 = -\infty$ e $x_{j+1} =
+$x_{i}$ e $x_{i+1}$, onde convencionamos que $x_{-1} = -\infty$ e $x_{j+1} =
 +\infty$. Assim, numa busca por um valor $q$, devemos começar na raiz e, ao
 chegar em um nó, ir para o $i$-ésimo filho dele, onde $i$ é o número de chaves
 naquele nó que são menores ou iguais que $q$. Denotaremos tal quantidade por
@@ -1267,8 +1267,7 @@ fato diferenciam cada chave. Os definimos como
 b_0<b_1<\dots <b_{r-1},
 \]
 
-onde $r<k$. No pior dos casos, temos um bit importante para cada chave do nó, ou
-seja, o número total desses bits é $rk = O(w^{2/5})$. 
+onde $r<k = O(w^{1/5})$.
 
 Uma compressão perfeita da chave $x$ extrai apenas os bits $b_0,b_1,\dots,
 b_{r-1}$ de $x$. Dessa forma, o i-ésimo bit do $\sketch(x)$ é o bit de
@@ -1489,8 +1488,10 @@ $x_0$ &
 $x_1$ &
 \textcolor{Brown}{0}\textcolor{gray}{010}
 \end{tabular}
-} \caption{O $\lcp$ entre a consulta $q$ e as chaves $x_0$ e $x_1$ é
-destacado em marrom.\label{f:fusion-lcp-query-keys}} 
+} 
+\caption{O maior prefixo comum entre a consulta $q$ e as chaves $x_0$ e $x_1$
+é destacado em marrom. Aqui, $\lcp(q,x_0)=\lcp(q,x_1)=1$.
+\label{f:fusion-lcp-query-keys}} 
 \end{figure}
 
 % TODO:
@@ -1501,14 +1502,12 @@ destacado em marrom.\label{f:fusion-lcp-query-keys}}
 % REVIEW:
 % Talvez fazer essa seção logo após o $\msb$ mesmo?]}
 
-Dadas duas palavras $a$ e $b$ de tamanho $w$, conseguimos calcular o
-$\lcp(a,b)$ em tempo constante utilizando a técnica do $\msb$
-vista anteriormente.
+Dadas duas palavras $a$ e $b$ de tamanho $w$, conseguimos calcular o $\lcp(a,b)$
+em tempo constante utilizando a técnica do $\msb$ vista anteriormente.
 
-Para isso, primeiro computamos $a \XOR b$, obtendo uma string de bits
-$c$ em que os bits mais à esquerda são todos zeros, até que chegamos em um bit
-onde $a$ e $b$ são diferentes. A Figura~\ref{f:fusion-lcp-xor} mostra um exemplo
-disso:
+Para isso, primeiro computamos $a \XOR b$, obtendo uma string de bits $c$ em que
+os bits mais à esquerda são todos zeros, até que chegamos em um bit onde $a$ e
+$b$ são diferentes. A Figura~\ref{f:fusion-lcp-xor} mostra um exemplo disso:
 
 \begin{figure}[h]
 \centering
@@ -1538,28 +1537,31 @@ fim, o $\lcp$ será dado pela expressão
 \lcp = w - 1 - \msb(c)
 \]
 
-Aqui então, $\lcp(a,b)=9$.
+Aqui então, $\lcp(a,b)=9$. Ou seja, os 9 bits mais à esquerda de $a$ e $b$ são
+iguais.
 
 \subsubsection{Voltando}
 
 Conseguimos calcular em $O(1)$ o $\lcp(q, x_i)$ e o $\lcp(q, x_{i+1})$. Vamos
-definir que o maior entre esses LCPs é o prefixo $p$ e seu tamanho é $y$. O nó
-$n$ corresponde ao caminho desse prefixo. A subárvore do filho de $n$ que contém
-$q$ obrigatoriamente não possui nenhuma chave nela. Portanto, na subárvore do
-outro filho de $n$, que está a chave $x_i$ ou $x_{i+1}$ de maior $\lcp$, temos o
-predecessor ou sucessor de $q$.
+definir que o maior entre esses LCPs é o prefixo $p$ e seu tamanho é $l$. Além
+disso dizemos que $p$ inicia no índice $y$ da palavra e, obviamente, termina no
+índice $W$. O caminho que esse prefixo percorre na \textit{trie} termina no nó
+$n$. A subárvore do filho de $n$ que contém $q$ obrigatoriamente não possui
+nenhuma chave nela. Portanto, na subárvore do outro filho de $n$, que está a
+chave $x_i$ ou $x_{i+1}$ de maior $\lcp$, temos o predecessor ou sucessor de
+$q$.
 
 Para saber se $q$ é o filho direito ou esquerdo de $n$, basta consultar o
-$y+1$-ésimo bit de $q$, que é o primeiro bit diferente do prefixo $p$. Para
+$y-1$-ésimo bit de $q$, que é o primeiro bit diferente do prefixo $p$. Para
 determinar o predecessor ou sucessor, seguimos um método:
 
 \begin{itemize}
-    \item Se o $y+1$-ésimo bit de $q$ é 1, então a chave mais próxima de $q$
-    está na subárvore do filho esquerdo de $y$, e é o maior elemento dela.
+    \item Se o $y-1$-ésimo bit de $q$ é 1, então a chave mais próxima de $q$
+    está na subárvore do filho esquerdo de $n$, e é o maior elemento dela.
     Portanto, fazemos uma busca pelo $\sketch(e)$, onde $e=p011\dots1$,
     para encontrar o \textit{predecessor} de $q$. 
-    \item Se o $y+1$-ésimo bit de $q$ é 0, então a chave mais próxima de $q$
-    está na subárvore do filho direito de $y$, e é o menor elemento dela.
+    \item Se o $y-1$-ésimo bit de $q$ é 0, então a chave mais próxima de $q$
+    está na subárvore do filho direito de $n$, e é o menor elemento dela.
     Portanto, fazemos uma busca pelo $\sketch(e)$, onde $e=p100\dots0$,
     para encontrar o \textit{sucessor} de $q$. 
 \end{itemize}
@@ -1577,7 +1579,7 @@ Tree:
     \item Computamos $\sketch(q)$
     \item Encontramos seu \parallelrank entre os \textit{sketches} das chaves,
     obtendo o índice $i$.
-    \item Encontramos $y= \max\{\lcp(q, x_i),\lcp(q, x_{i+1})\}$
+    \item Encontramos $l = \max\{\lcp(q, x_i),\lcp(q, x_{i+1})\}$
     \item Computamos $e$
     \item Encontramos o \parallelrank do $\sketch(e)$ entre os \textit{sketches}
     das chaves.
